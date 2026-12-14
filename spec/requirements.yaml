@@ -1,0 +1,1063 @@
+versjon: AP1-1
+status: forslag
+krav:
+  - id: S01
+    modul: Sesjon
+    trinn: 1
+    krav: Bare én aktiv bryggedag tillates på tvers av klienter. Hver start skal kontrollere siste lagrede template,
+      åpen sesjon, lager og ny startbeslutning.
+    kontrakter:
+      - Start
+      - Kontroll
+    test:
+      id: V-S01
+      metode: automatisk + målmiljø
+      handling: Start fra to klienter samtidig. Gjenta med lagringsfeil etter grønn kontroll.
+      aksept: Én ID, én start og første aktive fase; den andre får forklaring. Ny feil sperrer før oppretting.
+    implementasjon: null
+    bevis: []
+  - id: S02
+    modul: Sesjon
+    trinn: 1
+    krav: Ved start fryses en selvstendig, validert template med ID, revisjon og innhold. Sesjons-ID er aldri filnavnet.
+    kontrakter:
+      - Start
+      - Template
+    test:
+      id: V-S02
+      metode: automatisk
+      handling: Endre eller fjern bibliotekskopien i en test etter start. Gjenopprett og lag rapport.
+      aksept: Varighet, tekst, ID-er og rapport er uendret; avvik vises og ny start med manglende kilde avvises.
+    implementasjon: null
+    bevis: []
+  - id: S03
+    modul: Sesjon
+    trinn: 1
+    krav: Aktiv fase bestemmes av ID og forsøk. Punkt som venter på bekreftelse har forrang foran utløpt fase. Tid alene
+      bytter aldri fase.
+    kontrakter:
+      - Visning
+      - Hendelse
+    test:
+      id: V-S03
+      metode: automatisk
+      handling: La et manuelt punkt forfalle ved faseslutt. Bekreft punktet, vent og velg Neste fase.
+      aksept: Venter på punkt → venter på fasesluttbekreftelse → neste aktive fase. Ingen automatisk overgang.
+    implementasjon: null
+    bevis: []
+  - id: S04
+    modul: Sesjon
+    trinn: 1
+    krav: Pause fryser prosesstid og forskyver plan og forfall; fortsett revurderer tidligere ventestatus. Pause i pause
+      avvises.
+    kontrakter:
+      - Kommando
+      - Visning
+    test:
+      id: V-S04
+      metode: automatisk
+      handling: Pause etter 2 min av 5, vent 90 s, fortsett. Gjenta mens et punkt venter.
+      aksept: 3 min gjenstår ved fortsett, ett pauseintervall; ventende punkt fortsatt ubekreftet.
+    implementasjon: null
+    bevis: []
+  - id: S05
+    modul: Sesjon
+    trinn: 2
+    krav: Neste fase kan velges tidlig. Bekreft konsekvensen ved uferdige punkter; de registreres hver for seg. Deaktiverte
+      faser hoppes over.
+    kontrakter:
+      - Kommando
+    test:
+      id: V-S05
+      metode: automatisk
+      handling: A har to gjenstående punkt, B er deaktivert. Avbryt dialogen og bekreft deretter hopp til C.
+      aksept: Ingen endring ved avbryt. To avvik med tidsdifferanse, ett lukket forsøk og ett nytt i C.
+    implementasjon: null
+    bevis: []
+  - id: S06
+    modul: Sesjon
+    trinn: 2
+    krav: Tilbake krever bekreftelse og tidligere aktiv fase. Lukk inneværende forsøk og start det forrige fra null
+      uten å endre loggen.
+    kontrakter:
+      - Kommando
+    test:
+      id: V-S06
+      metode: automatisk
+      handling: Kjør A → B → A med kommentar og tidligere timerresultat. Prøv også fra første fase.
+      aksept: A har forsøk 1 og 2. Andre A starter på 0; gamle resultater påvirker ikke aktive eller fremtidige timere.
+        Første fase avviser Tilbake.
+    implementasjon: null
+    bevis: []
+  - id: S07
+    modul: Sesjon
+    trinn: 1
+    krav: Siste fullførte fase gir fullført. Bekreftet Avslutt gir avbrutt, også under pause. Begge stopper tidsmålinger
+      og sikrer historikk.
+    kontrakter:
+      - Visning
+    test:
+      id: V-S07
+      metode: automatisk
+      handling: Kjør til slutt, avbryt et annet brygg i pause, åpne begge etter omstart.
+      aksept: To ulike utfall med slutttid, frosne målinger og lesbar journal. Ingen operative knapper for lukket sesjon.
+    implementasjon: null
+    bevis: []
+  - id: S08
+    modul: Sesjon
+    trinn: 5
+    krav: Ny bryggedag åpner startbildet uten å slette gammel sesjon. Sluttrapport bestilles ved avslutning; rapportfeil
+      skal kunne prøves igjen.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-S08
+      metode: automatisk + målmiljø
+      handling: Simuler rapportfeil ved avslutning, start ny sesjon, gjenopprett den gamle rapporten når inaktiv.
+      aksept: Historikk beholdt, tydelig rapportfeil, separat ny ID og ny rapport fra riktig gammel ID. Aktiv sesjon
+        kan ikke nullstilles.
+    implementasjon: null
+    bevis: []
+  - id: S09
+    modul: Sesjon
+    trinn: 2
+    krav: Nødavslutning krever kjent feilrammet sesjon, særskilt bekreftelse og varig merking som ufullført. Ukjent
+      eller uskrivbar sesjon skal ikke frigis.
+    kontrakter:
+      - Kommando
+    test:
+      id: V-S09
+      metode: automatisk
+      handling: Prøv uten ID, med skrivefeil og til slutt med gyldig ID og skrivbart lager.
+      aksept: De to første sperres. Siste beholder råhistorikk, forsøker rapport og blir aldri merket fullført.
+    implementasjon: null
+    bevis: []
+  - id: S10
+    modul: Sesjon
+    trinn: 2
+    krav: Under pause tillates notat, rapport, fortsett og bekreftet avslutning. Ordinære fasehopp og punktbekreftelse
+      sperres.
+    kontrakter:
+      - Kommando
+    test:
+      id: V-S10
+      metode: automatisk
+      handling: Prøv alle disse fra to klienter i pause.
+      aksept: Kun tillatte handlinger endrer data. Avvisninger bevarer forsøket og forklarer hvorfor.
+    implementasjon: null
+    bevis: []
+  - id: P01
+    modul: Motor
+    trinn: 1
+    krav: Sorter aktiverte punkt etter beregnet forfall, deretter eksplisitt prioritet ved lik tid, aldri etter ID.
+      Bruk fasevarighet ved referanse slutt.
+    kontrakter:
+      - Punkt
+    test:
+      id: V-P01
+      metode: automatisk
+      handling: '60 min fase: start +50 og slutt −10 med motsatt nummerorden. Flytt slutt til 55 min.'
+      aksept: Først prioritetsrekkefølge ved 50, deretter sluttpunkt ved 45 før startpunktet på 50.
+    implementasjon: null
+    bevis: []
+  - id: P02
+    modul: Motor
+    trinn: 1
+    krav: Automatiske punkt nås én gang. Skill tidspunkt for forfall fra registrering, inkludert ved nedetid.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-P02
+      metode: automatisk
+      handling: La to automatiske punkt forfalle uten klient, ett under omstart. Evaluer to ganger.
+      aksept: Ett resultat per punkt og forsøk, begge tidspunkt bevart. Etterregistrering merket, ingen påstand om fysisk
+        utførelse.
+    implementasjon: null
+    bevis: []
+  - id: P03
+    modul: Motor
+    trinn: 1
+    krav: Et manuelt punkt skal vente på målrettet bekreftelse eller eksplisitt hopp. Tidlig bekreftelse krever egen
+      konsekvensdialog.
+    kontrakter:
+      - Kommando
+      - Hendelse
+    test:
+      id: V-P03
+      metode: automatisk
+      handling: Prøv vanlig bekreftelse 120 s tidlig, avbryt dialog, test særskilt tidlig bekreftelse og ordinær ved
+        forfall i annet forsøk.
+      aksept: Ingen lydløs kvittering. Eksplisitt tidlig gir −120 s; vanlig ved forfall gir 0 s. Feil punkt-ID avvises.
+    implementasjon: null
+    bevis: []
+  - id: P04
+    modul: Motor
+    trinn: 1
+    krav: Kommentar knyttes til valgt aktivt punkt i gjeldende forsøk med tekst, tid, planavvik og punktets kontekst.
+      Vis lagringskvittering.
+    kontrakter:
+      - Kommando
+      - Hendelse
+    test:
+      id: V-P04
+      metode: automatisk
+      handling: Lagre flerlins kommentar på valgt punkt, gjenta med blank tekst og feil fase. Start på nytt.
+      aksept: Bare første lagres. Tid, fase, forsøk, navn, beskrivelse, forventning, tekst og avvik finnes etter omstart.
+    implementasjon: null
+    bevis: []
+  - id: P05
+    modul: Motor
+    trinn: 2
+    krav: Vis forløpt, gjenstående, overtid, prosent og estimert slutt basert på aktive faser og pauser.
+    kontrakter:
+      - Visning
+    test:
+      id: V-P05
+      metode: automatisk
+      handling: La 10 min fase gå 12 min med 5 min igjen i senere faser. Test også nullvarighet.
+      aksept: 120 %, 2 min overtid, 5 min igjen til estimert slutt dersom neste velges nå; nullvarighet gir ingen ugyldig
+        prosent.
+    implementasjon: null
+    bevis: []
+  - id: T01
+    modul: Timer
+    trinn: 2
+    krav: Støtt opptelling og nedtelling med to tidsankre, fortegn og separate tilstander for ukjent start, ukjent slutt,
+      aktiv, overtid og ferdig.
+    kontrakter:
+      - Timer
+      - Anker
+    test:
+      id: V-T01
+      metode: automatisk
+      handling: Mål fra start +1 til planlagt slutt −1 i ti minutters fase. Vent til minutt 10 uten å avslutte. Bytt
+        så til faktisk slutt.
+      aksept: Ved minutt 5 er både opptelling og gjenstående 4 min. Ved 10 vises 1 min overtid. Ukjent faktisk slutt
+        vises som venting, ikke null.
+    implementasjon: null
+    bevis: []
+  - id: T02
+    modul: Timer
+    trinn: 2
+    krav: En måling som følger pause fryses bare i overlappende intervaller. En kontinuerlig måling følger veggklokken.
+    kontrakter:
+      - Timer
+    test:
+      id: V-T02
+      metode: automatisk
+      handling: Start to opptellinger. Pause etter 3 min i 2 min, omstart under pause, les ved veggtid 8 min.
+      aksept: Følger pause viser 6 min og kontinuerlig 8 min. Ingen dobbel fratrekking; gjenta med nedtelling.
+    implementasjon: null
+    bevis: []
+  - id: T03
+    modul: Timer
+    trinn: 2
+    krav: Løs ankre mot riktig faseforsøk. Skill planlagt, faktisk og effektiv tid, og skill nådd fra bekreftet.
+    kontrakter:
+      - Anker
+    test:
+      id: V-T03
+      metode: automatisk
+      handling: Prøv alle ti hendelsestyper med ±1 min. Gå tilbake til A etter at B har gitt sluttanker.
+      aksept: Hvert anker følger definisjonen i D07. B fra gammelt forsøk kan ikke avslutte ny måling. Uoppnådd anker
+        gir ingen oppdiktet tid.
+    implementasjon: null
+    bevis: []
+  - id: T04
+    modul: Timer
+    trinn: 3
+    krav: Timer-ID er stabil. Bare aktiverte timere med tekst og gyldige aktive referanser kan kjøres. Identiske navn
+      varsles.
+    kontrakter:
+      - Timer
+    test:
+      id: V-T04
+      metode: automatisk
+      handling: Bytt rekkefølge, deaktiver en referert fase og prøv en ukjent referanse. Prøv 16 timere og to like tekster.
+      aksept: Brudd avvises med feltsti. 16 gyldige godtas, duplisert tekst varsles og deaktivert timer er utelatt i
+        prosess og rapport.
+    implementasjon: null
+    bevis: []
+  - id: B01
+    modul: Bibliotek
+    trinn: 3
+    krav: Biblioteket skal støtte ny, åpne, lagre, lagre som, duplisere, importere, eksportere og bekreftet sletting.
+      Oversikten oppdateres etter vellykket endring.
+    kontrakter:
+      - Bibliotek
+    test:
+      id: V-B01
+      metode: automatisk
+      handling: Dupliser, endre og slett kopien. Avbryt en sletting og følg listen fra annen klient.
+      aksept: Uavhengige ID-er og innhold. Ingen manuell katalogoppdatering; avbrutt eller avvist handling endrer ingenting.
+    implementasjon: null
+    bevis: []
+  - id: B02
+    modul: Bibliotek
+    trinn: 1
+    krav: Ulagret utkast sperrer start og bytte til det er lagret eller forkastet eksplisitt. Ny tilkobling bevarer utkastet.
+      Biblioteket er skrivebeskyttet under aktiv sesjon.
+    kontrakter:
+      - Bibliotek
+      - Start
+    test:
+      id: V-B02
+      metode: automatisk
+      handling: Endre 150 til 42 uten å lagre. Prøv start og bytte, koble til på nytt, velg lagre og start. Test også
+        forkast.
+      aksept: Ingen start eller bytte før valget er bekreftet. Lagre gir 42 og forkast gir 150. Ingen permanent redigering under
+        aktiv sesjon.
+    implementasjon: null
+    bevis: []
+  - id: B03
+    modul: Bibliotek
+    trinn: 3
+    krav: Bare en komplett og gyldig revisjon erstatter forrige. Oppdag foreldet revisjon og innholdsendring; behold
+      forrige versjon.
+    kontrakter:
+      - Bibliotek
+      - Feil
+    test:
+      id: V-B03
+      metode: automatisk
+      handling: Lagre fra to klienter med samme utgangspunkt. Injiser avbrudd før varig lagring og feil ved kontroll
+        etterpå.
+      aksept: Ingen stille overskriving eller delvis lagring. Feil vises og utkast beholdes til versjonen er avstemt.
+        Forrige versjon kan gjenopprettes.
+    implementasjon: null
+    bevis: []
+  - id: B04
+    modul: Bibliotek
+    trinn: 1
+    krav: Valider hele kandidaten likt ved import, åpning, lagring og start. Avvis ukjent versjon, ekstra felt og feil
+      type uten skjult konvertering.
+    kontrakter:
+      - Template
+      - Feil
+    test:
+      id: V-B04
+      metode: automatisk
+      handling: Bruk samme ugyldige kandidat i alle innganger, inkludert tallet 1 som boolsk verdi og ukjent felt.
+      aksept: Samme feilkode og feltsti. Ingen endring av gyldig revisjon eller aktiv sesjon. Feilfiler vises adskilt
+        fra valgbare.
+    implementasjon: null
+    bevis: []
+  - id: B05
+    modul: Bibliotek
+    trinn: 3
+    krav: Ingen fast grense på 15. Numeriske fase-ID-er er permanente; unik faserekkefølge kan endres, aldri utledet
+      av navn.
+    kontrakter:
+      - Fase
+    test:
+      id: V-B05
+      metode: automatisk
+      handling: Opprett 16 faser med minst én aktiv, to like navn og en deaktivert. Flytt, slett og opprett på nytt.
+      aksept: Advarsel for like navn. Bare rekkefølgen reindekseres, slettet ID gjenbrukes ikke. Ingen aktive faser
+        eller tomt aktivt navn avvises.
+    implementasjon: null
+    bevis: []
+  - id: B06
+    modul: Bibliotek
+    trinn: 3
+    krav: Punkt har stabilt nummer innen fasen, type, tidsreferanse, offset og bekreftelsesvalg. Inaktive beholdes men
+      kjøres ikke.
+    kontrakter:
+      - Punkt
+    test:
+      id: V-B06
+      metode: automatisk
+      handling: Legg inn 0 og 16 punkt, alle fem typer, tomt navn aktivt og inaktivt, og to med samme tid og prioritet.
+      aksept: Tomme aktive navn og tvetydig prioritet avvises. Inaktivt tomt navn og 16 gyldige punkt godtas. Kun aktive
+        gir forfall.
+    implementasjon: null
+    bevis: []
+  - id: B07
+    modul: Bibliotek
+    trinn: 3
+    krav: Fasevarighet er hele minutter 0–1440, forskyvning er hele minutter −1440…1440. Varsle ved forfall utenfor
+      fase, uten å flytte det.
+    kontrakter:
+      - Fase
+      - Punkt
+      - Anker
+    test:
+      id: V-B07
+      metode: automatisk
+      handling: Test endepunkter, ett trinn utenfor og desimal. Prøv start −1 og slutt +1.
+      aksept: Grenser godtas, ugyldige tall avvises; tidlig punkt er forfalt ved inngang. Sent punkt registreres som
+        hoppet ved tidlig fasebytte.
+    implementasjon: null
+    bevis: []
+  - id: B08
+    modul: Bibliotek
+    trinn: 3
+    krav: Notat, beskrivelse, forventet verdi og kommentar skal bevare norsk tekst, linjeskift og mer enn 255 tegn.
+      Ressursgrenser skal være uttalte og aldri gi trunkering.
+    kontrakter:
+      - Template
+      - Punkt
+    test:
+      id: V-B08
+      metode: automatisk
+      handling: Rundskriv 256 og 4096 tegn med ø, emoji og linjeskift, prøv også 8193 tegn.
+      aksept: Lik tekst etter lagring, åpning, eksport og rapport for relevante felt. Overgrense avvises med lengde
+        og grense.
+    implementasjon: null
+    bevis: []
+  - id: B09
+    modul: Bibliotek
+    trinn: 1
+    krav: Importer gyldig schema 1.0-JSON med tapsfri betydning og synlig versjonskonvertering. Behold gamle nøkler
+      i importsporet.
+    kontrakter:
+      - Template
+    test:
+      id: V-B09
+      metode: automatisk
+      handling: Importer IPL-referansen, variant med 225 plasser og en med bare fire timere. Prøv 0.9.1.
+      aksept: 'IPL: 15 faser, 87 punkt, 15 timere; 12 aktive faser og 4 aktive timere. Ingen aktive referanser mistes.
+        225 og 4 godtas; ukjent versjon avvises.'
+    implementasjon: null
+    bevis: []
+  - id: B10
+    modul: Bibliotek
+    trinn: 3
+    krav: Eksporter og importer den nye modellen i JSON og makrofri XLSX. Excel er primær offline-editor; ingen kopiering
+      av JSON-linjer.
+    kontrakter:
+      - Template
+      - Feil
+    test:
+      id: V-B10
+      metode: automatisk + målmiljø
+      handling: Rundskriv begge veier med 16 faser, 16 punkt i én fase, tomme tekstfelt, deaktivert rad og forskjøvet
+        timer.
+      aksept: Lik normalisert modell, uavhengig av radrekkefølge. Ugyldig celle angis med ark, rad, kolonne og tiltak.
+        Ingen dellagring.
+    implementasjon: null
+    bevis: []
+  - id: B11
+    modul: Bibliotek
+    trinn: 3
+    krav: Kopier og flytt uten å bryte timerkoblinger. Nye objekt får nye nøkler; flytting over fasegrense krever kontroll
+      av alle berørte referanser.
+    kontrakter:
+      - Punkt
+      - Anker
+    test:
+      id: V-B11
+      metode: automatisk
+      handling: Flytt punkt 2 til fase som har punkt 2. Dupliser fase og forsøk å slette en brukt referanse.
+      aksept: Ny lokal nøkkel og koblingsendringer vises før bekreftelse. Kopi kaprer ikke originalens timere. Uavklarte
+        referanser sperrer lagring.
+    implementasjon: null
+    bevis: []
+  - id: U01
+    modul: Panel
+    trinn: 1
+    krav: Normal drift skjer på norsk i medfølgende panel. Ingen manuell YAML, eksterne kort eller teknisk visning kreves
+      for normal operasjon.
+    kontrakter:
+      - Visning
+    test:
+      id: V-U01
+      metode: automatisk + målmiljø
+      handling: Åpne fra HA, start og kommenter, pause, fortsett, avslutt og finn historikken uten tekniske verktøy.
+      aksept: Operatøren ser norske tekster også ved feil. Maskinkoder oversettes på ett sted og språk kan byttes uten
+        å endre lagrede data.
+    implementasjon: null
+    bevis: []
+  - id: U02
+    modul: Panel
+    trinn: 1
+    krav: Brygging skal fungere med berøring og tastatur på mobil, nettbrett og PC. Ingen vannrett rulling for kjernefunksjoner.
+    kontrakter:
+      - Visning
+    test:
+      id: V-U02
+      metode: automatisk + målmiljø
+      handling: Utfør U01 ved 360, 768 og 1440 CSS-piksler, lys og mørk visning, med langt navn og 16 punkt.
+      aksept: Fase, neste handling, tid og bekreftelse er lesbare uten avkapping eller overlapp. Prøv også fysiske enheter.
+    implementasjon: null
+    bevis: []
+  - id: U03
+    modul: Panel
+    trinn: 4
+    krav: Startbilde, aktiv prosess, sluttvisning og feilvisning viser gyldige handlinger, relevant template, sperregrunn
+      og vei videre.
+    kontrakter:
+      - Visning
+      - Feil
+    test:
+      id: V-U03
+      metode: automatisk + målmiljø
+      handling: Åpne alle tilstander, inkludert frakoblet, og prøv destruktiv handling med avbryt.
+      aksept: Ingen tomme flater eller operative knapper ved ukjent tilstand. Dialog navngir konsekvens. Slutt viser
+        rapport og ny bryggedag.
+    implementasjon: null
+    bevis: []
+  - id: U04
+    modul: Panel
+    trinn: 4
+    krav: Tidslinjen viser aktive faser i rekkefølge med varighet, status, fremdrift, overtid, estimert slutt og navigasjon.
+    kontrakter:
+      - Visning
+      - Tidslinje
+    test:
+      id: V-U04
+      metode: automatisk + målmiljø
+      handling: Bruk en deaktivert fase, passér 100 %, gå tilbake og pause.
+      aksept: Riktig forsøk vises. Ingen skjulte aktive faser; farge suppleres av tall. Estimat følger pausen. Neste
+        og Tilbake finnes.
+    implementasjon: null
+    bevis: []
+  - id: U05
+    modul: Panel
+    trinn: 4
+    krav: Vis alle aktive punkt med navn, type, beskrivelse, forventning, tidspunkt, avvik, status og bekreftelsesbehov.
+      Vis også timere, siste kommentar og valgt mål.
+    kontrakter:
+      - Visning
+      - Punktstatus
+      - Måling
+    test:
+      id: V-U05
+      metode: automatisk + målmiljø
+      handling: Velg annet kommentarmål enn neste punkt, lagre og bytt forsøk; la timer gå over.
+      aksept: Kvittering peker på riktig forsøk og mål. Neste punkt skiller ingen, kommende og forfalt. Overtid vises
+        med tekst.
+    implementasjon: null
+    bevis: []
+  - id: U06
+    modul: Panel
+    trinn: 4
+    krav: Stor editor viser en rad per fase med redigering, utvidbare punkt, timerankre, hjelpetekster, summer, egenskaper
+      og valideringsfeil.
+    kontrakter:
+      - Bibliotek
+      - Template
+    test:
+      id: V-U06
+      metode: automatisk + målmiljø
+      handling: 'På 1440 px: flytt fase med tastatur og peker, dupliser punkt, rediger tidsanker og angre før lagring.'
+      aksept: ID-er, bindingsendringer, rekkefølge, total tid og feil vises fortløpende. Ingen lagring ved feltbytte.
+        Ingen krav om full mobilredigering.
+    implementasjon: null
+    bevis: []
+  - id: U07
+    modul: Panel
+    trinn: 4
+    krav: Alle klienter skal se siste bekreftede revisjon. Ved brudd vises frakoblet; ny tilkobling henter komplett
+      status uten å sende gamle endringer.
+    kontrakter:
+      - Svar
+      - Visning
+    test:
+      id: V-U07
+      metode: automatisk + målmiljø
+      handling: Koble fra A, endre fra B, koble A til på nytt og send et gammelt svar.
+      aksept: A ser samme revisjon som B. Gammelt svar avvises, utkast beholdes separat og ingen ekstra journalføring
+        av brukerhandling skjer.
+    implementasjon: null
+    bevis: []
+  - id: R01
+    modul: Rapport
+    trinn: 5
+    krav: Rapport kan genereres fra aktiv eller avsluttet sesjon. Historisk regenerering krever inaktiv prosess og gyldig
+      arkivvalg, og endrer aldri originaljournalen.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-R01
+      metode: automatisk
+      handling: Prøv uten sesjon, under brygging, etter slutt og med foreldet historikkvalg.
+      aksept: Kun gyldige kombinasjoner godtas. Rapport viser valgt ID og journalgrense. Historisk rapport bruker frosset
+        plan, ikke aktiv bibliotekskopi.
+    implementasjon: null
+    bevis: []
+  - id: R02
+    modul: Rapport
+    trinn: 5
+    krav: Generer utskriftsvennlig norsk UTF-8 HTML med metadata, seks avtalte seksjoner, grå tabellhoder og gul kommentar.
+      Behandle innhold som tekst.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-R02
+      metode: automatisk + målmiljø
+      handling: Lag rapport med norske tegn og HTML-tegn i alle fritekstfelt, åpne og skriv ut.
+      aksept: 'Tegn vises bokstavelig. Alle seks deler i D09, metadata og bakgrunn #bfbfbf på tabellhoder finnes; lesbar
+        utskrift.'
+    implementasjon: null
+    bevis: []
+  - id: R03
+    modul: Rapport
+    trinn: 5
+    krav: Vis alle planlagte faser og separate gjennomføringer i startrekkefølge. Første kolonne er Start/slutt med
+      klokkeslett.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-R03
+      metode: automatisk
+      handling: Kjør A → B → A over midnatt med én inaktiv fase og pause.
+      aksept: Plan inkluderer inaktiv fase og punkttall. Forsøk A1, B, A2 i riktig orden med HH:MM:SS, plan, reell tid,
+        pause og avvik.
+    implementasjon: null
+    bevis: []
+  - id: R04
+    modul: Rapport
+    trinn: 5
+    krav: Kronologisk logg viser forsøk på alle tilhørende rader ved gjentakelse. Skill normalt automatisk punkt, etterregistrering,
+      hopp, notat og restart.
+    kontrakter:
+      - Hendelse
+      - Gjenoppretting
+    test:
+      id: V-R04
+      metode: automatisk + målmiljø
+      handling: La ett punkt nås 2 s etter tid, hopp 91 s tidlig, lag kommentar, gå tilbake og restart.
+      aksept: Ingen falskt 2 s avvik. Hopp viser 1:31 før. Kommentar og restart knyttes til rett forsøk; bare gjentatte
+        faser nummereres.
+    implementasjon: null
+    bevis: []
+  - id: R05
+    modul: Rapport
+    trinn: 5
+    krav: Vis aktiverte tidsmålinger med tekst, start, slutt, resultat og status. Knappeloggen inneholder bare reelle
+      brukerhandlinger og deres utfall.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-R05
+      metode: automatisk
+      handling: Inkluder stoppet timer, deaktivert timer, dobbelttrykk, avvist knapp og automatisk systemkontroll.
+      aksept: Bare aktivert måling, tider HH:MM:SS. Knapp, kode, tid, kontekst og resultat vises. Ingen automatikk som
+        brukertrykk.
+    implementasjon: null
+    bevis: []
+  - id: R06
+    modul: Rapport
+    trinn: 5
+    krav: Separate arkivutvalg for ordinær og historisk rapport. Åpne riktig versjon med tilgangskontroll, lesbar tomtilstand
+      og trygt filnavn.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-R06
+      metode: automatisk + målmiljø
+      handling: Generer to rapporter samme sekund, test tomt arkiv, utløpt tilgang og lagringsfeil.
+      aksept: Ingen overskriving eller død lenke. Lokalt tidspunkt, ID og revisjon skiller filer. Ingen nyeste-peker
+        til ufullstendig rapport eller anonym public-kopi.
+    implementasjon: null
+    bevis: []
+  - id: R07
+    modul: Rapport
+    trinn: 5
+    krav: Opprydding av rapporter krever forhåndsvisning og bekreftelse. Journaler kan ikke slettes i ordinært panel.
+    kontrakter:
+      - Rapport
+    test:
+      id: V-R07
+      metode: automatisk
+      handling: 'Med 103 rapporter: avbryt og bekreft Behold siste 100. Sammenlign journalsummer før og etter.'
+      aksept: Avbryt bevarer alt. Kun tre eldste rapporter fjernes etter bekreftelse. Journaler urørt og regenerering
+        mulig.
+    implementasjon: null
+    bevis: []
+  - id: R08
+    modul: Rapport
+    trinn: 5
+    krav: Vis separate summer og størrelse for arkiv og sesjoner. Skill aktiv, fullført, avbrutt, ufullført og ukjent
+      uten dobbelttelling.
+    kontrakter:
+      - Arkiv
+    test:
+      id: V-R08
+      metode: automatisk
+      handling: Åpne arkiv med én av hver, samt ødelagt rapport.
+      aksept: Alle sesjoner telles én gang. Uleselig grunnlag gir forklaring, ikke rapportvalg. Sistnevnte kan undersøkes
+        uten automatisk sletting.
+    implementasjon: null
+    bevis: []
+  - id: H01
+    modul: Drift
+    trinn: 1
+    krav: Vis fersk systemkontroll ved start, oppstart, relevante endringer, feil og manuell kontroll. Ingen fast inaktiv
+      skann.
+    kontrakter:
+      - Kontroll
+      - Prøve
+    test:
+      id: V-H01
+      metode: automatisk + målmiljø
+      handling: Fremprovoser feil i lagring, kontroller på nytt og la inaktiv løsning stå ti minutter.
+      aksept: Blokkerende feil først; metode, mål, resultat, tiltak, tidspunkt, summer og beslutning henger sammen.
+        Ingen repeterende skann.
+    implementasjon: null
+    bevis: []
+  - id: H02
+    modul: Drift
+    trinn: 2
+    krav: Vedvarende feil og advarsler skilles fra siste historiske feil per kilde. Rapportfeil påvirker ikke bryggemotoren.
+    kontrakter:
+      - Feil
+      - Kontroll
+    test:
+      id: V-H02
+      metode: automatisk
+      handling: Feil på både journal og rapport, deretter vellykket rapport og ordinær tidsoppdatering.
+      aksept: Bare rapportfeilen friskmeldes. Journalfeilen sperrer videre mutasjon og består til verifisert gjenoppretting.
+        Historikken er tilgjengelig.
+    implementasjon: null
+    bevis: []
+  - id: H03
+    modul: Drift
+    trinn: 2
+    krav: Vis lokal dato og tid i valgt HA-tidssone. Historikk og rekkefølge skal tåle tidsskifte og tilbakeskrudd klokke.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-H03
+      metode: automatisk + målmiljø
+      handling: Gjenta en lokal time i Europe/Oslo og injiser negativt tidssprang.
+      aksept: Forsøk og logg sorteres etter entydig tid og sekvens. Negativ varighet blokkeres med varsel. Ingen påstand
+        om verifisert NTP.
+    implementasjon: null
+    bevis: []
+  - id: J01
+    modul: Lager
+    trinn: 1
+    krav: Sesjonsjournalen er autoritativ. Start, uforanderlig template, aktivmarkør og hver godkjent endring sikres
+      før vellykket kvittering.
+    kontrakter:
+      - Hendelse
+      - Svar
+      - Data
+    test:
+      id: V-J01
+      metode: automatisk
+      handling: Bryt skriving før og etter transaksjonsgrensen ved start og fasebytte, inkludert etter lagring før svar.
+      aksept: Bare gammel eller helt ny revisjon finnes. Ingen dobbel start, tom aktivmarkør for aktiv sesjon eller
+        bekreftet, tapt handling.
+    implementasjon: null
+    bevis: []
+  - id: J02
+    modul: Lager
+    trinn: 1
+    krav: Gjenoppbygg automatisk fra validert journal før kommandoer. Aktivmarkør og eventuelle hurtigkopier kan ikke
+      overstyre journalen.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-J02
+      metode: automatisk
+      handling: Bytt markør, fjern hurtigkopi, prøv ukjent versjon, sekvenshull, duplikat og blandet sesjon.
+      aksept: Én entydig gyldig sesjon kan gjenfinnes. Uavklart grunnlag gir blokkert feil med bevart kilde, aldri stille
+        ny start.
+    implementasjon: null
+    bevis: []
+  - id: J03
+    modul: Lager
+    trinn: 1
+    krav: Reell nedetid teller som prosesstid unntatt under eksplisitt pause. Omstart skal ikke bekrefte manuelt punkt
+      eller passere fase.
+    kontrakter:
+      - Gjenoppretting
+    test:
+      id: V-J03
+      metode: automatisk + målmiljø
+      handling: Stopp med 463 s igjen. Flytt testklokken 126 s; gjenta under pause og med nedetid forbi frist.
+      aksept: 337 s igjen uten pause og 463 s under pause. Forfalt punkt venter. Klienttilkobling er ikke omstart.
+    implementasjon: null
+    bevis: []
+  - id: J04
+    modul: Lager
+    trinn: 1
+    krav: Én varig state_restored per vellykket aktiv gjenoppretting og oppstarts-ID. Bevar tidligere historikk og uendrede
+      terminale sesjoner.
+    kontrakter:
+      - Gjenoppretting
+    test:
+      id: V-J04
+      metode: automatisk + målmiljø
+      handling: Gjenopprett to ganger med samme oppstarts-ID, deretter ny ID. Gjenta etter avslutning og uten punkt.
+      aksept: Kun to hendelser i aktiv test. Vis kilde, status, fase, forsøk, forløpt tid, punkt og signert avvik eller
+        eksplisitt ingen. Ingen endring av lukket sesjon.
+    implementasjon: null
+    bevis: []
+  - id: J05
+    modul: Lager
+    trinn: 2
+    krav: Journalen er append-only med strengt sammenhengende sekvens og versjonerte data. Avgrens lesing uten tap.
+      Ikke lagre tick uten overgang.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-J05
+      metode: automatisk
+      handling: Lag 3001 hendelser, les i sider og la 100 tidsoppdateringer uten forfall passere.
+      aksept: Alle 3001 kan leses nøyaktig én gang i riktig orden. Ingen nye prosessrader av stille tidsoppdatering.
+    implementasjon: null
+    bevis: []
+  - id: J06
+    modul: Lager
+    trinn: 2
+    krav: Skrivefeil skal ikke publisere ubekreftet tilstand. Prøv på nytt kontrollert, avstem usikker commit og unngå
+      duplikater.
+    kontrakter:
+      - Svar
+      - Feil
+    test:
+      id: V-J06
+      metode: automatisk
+      handling: Simuler full disk og ukjent svar, deretter frigjort plass. Send samme ID på nytt.
+      aksept: Ingen falsk OK. Feilmelding med tiltak, samme resultat ved ny forespørsel, høyst én effekt. Ingen ukontrollert
+        skrivekø.
+    implementasjon: null
+    bevis: []
+  - id: J07
+    modul: Lager
+    trinn: 2
+    krav: Aktivt område må bestå skrive-, lese- og ryddeprøve. Kontroll av kapasitet skal kunne advare eller sperre
+      start.
+    kontrakter:
+      - Kontroll
+    test:
+      id: V-J07
+      metode: automatisk
+      handling: Simuler 249 og 49 MiB ledig samt 95 og 99 % brukt, lesefeil og manglende opprydding.
+      aksept: Under 250 MiB eller minst 95 % advarer. Under 50 MiB, minst 99 % eller mislykket prøve sperrer start.
+        Ingen sletting av brukerfiler.
+    implementasjon: null
+    bevis: []
+  - id: K01
+    modul: Grense
+    trinn: 1
+    krav: Kun kjente, validerte og autoriserte kommandoer kan endre tilstand. Hver operasjon har eksplisitt mål og versjon.
+    kontrakter:
+      - Kommando
+      - Feil
+    test:
+      id: V-K01
+      metode: automatisk
+      handling: Send ukjent operasjon, feil datatype, ekstra felt, uautorisert kall og feil forsøk direkte.
+      aksept: Kodet avvisning uten domenemutasjon. Ingen bruker kan angi egen systemopprinnelse. Ingen reservert standardverdi
+        som reparerer feil input.
+    implementasjon: null
+    bevis: []
+  - id: K02
+    modul: Grense
+    trinn: 1
+    krav: Identisk kommando-ID og innhold har én effekt også ved tapt svar. Steng for eldre revisjoner og konkurrerende
+      oppdateringer.
+    kontrakter:
+      - Kommando
+      - Svar
+    test:
+      id: V-K02
+      metode: automatisk
+      handling: Gjenta samme ID etter omstart; send endret innhold med brukt ID og to nye Neste fra samme revisjon.
+      aksept: Første resultat gjenfinnes, kollisjon avvises og bare én Neste flytter fasen. Neste gyldige handling med
+        ny revisjon fungerer uten 2 s venting.
+    implementasjon: null
+    bevis: []
+  - id: K03
+    modul: Grense
+    trinn: 2
+    krav: Audit skiller system og operatør, utført, avvist, ignorert og feilet. Hver rapportert hendelse skal ha en
+      produsent.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-K03
+      metode: automatisk
+      handling: Bland brukertrykk, retry etter tapt svar, kontroll, reconnect og restore. Sammenlign med produsentlisten.
+      aksept: Ingen systemknapp, én faktisk effekt ved retry. Nye reelle avviste trykk har egne resultat. Manglende
+        produsent oppdages.
+    implementasjon: null
+    bevis: []
+  - id: K04
+    modul: Grense
+    trinn: 1
+    krav: Maskinlesbare kontrakter eier feltnavn, retning, type, grenser, enhet og fravær. Produserte felt skal ha dokumentert
+      mottaker eller intern begrunnelse.
+    kontrakter:
+      - Feil
+    test:
+      id: V-K04
+      metode: automatisk
+      handling: Endre ett enum, fjern en mottaker og legg til ukjent felt i kontraktstest.
+      aksept: Ugyldige data avvises hos mottaker. Manglende kontrakt, ubrukte felt og foreldet referansetabell stanser
+        bygg. Statisk funn etterprøves dynamisk.
+    implementasjon: null
+    bevis: []
+  - id: A01
+    modul: HA
+    trinn: 1
+    krav: Én integrasjon med panel, konfigurasjon fra HA og installasjon og oppdatering gjennom HACS. Ingen installer,
+      Node-RED, databasevert eller ekstra kort.
+    kontrakter:
+      - Visning
+    test:
+      id: V-A01
+      metode: automatisk + målmiljø
+      handling: Installer og oppdater etter backup, last inn på nytt og deaktiver.
+      aksept: Én konfigurasjon og ett panel, riktig versjon, ingen manuelle ressurssteg eller gjenværende abonnement.
+        Data overlever oppdatering.
+    implementasjon: null
+    bevis: []
+  - id: A02
+    modul: HA
+    trinn: 1
+    krav: Gammel løsning skal kunne kjøre parallelt uten delte skrivestier, identiteter eller publiseringsfiler.
+    kontrakter:
+      - Sensor
+    test:
+      id: V-A02
+      metode: automatisk + målmiljø
+      handling: Sammenlign gamle entiteter, filer og dashboard før og etter oppsett, testsesjon, deaktivering og fjerning.
+      aksept: Ingen kollisjon eller endret gammel konfigurasjon. Ingen migrering av gammel historikk eller fysisk styring.
+    implementasjon: null
+    bevis: []
+  - id: A03
+    modul: HA
+    trinn: 2
+    krav: Publiser få stabile lesbare verdier under én enhet, fra bekreftet tilstand. HA-entiteter er aldri gjenopprettingskilde.
+    kontrakter:
+      - Sensor
+    test:
+      id: V-A03
+      metode: automatisk + målmiljø
+      handling: Test idle, pause, brudd, ny tilkobling, uendret revisjon og omdøpt sensor.
+      aksept: Riktige tomverdier og utilgjengelighet; ingen parallelle JSON-lister eller identisk republisering. Navnebytte
+        endrer ikke motoren.
+    implementasjon: null
+    bevis: []
+  - id: A04
+    modul: HA
+    trinn: 1
+    krav: Autoriser tilgang til kommandoer, rapporter og data. Ingen hardkodet vert, port, passord eller token.
+    kontrakter:
+      - Feil
+    test:
+      id: V-A04
+      metode: automatisk
+      handling: Prøv uten innlogging og uten rettighet, også direkte på rapport. Undersøk logg og pakke.
+      aksept: Ingen lesing eller mutasjon uten rett, ingen hemmeligheter i logger, pakke eller URL.
+    implementasjon: null
+    bevis: []
+  - id: A05
+    modul: HA
+    trinn: 2
+    krav: Excel, lagring og rapporter skal ikke blokkere HA. Unngå tomgangspolling og ubegrensede køer.
+    kontrakter:
+      - Kontroll
+    test:
+      id: V-A05
+      metode: automatisk + målmiljø
+      handling: 24 t med 100 reconnect, simulert dag og stor import. Mål kø, minne og HA-logg. Prøv også en reell dag.
+      aksept: Ingen tap eller blokkert I/O. Ingen foreldreløse lyttere; kø tømmes, antall sesjonskopier vokser ikke.
+        Reell dag dokumenteres.
+    implementasjon: null
+    bevis: []
+  - id: A06
+    modul: HA
+    trinn: 3
+    krav: Begrens filtype, størrelse, utpakkede data og feltlengde. Ingen makroer, formler som inndata, eksterne oppslag
+      eller stier fra innhold.
+    kontrakter:
+      - Feil
+    test:
+      id: V-A06
+      metode: automatisk
+      handling: Prøv mappekomponenter, overstor fil, formelcelle, eksterne lenker og tekst med likhetstegn først. Test
+        også dokumenterte grenser i D07.
+      aksept: Avvis før skriving med konkret grunn. Legitim tekst eksporteres som tekst og brukes aldri som uttrykk.
+    implementasjon: null
+    bevis: []
+  - id: A07
+    modul: HA
+    trinn: 2
+    krav: Sikkerhetskopi og tilbakeføring omfatter data og kompatibel kode. Ingen migrering av aktiv sesjon uten sikker
+      plan.
+    kontrakter:
+      - Hendelse
+    test:
+      id: V-A07
+      metode: automatisk
+      handling: Gjenopprett kopi i testmappe etter simulert mislykket migrering. Prøv nyere ukjent schema.
+      aksept: Original kan leses uendret, sesjon kan gjenopptas på kompatibel versjon. Ukjent versjon sperres. Oppdater
+        mellom brygg.
+    implementasjon: null
+    bevis: []
+  - id: A08
+    modul: HA
+    trinn: 1
+    krav: Vis integrasjons-, panel- og dataversjon, siste vellykkede kommando og gjenopprettingsresultat. Inkompatibelt
+      panel kan ikke styre.
+    kontrakter:
+      - Kontroll
+    test:
+      id: V-A08
+      metode: automatisk + målmiljø
+      handling: Åpne gammel bufret klient mot ny API-versjon.
+      aksept: Avvis med instruks om ny innlasting. Versjoner og helsestatus kan leses uten å tolke sensorkoder.
+    implementasjon: null
+    bevis: []
+  - id: L01
+    modul: Leveranse
+    trinn: 1
+    krav: Hver komplett release har versjonert dokumentasjon, dokumentkart, modulansvar, status og lokal lesesti fra
+      README. HACS-pakke og prosjektleveranse skilles.
+    kontrakter: []
+    test:
+      id: V-L01
+      metode: pakkekontroll
+      handling: Pakk ut uten byggtre. Følg dokumentkart og fjern én påkrevd fil.
+      aksept: Alle dokumenter og makrofritt Excel-grunnlag finnes. Brutt lokal lenke, utkast som endelig krav eller
+        manglende fil stopper godkjenning.
+    implementasjon: null
+    bevis: []
+  - id: L02
+    modul: Leveranse
+    trinn: 1
+    krav: Stabile krav-ID-er, kilde, modul, test, kriterium og akseptanse skal kunne følges begge veier. Bevis er atskilt
+      fra planer.
+    kontrakter: []
+    test:
+      id: V-L02
+      metode: pakkekontroll
+      handling: Injiser duplisert krav, manglende testreferanse og feilaktig beståttstatus.
+      aksept: Alle tre avvises. Rapporter separat antall krav, tekniske kontroller, navngitte tester og målmiljøbevis.
+    implementasjon: null
+    bevis: []
+  - id: L03
+    modul: Leveranse
+    trinn: 1
+    krav: Lesbare tabeller genereres fra samme versjonerte kilde som kontrakter og testplan. Ingen motorendring uten
+      godkjent krav.
+    kontrakter: []
+    test:
+      id: V-L03
+      metode: pakkekontroll
+      handling: Generer to ganger, endre lesbar tabell uten kildeendring.
+      aksept: Identiske resultater før endring; avvik blokkerer godkjenning. Implementasjonsendring krever oppdatert
+        krav og test.
+    implementasjon: null
+    bevis: []
+  - id: L04
+    modul: Leveranse
+    trinn: 1
+    krav: Sporbar utgivelse med datobasert tag, kildecommit, separate schemaversjoner, avhengigheter, kontrollsummer
+      og verifikasjon fra ren utpakking.
+    kontrakter: []
+    test:
+      id: V-L04
+      metode: pakkekontroll
+      handling: Kontroller tag, pakke, manifest, syntaks, HACS og HA-validering. Endre en byte i pakket kopi.
+      aksept: Riktig versjon og SHA-256 for alle filer unntatt manifestet selv. Endret kopi avvises. Ingen livepåstand
+        fra bygg alene.
+    implementasjon: null
+    bevis: []

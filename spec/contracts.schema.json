@@ -1,0 +1,3343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HA Brewday · D06 · forslag 1",
+  "description": "Velg eksplisitt rot med #/$defs/<navn> ved validering. Ingen generisk melding godtas.",
+  "not": {},
+  "$defs": {
+    "Template": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Template",
+      "description": "Uforanderlig innhold for én versjon. Fil eller editor er bare kandidat inntil validering.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Motor",
+        "Panel",
+        "Eksport",
+        "Rapport"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "2.0"
+          ],
+          "description": "Modellversjon som tekst. Forslag for nytt format, ikke et eksisterende schema."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Notat, kan være tomt. Felles forslag: maks 8192 Unicode-tegn per fritekstfelt."
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fase"
+          },
+          "minItems": 1,
+          "description": "Også deaktiverte faser; minst én aktiv.",
+          "contains": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          }
+        },
+        "timers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Timer"
+          },
+          "description": "Ingen timere gir tom liste."
+        }
+      },
+      "required": [
+        "schema_version",
+        "note",
+        "phases",
+        "timers"
+      ]
+    },
+    "Fase": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Fase",
+      "description": "Ett nummer per fase innen templaten.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Motor",
+        "Panel",
+        "Rapport"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Stabilt fasenummer, ikke indeks."
+        },
+        "order_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Plass i faselisten, unikt 1…N."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Deltar i kjøringen."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Navn; kreves aktiv."
+        },
+        "duration_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Plan i hele minutter, null tillatt."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Punkt"
+          },
+          "description": "Lokale fasepunkt."
+        }
+      },
+      "required": [
+        "id",
+        "order_id",
+        "enabled",
+        "title",
+        "duration_min",
+        "items"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 8192,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Punkt": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Punkt",
+      "description": "Tid beregnes ved bruk; lagre aldri avledet sortering som identitet.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Motor",
+        "Panel",
+        "Rapport"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Stabilt punktnummer innen fasen."
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Prioritet ved samme forfall; lavest først."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Aktivt i aktiv fase."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "activity",
+            "addition",
+            "measurement",
+            "control",
+            "warning"
+          ],
+          "description": "Aktivitet, tilsetning, måling, kontroll eller advarsel."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Navn; kreves aktivt."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Instruks, kan være tom."
+        },
+        "expected_value": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Forventet verdi inkludert eventuell enhet, ikke en måling."
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "phase_start",
+            "phase_end"
+          ],
+          "description": "Tid fra start eller slutt."
+        },
+        "offset_min": {
+          "type": "integer",
+          "minimum": -1440,
+          "maximum": 1440,
+          "description": "Signert forskyvning i minutter."
+        },
+        "requires_confirmation": {
+          "type": "boolean",
+          "description": "Sann krever menneskelig bekreftelse."
+        }
+      },
+      "required": [
+        "id",
+        "priority",
+        "enabled",
+        "type",
+        "name",
+        "description",
+        "expected_value",
+        "reference",
+        "offset_min",
+        "requires_confirmation"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 8192,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Timer",
+      "description": "Måledefinisjon, aldri selve målingen.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Motor",
+        "Panel",
+        "Rapport"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Stabilt timernummer."
+        },
+        "order_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Visningsrekkefølge 1…N."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Bare aktivert timer evalueres."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 8192,
+          "description": "Navn; kreves aktiv."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "count_up",
+            "count_down"
+          ],
+          "description": "Opp eller ned."
+        },
+        "pause_behavior": {
+          "type": "string",
+          "enum": [
+            "follow_pause",
+            "continue"
+          ],
+          "description": "Prosesstid eller veggklokke."
+        },
+        "start": {
+          "$ref": "#/$defs/Anker",
+          "description": "Når målingen starter."
+        },
+        "end": {
+          "$ref": "#/$defs/Anker",
+          "description": "Når målingen har mål eller stopper."
+        }
+      },
+      "required": [
+        "id",
+        "order_id",
+        "enabled",
+        "text",
+        "mode",
+        "pause_behavior",
+        "start",
+        "end"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "enabled"
+            ]
+          },
+          "then": {
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 8192,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Anker": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Anker",
+      "description": "Nivået bestemmer hvilke referanser som er påkrevd.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Motor",
+        "Panel"
+      ],
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": [
+            "brew_start_actual",
+            "brew_end_effective",
+            "brew_end_actual",
+            "phase_start_planned",
+            "phase_start_actual",
+            "phase_end_effective",
+            "phase_end_actual",
+            "phasepoint_due",
+            "phasepoint_reached",
+            "phasepoint_confirmed"
+          ],
+          "description": "Se tidsregler i D07."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null ved brygghendelse."
+        },
+        "point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bare ved fasepunkt, da sammen med fase-ID."
+        },
+        "offset_min": {
+          "type": "integer",
+          "minimum": -1440,
+          "maximum": 1440,
+          "description": "Signert tillegg i hele minutter."
+        }
+      },
+      "required": [
+        "event",
+        "phase_id",
+        "point_id",
+        "offset_min"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "brew_start_actual",
+                  "brew_end_effective",
+                  "brew_end_actual"
+                ]
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "phase_start_planned",
+                  "phase_start_actual",
+                  "phase_end_effective",
+                  "phase_end_actual"
+                ]
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "phasepoint_due",
+                  "phasepoint_reached",
+                  "phasepoint_confirmed"
+                ]
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Bibliotek": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Bibliotek",
+      "description": "Arbeidskopi sendes ved lagring. Import her gjelder den normaliserte modellen etter filvalidering.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Bibliotek"
+      ],
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "create",
+            "save",
+            "duplicate",
+            "delete",
+            "import"
+          ],
+          "description": "Opprett, lagre, kopier, slett eller importer validert kandidat."
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Unik intensjon, beholdes ved ny sending."
+        },
+        "template_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null ved ny eller import."
+        },
+        "base_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Obligatorisk ved endring av eksisterende."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Nytt visningsnavn ved opprettelse, kopi eller import."
+        },
+        "candidate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Template"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Påkrevd ved opprett, import og lagre; ellers null."
+        }
+      },
+      "required": [
+        "operation",
+        "request_id",
+        "template_id",
+        "base_revision",
+        "name",
+        "candidate"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "create",
+                  "save",
+                  "import"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "delete",
+                  "duplicate"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "candidate": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "create",
+                  "duplicate",
+                  "import"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "create",
+                  "import"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "template_id": {
+                "type": "null"
+              },
+              "base_revision": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "save",
+                  "delete",
+                  "duplicate"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "template_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "base_revision": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Start": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Start",
+      "description": "Start gjelder valgt lagret revisjon, ikke filnavn eller data fra klienten.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Gjentakelsesnøkkel, globalt unik."
+        },
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Biblioteknøkkel."
+        },
+        "template_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet lagret revisjon, kontrolleres på nytt."
+        }
+      },
+      "required": [
+        "request_id",
+        "template_id",
+        "template_revision"
+      ]
+    },
+    "Kommando": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Kommando",
+      "description": "Sesjonsendringer. Første versjon av kontrakt for kjernen; autorisasjon kommer fra HA.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Ny nøkkel per fysisk handling, behold ved transportfeil."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Må være aktiv mål-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet sesjonsrevisjon."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "next",
+            "back",
+            "confirm",
+            "confirm_early",
+            "note",
+            "end",
+            "emergency_end"
+          ],
+          "description": "Handling som også skal være gyldig i tilstanden."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fase for målrettet handling. Null kun ved nødavslutning uten gyldig fase."
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Forsøk innen fase; følger fase-ID."
+        },
+        "point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun for kommentar eller bekreftelse."
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Ikke-blank ved kommentar, ellers null."
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "Bekreft konsekvens; gir aldri autorisasjon alene."
+        }
+      },
+      "required": [
+        "request_id",
+        "session_id",
+        "revision",
+        "action",
+        "phase_id",
+        "attempt",
+        "point_id",
+        "note",
+        "confirmed"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "pause",
+                  "resume",
+                  "next",
+                  "back",
+                  "confirm",
+                  "confirm_early",
+                  "note",
+                  "end"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "pause",
+                  "resume",
+                  "next",
+                  "back",
+                  "end",
+                  "emergency_end"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "point_id": {
+                "type": "null"
+              },
+              "note": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "confirm",
+                  "confirm_early"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "note": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "note"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "note": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "back",
+                  "confirm_early",
+                  "end",
+                  "emergency_end"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmed": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Svar": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Svar",
+      "description": "Kvittering etter avstemming med lagret revisjon.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Kobler svar og forespørsel."
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "rejected",
+            "duplicate",
+            "failed"
+          ],
+          "description": "Duplikat peker til opprinnelig effekt og revisjon. Ikke iverksett handling på nytt."
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sesjon, rapport eller template når kjent."
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sist bekreftet revisjon, null uten kjent ressurs."
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Feil"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null ved vellykket effekt, påkrevd ved avvist eller feilet."
+        }
+      },
+      "required": [
+        "request_id",
+        "result",
+        "resource_id",
+        "revision",
+        "error"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "applied"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "failed",
+                  "rejected"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Feil": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Feil",
+      "description": "Feltfeil inklusive import. Ikke send intern stakk eller hemmeligheter.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel",
+        "Drift"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid",
+            "conflict",
+            "forbidden",
+            "storage",
+            "unavailable",
+            "corrupt",
+            "version",
+            "limit"
+          ],
+          "description": "Stabil feilkode."
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Feltsti, null for generell feil."
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Excel-ark, ellers null."
+        },
+        "row": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Excel-rad fra 1."
+        },
+        "column": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Excel-kolonne, ellers null."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Norsk årsak og tiltak."
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "sheet",
+        "row",
+        "column",
+        "message"
+      ]
+    },
+    "Hendelse": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Hendelse",
+      "description": "Konvolutt for varige sesjonshendelser, ikke hele interne domenet. Nyttelast velges etter kind.",
+      "x-producer": "Lager",
+      "x-consumers": [
+        "Gjenlesing",
+        "Rapport",
+        "Drift"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ],
+          "description": "Eget versjonsrom for nye hendelser."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Entydig bryggedag."
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Første 1, deretter +1 per hendelse."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Transaksjonens nye revisjon, kan deles av flere hendelser."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "started",
+            "phase_opened",
+            "phase_closed",
+            "paused",
+            "resumed",
+            "reached",
+            "confirmed",
+            "skipped",
+            "noted",
+            "state_restored",
+            "finished",
+            "aborted",
+            "interrupted",
+            "operator_action",
+            "diagnostic"
+          ],
+          "description": "Hendelsestype, ikke fritekst."
+        },
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Faktisk hendelsestid som UTC-epoke i ms."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "operator",
+            "system"
+          ],
+          "description": "Utledet, aldri fra klienten."
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "System kan mangle kommando."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null ved hendelse uten fase."
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fasenummerets forsøk fra 1."
+        },
+        "point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lokalt nummer der punkt er relevant."
+        },
+        "due_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Forfall i UTC-ms når aktuelt."
+        },
+        "payload": {
+          "$ref": "#/$defs/Data",
+          "description": "Typet nyttelast per hendelse."
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "seq",
+        "revision",
+        "kind",
+        "at_ms",
+        "source",
+        "request_id",
+        "phase_id",
+        "attempt",
+        "point_id",
+        "due_ms",
+        "payload"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "started"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "template_id": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "template_revision": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "version": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "phase_opened"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "phase_closed"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "paused"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "resumed"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "reached"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "due_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "confirmed"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "due_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "skipped"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "due_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "noted"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "due_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "state_restored"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "source": {
+                "const": "system"
+              },
+              "request_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "finished"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "aborted"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "interrupted"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "operator_action"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "command": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "reason": {
+                    "type": "null"
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              },
+              "source": {
+                "const": "operator"
+              },
+              "request_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "diagnostic"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "null"
+                  },
+                  "template_id": {
+                    "type": "null"
+                  },
+                  "template_revision": {
+                    "type": "null"
+                  },
+                  "note": {
+                    "type": "null"
+                  },
+                  "restored": {
+                    "type": "null"
+                  },
+                  "outcome": {
+                    "type": "null"
+                  },
+                  "command": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "not": {
+                      "type": "null"
+                    }
+                  },
+                  "delayed": {
+                    "type": "null"
+                  },
+                  "timezone": {
+                    "type": "null"
+                  },
+                  "version": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Data": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Data",
+      "description": "Tilleggsfelt. Bare relevante nøkler har verdi; øvrige er eksplisitt null.",
+      "x-producer": "Motor",
+      "x-consumers": [
+        "Lager",
+        "Gjenlesing",
+        "Rapport"
+      ],
+      "properties": {
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Template"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Startkopi ved started."
+        },
+        "template_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kilde ved start."
+        },
+        "template_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kilderevisjon ved start."
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tekst ved noted."
+        },
+        "restored": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Gjenoppretting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun ved state_restored."
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "applied",
+                "rejected",
+                "duplicate",
+                "failed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Utfallet ved operator_action."
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "start",
+                "pause",
+                "resume",
+                "next",
+                "back",
+                "confirm",
+                "confirm_early",
+                "note",
+                "end",
+                "emergency_end",
+                "report"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bare kjente operasjoner i sesjonsloggen; ukjent input gir separat avvisningsdiagnostikk."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Årsak ved avvik, diagnostikk eller lukking."
+        },
+        "delayed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "True ved etterregistrering av automatisk punkt etter nedetid."
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "IANA-sone fra HA ved start; låst for rapporten."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kjørende integrasjonsversjon ved start og gjenoppretting."
+        }
+      },
+      "required": [
+        "plan",
+        "template_id",
+        "template_revision",
+        "note",
+        "restored",
+        "outcome",
+        "command",
+        "reason",
+        "delayed",
+        "timezone",
+        "version"
+      ]
+    },
+    "Gjenoppretting": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Gjenoppretting",
+      "description": "Tillegg til hendelsens fase, forsøk, punkt og faktiske tid.",
+      "x-producer": "Motor",
+      "x-consumers": [
+        "Lager",
+        "Rapport",
+        "Panel"
+      ],
+      "properties": {
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Unik oppstart for motoren, ikke for nettleseren."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "journal",
+            "reconciled_journal"
+          ],
+          "description": "Vanlig eller avstemt journal."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "waiting_event",
+            "waiting_confirmation",
+            "paused"
+          ],
+          "description": "Status etter tidsavstemming."
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Forløpt prosesstid i fase, uten pause."
+        },
+        "phase_duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Plan i millisekunder."
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "next",
+            "previous",
+            "none"
+          ],
+          "description": "Neste aktuelle, ellers siste, ellers ingen."
+        },
+        "delta_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Nå minus justert frist i ms. Null uten punkt."
+        }
+      },
+      "required": [
+        "boot_id",
+        "source",
+        "status",
+        "elapsed_ms",
+        "phase_duration_ms",
+        "relation",
+        "delta_ms"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "enum": [
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "delta_ms": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "enum": [
+                  "next",
+                  "previous"
+                ]
+              }
+            },
+            "required": [
+              "relation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "delta_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Visning": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Visning",
+      "description": "Fullt øyeblikksbilde ved tilkobling; redigering har egen modell.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel",
+        "HA"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Sist bekreftet revisjon; 1 eller høyere i dette sesjonsbildet."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Sesjonen som vises; ingen Visning før valgt sesjon."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "waiting_event",
+            "waiting_confirmation",
+            "paused",
+            "completed",
+            "ended",
+            "unfinished"
+          ],
+          "description": "Driftsfeil er separat."
+        },
+        "now_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Motorens referansetid, ikke klientklokken."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun aktiv fase."
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Aktiv gjennomføring."
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Forløpt aktiv tid uten pause."
+        },
+        "phase_end_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Beregnet faseslutt under gjeldende plan."
+        },
+        "brew_end_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Estimert slutt, faktisk ved lukking."
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tidslinje"
+          },
+          "description": "Aktive faser i kjørerekkefølge."
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Punktstatus"
+          },
+          "description": "Aktive punkt i aktuell fase."
+        },
+        "timers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Måling"
+          },
+          "description": "Bare aktive målinger."
+        },
+        "last_note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hendelse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Siste lagrede kommentar."
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "resume",
+              "next",
+              "back",
+              "confirm",
+              "confirm_early",
+              "note",
+              "end",
+              "emergency_end",
+              "report"
+            ]
+          },
+          "description": "Tillatte handlinger, aldri en erstatning for kontroll ved mottak."
+        }
+      },
+      "required": [
+        "revision",
+        "session_id",
+        "status",
+        "now_ms",
+        "phase_id",
+        "attempt",
+        "elapsed_ms",
+        "phase_end_ms",
+        "brew_end_ms",
+        "phases",
+        "points",
+        "timers",
+        "last_note",
+        "allowed"
+      ]
+    },
+    "Tidslinje": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Tidslinje",
+      "description": "Plan og status per aktivert fase.",
+      "x-producer": "Motor",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "phase_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Stabilt nummer."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Navn."
+        },
+        "duration_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Varighet i minutter."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "current",
+            "closed"
+          ],
+          "description": "Venter, aktiv eller ferdig."
+        }
+      },
+      "required": [
+        "phase_id",
+        "title",
+        "duration_min",
+        "state"
+      ]
+    },
+    "Punktstatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Punktstatus",
+      "description": "Fase og forsøk står i Visning.",
+      "x-producer": "Motor",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/Punkt",
+          "description": "Definisjonen fra den frosne planen."
+        },
+        "due_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Justert frist."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "upcoming",
+            "due",
+            "reached",
+            "confirmed",
+            "skipped"
+          ],
+          "description": "Punktstatus."
+        }
+      },
+      "required": [
+        "point",
+        "due_ms",
+        "state"
+      ]
+    },
+    "Måling": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Måling",
+      "description": "Rå måleverdi fra samme beregning til begge mottakere.",
+      "x-producer": "Motor",
+      "x-consumers": [
+        "Panel",
+        "Rapport"
+      ],
+      "properties": {
+        "timer_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Nummer i plan."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Navn."
+        },
+        "start_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Faktisk eller beregnet start."
+        },
+        "end_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sluttanker når kjent."
+        },
+        "value_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Negativ ved overtid i nedtelling, null hvis ukjent."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "waiting_end",
+            "active",
+            "overdue",
+            "completed"
+          ],
+          "description": "Måleutfall."
+        }
+      },
+      "required": [
+        "timer_id",
+        "text",
+        "start_ms",
+        "end_ms",
+        "value_ms",
+        "state"
+      ]
+    },
+    "Rapport": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Rapport",
+      "description": "Behold identitet, ikke offentlige stier.",
+      "x-producer": "Rapportmotor",
+      "x-consumers": [
+        "Panel",
+        "Arkiv"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Unik utgave."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Kildesesjon."
+        },
+        "through_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Siste journalrad med i rapporten."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "ordinary",
+            "historical"
+          ],
+          "description": "Ordinær eller regenerert."
+        },
+        "generated_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Genereringstid."
+        },
+        "filename": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Trygt nedlastingsnavn, aldri oppslagsnøkkel."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Innholdskontroll."
+        }
+      },
+      "required": [
+        "report_id",
+        "session_id",
+        "through_seq",
+        "type",
+        "generated_ms",
+        "filename",
+        "digest"
+      ]
+    },
+    "Arkiv": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Arkiv",
+      "description": "Én klassifisert rad per sesjon. Summer utledes.",
+      "x-producer": "Lager",
+      "x-consumers": [
+        "Panel",
+        "Rapport"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Sesjonsnøkkel."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "active",
+            "completed",
+            "ended",
+            "unfinished",
+            "unknown"
+          ],
+          "description": "Klassifisering."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ikke-negativ størrelse i byte."
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rapport"
+          },
+          "description": "Tilgjengelige rapporter for sesjonen."
+        }
+      },
+      "required": [
+        "session_id",
+        "category",
+        "size_bytes",
+        "reports"
+      ]
+    },
+    "Kontroll": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Kontroll",
+      "description": "Siste verifiserte kontroll, ikke tilgangsbillett.",
+      "x-producer": "Drift",
+      "x-consumers": [
+        "Panel",
+        "Applikasjon"
+      ],
+      "properties": {
+        "checked_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Tidspunkt for siste prøve."
+        },
+        "allowed": {
+          "type": "boolean",
+          "description": "Start tillatt bare hvis ingen blokkering."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Prøve"
+          },
+          "minItems": 1,
+          "description": "Rader som gir summer og beslutning."
+        },
+        "integration_version": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Kjørende utgave."
+        },
+        "panel_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null inntil håndtrykk."
+        },
+        "data_version": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Lagerversjon."
+        },
+        "last_command": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Siste vellykkede kommando."
+        },
+        "restore_result": {
+          "type": "string",
+          "enum": [
+            "none",
+            "restored",
+            "failed"
+          ],
+          "description": "Sist forsøkte gjenoppretting."
+        }
+      },
+      "required": [
+        "checked_ms",
+        "allowed",
+        "checks",
+        "integration_version",
+        "panel_version",
+        "data_version",
+        "last_command",
+        "restore_result"
+      ]
+    },
+    "Prøve": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Prøve",
+      "description": "Én kontrollrad.",
+      "x-producer": "Drift",
+      "x-consumers": [
+        "Applikasjon",
+        "Panel"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Stabil kilde."
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "warning",
+            "error"
+          ],
+          "description": "Alvor."
+        },
+        "blocks_start": {
+          "type": "boolean",
+          "description": "Inngår i startbeslutning."
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Testmetode."
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Mål."
+        },
+        "observed": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Faktisk observasjon."
+        },
+        "conclusion": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Konklusjon."
+        },
+        "remedy": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tiltak hvis relevant."
+        }
+      },
+      "required": [
+        "source",
+        "level",
+        "blocks_start",
+        "method",
+        "target",
+        "observed",
+        "conclusion",
+        "remedy"
+      ]
+    },
+    "Sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Sensor",
+      "description": "Forslag til eksponering. Logiske nøkler, ikke faste entity_id.",
+      "x-producer": "HA",
+      "x-consumers": [
+        "Automasjon"
+      ],
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "Aktiv inkludert pause."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "running",
+            "waiting_event",
+            "waiting_confirmation",
+            "paused",
+            "completed",
+            "ended",
+            "unfinished",
+            "blocked"
+          ],
+          "description": "Livsløp eller utilgjengelig prosess."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Nummer når aktiv."
+        },
+        "next_due_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Neste frist, projiseres som dato og tid."
+        },
+        "confirmation_due": {
+          "type": "boolean",
+          "description": "Minst ett manuelt punkt forfalt."
+        }
+      },
+      "required": [
+        "active",
+        "status",
+        "phase_id",
+        "next_due_ms",
+        "confirmation_due"
+      ]
+    }
+  }
+}

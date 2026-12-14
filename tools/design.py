@@ -1,0 +1,193 @@
+"""Validate the AP1 design sources and render the Norwegian review tables. No HA required."""
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator as Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs"
+SPEC = ROOT / "spec"
+CHOICES = {"V": "Videreføres", "R": "Revideres", "U": "Utgår", "A": "Avklares"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read_sources():
+    req = yaml.safe_load((SPEC / "requirements.yaml").read_text(encoding="utf8"))
+    old = yaml.safe_load((SPEC / "crosswalk.yaml").read_text(encoding="utf8"))
+    schema = json.loads((SPEC / "contracts.schema.json").read_text(encoding="utf8"))
+    return req, old, schema
+
+
+def validate(req, old, schema):
+    Validator.check_schema(schema)
+    models = schema["$defs"]
+    for name, model in models.items():
+        require(model["x-producer"] and all(model["x-consumers"]) and model["x-consumers"], name)
+        require(set(model["required"]) == set(model["properties"]), name)
+        require(model["additionalProperties"] is False, name)
+        for prop in model["properties"].values():
+            require(prop["description"].strip(), name)
+    for ref in re.findall(r'"\$ref": "(.*?)"', json.dumps(schema, ensure_ascii=False)):
+        require(ref.startswith("#/$defs/") and ref[8:] in models, ref)
+    rows, rules = old["rader"], req["krav"]
+    require(req["status"] == "forslag", "AP1 er ikke produktakseptanse")
+    require(Counter(x["doc"] for x in rows) == {0: 20, 1: 184, 2: 104, 3: 34}, "Kildetall")
+    require(len({x["id"] for x in rows}) == 342, "Kilde-ID")
+    ids = {r["id"] for r in rules}
+    require(len(ids) == len(rules), "Duplikatkrav")
+    require({c for rule in rules for c in rule["kontrakter"]} == set(models), "Kontrakt uten krav eller omvendt")
+    for row in rows:
+        require(row["valg"] in CHOICES and row["grunn"].strip(), row["id"])
+        require(set(row["til"]) <= ids and bool(row["til"]) == (row["valg"] != "U"), row["id"])
+    for rule in rules:
+        key, test = rule["id"], rule["test"]
+        require(re.fullmatch("[A-Z][0-9]{2}", key) and rule["trinn"] in range(1, 6), key)
+        require(rule["modul"] and rule["krav"].strip(), key)
+        require(not (set(rule["kontrakter"]) - models.keys()), key)
+        require(rule["kontrakter"] or key.startswith("L"), key)
+        require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
+        require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
+
+
+def check_reference(old, root):
+    """Optional independent check against a local checkout of the pinned reference."""
+    found = []
+    for index, path in enumerate(old["docs"]):
+        lines = (root / path).read_text(encoding="utf8").splitlines()
+        for line_no, line in enumerate(lines, 1):
+            match = re.match(r"^\| ([A-Z0-9-]+-\d+) \| (.*?) \| ", line)
+            if match:
+                found.append((match[1], index, line_no, match[2]))
+    require(found == [(r["id"], r["doc"], r["line"], r["title"]) for r in old["rader"]], "Kildeavvik")
+    path = root / "package/dokumentasjon" / f"KRAV-SPORBARHET-{old['tag']}.md"
+    matrix = [line.split(" | ") for line in path.read_text(encoding="utf8").splitlines()
+              if re.match(r"^\| [A-Z]+-.+-\d+ \|", line)]
+    require([(c[0][2:], c[3]) for c in matrix] == [(i, t) for i, _, _, t in found], "Matriseavvik")
+
+
+def table(headers, rows):
+    def line(values):
+        return "| " + " | ".join(str(v).replace("|", r"\|").replace("\n", " ") for v in values) + " |"
+    return "\n".join([line(headers), line(["---"] * len(headers)), *map(line, rows)]) + "\n"
+
+def human(prop):
+    if "anyOf" in prop:
+        return human(prop["anyOf"][0]) + " eller null"
+    if "$ref" in prop:
+        return prop["$ref"].split("/")[-1]
+    if "enum" in prop:
+        return ", ".join(f"`{item}`" for item in prop["enum"])
+    if prop["type"] == "array":
+        return ("1…n × " if prop.get("minItems") else "0…n × ") + human(prop["items"])
+    labels = {"boolean": "ja/nei", "integer": "heltall", "string": "tekst"}
+    details = [labels[prop["type"]]]
+    for field, prefix in (("minimum", "≥"), ("maximum", "≤"), ("maxLength", "maks tegn: "), ("pattern", "mønster: ")):
+        if field in prop:
+            details.append(prefix + str(prop[field]))
+    return " ".join(details)
+
+
+def page(title, source):
+    return (f"# {title}\n\n[Dokumentkart](README.md) · **Forslag, AP1** · "
+            f"[Datakilde](../spec/{source}) · Generert, ikke rediger tabellen direkte.\n\n")
+
+
+def render(req, old, schema):
+    pages = {}
+    rows, rules = old["rader"], req["krav"]
+    req_names = {}
+    for tech, name, title in [(False, "D02", "Funksjonelle krav"), (True, "D03", "Tekniske krav")]:
+        content = page(f"{name} – {title}", "requirements.yaml")
+        content += ("P1–P5 angir første planlagte byggetrinn. Full akseptanse kan kreve en senere modul. "
+                    "Se [tilhørende testplan](D10.md) og [feltdefinisjoner](D06.md).\n\n")
+        for module in dict.fromkeys(r["modul"] for r in rules if (r["id"][0] in "JKAL") == tech):
+            subset = [r for r in rules if r["modul"] == module]
+            content += f"## {module}\n\n"
+            content += table(["Krav", "Fra", "Forventet oppførsel", "Kontrakt i D06"], [
+                (r["id"], "P" + str(r["trinn"]), r["krav"], ", ".join(r["kontrakter"]) or "Pakke")
+                for r in subset]) + "\n"
+            for r in subset:
+                req_names[r["id"]] = name
+        pages[name] = content.strip() + "\n"
+    content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
+    content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
+                "produktbevis i AP1.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
+                "tilfelle, ikke en kjørt test. Se [prøveplan](akseptanse.md).\n\n")
+    for module in dict.fromkeys(r["modul"] for r in rules):
+        content += f"## {module}\n\n"
+        group = []
+        for r in rules:
+            if r["modul"] != module:
+                continue
+            key, test = r["id"], r["test"]
+            orig = ", ".join(x["id"] for x in rows if key in x["til"]) or "Nytt"
+            group.append((f"[{key}]({req_names[key]}.md) · {orig}", test["id"] + " · " + test["metode"],
+                          test["handling"], test["aksept"], "Åpen / ikke kjørt"))
+        content += table(["Krav · opphav", "Planlagt test", "Prøve", "Bestått når", "Kode / bevis"], group) + "\n"
+    pages["D10"] = content.strip() + "\n"
+    content = page("D06 – Datamodell og modulkontrakter", "contracts.schema.json")
+    content += ("Alle nøkler er påkrevd, også ved tillatt null. Ukjente felt avvises. Tall er ikke tekst. "
+                "Hver kontrakt arver retning fra overskriften. Velg navngitt definisjon under `$defs`, "
+                "ikke hele roten. Tabellen viser feltene, mens betingede krav i skjemaet og "
+                "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md).\n\n")
+    for name, model in schema["$defs"].items():
+        content += f"## {name}\n\n**{model['x-producer']} → {', '.join(model['x-consumers'])}**. {model['description']}\n\n"
+        content += table(["Felt", "Type/grense", "Betydning"], [
+            (f"`{key}`", human(p), p["description"]) for key, p in model["properties"].items()]) + "\n"
+    pages["D06"] = content.strip() + "\n"
+
+    counts = Counter(r["valg"] for r in rows)
+    content = page("Kravrevisjon – gammel til ny", "crosswalk.yaml")
+    content += ("Kilde: " + old["repo"] + " @ " + old["commit"] + ". Klikk en ID for opprinnelig kontrolltekst. "
+                "V gjelder behovet, ikke gammelt programnavn. R kan slå sammen flere behov. "
+                "U betyr at mekanismen ikke skal bygges. A krever beslutning. Ny ID peker til [testplanen](D10.md).\n\n")
+    content += table(["Kilde", *CHOICES.values(), "Sum"], [
+        (f"KRAV-0{i}", *(sum(r["doc"] == i and r["valg"] == v for r in rows) for v in CHOICES),
+         sum(r["doc"] == i for r in rows)) for i in range(4)
+    ] + [("Alle", *(counts[v] for v in CHOICES), len(rows))])
+    for index, path in enumerate(old["docs"]):
+        url = f"https://github.com/{old['repo']}/blob/{old['commit']}/{path}?plain=1"
+        content += f"\n## KRAV-0{index}\n\n"
+        content += table(["Kilde", "Tidligere krav", "Valg", "Nytt", "Begrunnelse"], [
+            (f"[{x['id']}]({url}#L{x['line']})", x["title"], x["valg"], ", ".join(x["til"]) or "–", x["grunn"])
+            for x in rows if x["doc"] == index])
+    pages["revisjon"] = content
+    return {DOC / (name + ".md"): body for name, body in pages.items()}
+
+
+def check_links():
+    for file in [ROOT / "README.md", *DOC.glob("*.md")]:
+        for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf8")):
+            if not target.startswith("https://"):
+                path = (file.parent / target.split("#")[0]).resolve()
+                require(ROOT in path.parents and path.is_file(), f"{file}: {target}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--reference", type=Path)
+    args = parser.parse_args()
+    sources = read_sources()
+    validate(*sources)
+    if args.reference:
+        check_reference(sources[1], args.reference)
+    for file, body in render(*sources).items():
+        if args.write:
+            file.write_text(body, encoding="utf8")
+        require(file.read_bytes() == body.encode(), f"Utdatert: {file}")
+    check_links()
+    print("Design OK:", len(sources[1]["rader"]), "kilder,", len(sources[0]["krav"]),
+          "forslag,", len(sources[2]["$defs"]), "kontrakter. Ingen produkttester.")
+
+
+if __name__ == "__main__":
+    main()

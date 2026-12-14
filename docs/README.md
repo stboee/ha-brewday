@@ -1,0 +1,26 @@
+# HA Brewday · dokumentkart
+
+**Arbeidspakke 1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+
+Begynn med [de konkrete valgene i D01](D01.md), deretter [funn i gammel motor](funn.md) og [sesjonsforløp](D05.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
+
+| ID | Dokument / ansvar | Status og grunnlag |
+|---|---|---|
+| D00 | Dette kartet · felles | Styrer leserekkefølge og kildeansvar |
+| D01 | [Mål og beslutninger](D01.md) · produkteier | Vedtatte rammer og åpne forslag |
+| D02 | [Funksjonelle krav](D02.md) · operatør og motor | Avledet forslag fra [krav og prøver](../spec/requirements.yaml) |
+| D03 | [Tekniske krav](D03.md) · lager, HA og leveranse | Samme kilde som D02 |
+| D04 | [Systemarkitektur](D04.md) · hele integrasjonen | Foreslått ansvarsdeling, risiko og alternativer |
+| D05 | [Detaljdesign](D05.md) · sesjon og lager | Avgrenset til kritisk forløp; les sammen med D06 |
+| D06 | [Datamodell og modulkontrakter](D06.md) · alle moduler | Avledet fra [JSON Schema](../spec/contracts.schema.json) |
+| D07 | [Template, Excel og tid](D07.md) · bibliotek og motor | Formatforslag, bruker D06 |
+| D08 | [HA-grensesnitt](D08.md) · adapter og publisering | Mål for prototype, bruker D04 og D06 |
+| D09 | [Skjermbilder og rapportmodell](D09.md) · panel og rapport | Planlagt betjening, ikke ferdig grensesnitt |
+| D10 | [Krav → prøve → akseptanse](D10.md) · verifikasjon | Avledet. [Prøveplan og beviskrav](akseptanse.md) |
+| D11 | Installasjon og vedlikehold · HA | Utsettes til prøvd installasjon; rammer i D08 |
+| D12 | Brukerveiledning · operatør | Utsettes til brukerflyt kan demonstreres |
+| D13 | [Status og overlevering](D13.md) · prosjekt | Faktisk leveranse og neste beslutningspunkt |
+
+**Sporbarhet:** [342 opprinnelige krav med vurdering](revisjon.md) fra [kilderegister](../spec/crosswalk.yaml). [Kontroll mot faktisk løsning](funn.md). Kilder fra gammelt prosjekt er historisk grunnlag, ikke bindende for integrasjonen. Eksterne lenker til kilder krever nett. Lokale tabeller kan leses uten nett.
+
+**Ved uenighet:** Godkjente produktvalg går foran forslag. Etter godkjenning styrer kravkilden forventet atferd og skjemaet feltformatet. Stopp ved konflikt og rett kilden med en prøve før regenerering. Forklarende tekst er ikke et ekstra register.

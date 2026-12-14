@@ -2,7 +2,9 @@
 
 HA Brewday is a planned Home Assistant integration for planning, running and documenting a brew day. The goal is to follow the brew from mash-in to the final report without a separate Node-RED runtime or a custom installer.
 
-**Status: project setup.** There is no installable integration or HACS release yet. For the existing Node-RED solution, see [stboee/bryggeassistent](https://github.com/stboee/bryggeassistent). That project remains separate.
+**Status: requirements and design review.** No integration or HACS release is available yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
+
+Start with the [Norwegian document map](docs/README.md), [decisions for review](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [project status](docs/D13.md) for reproducible design checks.
 
 ## Planned workflow
 

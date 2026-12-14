@@ -1,0 +1,2949 @@
+repo: stboee/bryggeassistent
+commit: 6897c11cb46aab1ed59eacf024d7e4b4bf00764e
+tag: 2026.11.07-1
+docs:
+  - package/dokumentasjon/KRAV-00-Felles-leveranse-dokumentasjon-og-konfigurasjonsstyring-2026.11.07-1.md
+  - package/dokumentasjon/KRAV-01-Node-RED-runtime-template-og-rapportgenerering-2026.11.07-1.md
+  - package/dokumentasjon/KRAV-02-Home-Assistant-dashboard-og-rapport-2026.11.07-1.md
+  - package/dokumentasjon/KRAV-03-Installer-2026.11.07-1.md
+rader:
+  - id: DOC-PKG-001
+    line: 23
+    title: Hver komplett releasepakke skal inneholde versjonert dokumentasjon som en integrert del av leveransen.
+    doc: 0
+    valg: V
+    til:
+      - L01
+    grunn: Versjonsstyrt dokumentasjon og lesesti er uavhengig av plattform.
+  - id: DOC-PKG-002
+    line: 24
+    title: Alle releasefiler og normative dokumenter skal ha samme releaseversjon; schema- og baselineversjoner skal
+      skilles eksplisitt fra releaseversjonen.
+    doc: 0
+    valg: V
+    til:
+      - L01
+    grunn: Versjonsstyrt dokumentasjon og lesesti er uavhengig av plattform.
+  - id: DOC-PKG-003
+    line: 25
+    title: Pakkens README skal peke til den klikkbare dokumentoversikten og beskrive installerens reelle endringsgrense.
+    doc: 0
+    valg: R
+    til:
+      - L01
+    grunn: Bytt installer og gammel modulinndeling mot HACS, panel, motor og lager.
+  - id: DOC-PKG-004
+    line: 26
+    title: Pakken skal ha én autoritativ SHA-256-fil som dekker alle andre leveransefiler.
+    doc: 0
+    valg: V
+    til:
+      - L04
+    grunn: Pakkeintegritet må kunne etterprøves uavhengig.
+  - id: DOC-PKG-005
+    line: 27
+    title: Normative dokumentfilnavn skal ikke være merket `utkast` eller `arbeidsgrunnlag`.
+    doc: 0
+    valg: R
+    til:
+      - L01
+    grunn: Krev synlig godkjenningsstatus fremfor filnavnregel.
+  - id: DOC-PKG-006
+    line: 28
+    title: Den makrofrie XLSX-templategeneratoren skal følge hver release så lenge schema 1.0-editoren inngår i produktet.
+    doc: 0
+    valg: R
+    til:
+      - L01
+      - B10
+    grunn: Makrofri redigerbar arbeidsbok beholdes, JSON-formelarket erstattes av direkte import.
+  - id: DOC-HIE-001
+    line: 29
+    title: Dokumentoversikten skal beskrive dokumenthierarki, normativ status, modulansvar og avhengigheter.
+    doc: 0
+    valg: V
+    til:
+      - L01
+    grunn: Versjonsstyrt dokumentasjon og lesesti er uavhengig av plattform.
+  - id: DOC-HIE-002
+    line: 30
+    title: Felles dokumenter skal skilles fra dokumenter for Node-RED, Home Assistant-dashboard, installer og templateverktøy.
+    doc: 0
+    valg: R
+    til:
+      - L01
+    grunn: Bytt installer og gammel modulinndeling mot HACS, panel, motor og lager.
+  - id: DOC-HIE-003
+    line: 31
+    title: Kravdokumenter og grensekontrakter skal være normative; systemdokumentasjon, genererte inventarer og rapporter
+      skal angi om de er beskrivende eller avledet.
+    doc: 0
+    valg: V
+    til:
+      - L01
+    grunn: Versjonsstyrt dokumentasjon og lesesti er uavhengig av plattform.
+  - id: DOC-TRC-001
+    line: 32
+    title: Hvert normativt krav skal ha unik og stabil krav-ID.
+    doc: 0
+    valg: V
+    til:
+      - L02
+    grunn: Sporbarhet skal vise faktisk bevis, ikke bare testnavn.
+  - id: DOC-TRC-002
+    line: 33
+    title: Hvert krav skal finnes nøyaktig én gang i krav–implementasjon–test–akseptanse-matrisen.
+    doc: 0
+    valg: V
+    til:
+      - L02
+    grunn: Sporbarhet skal vise faktisk bevis, ikke bare testnavn.
+  - id: DOC-TRC-003
+    line: 34
+    title: Tekniske assertions, navngitte tester og normative krav skal telles og rapporteres separat.
+    doc: 0
+    valg: V
+    til:
+      - L02
+    grunn: Sporbarhet skal vise faktisk bevis, ikke bare testnavn.
+  - id: DOC-TRC-004
+    line: 35
+    title: Hvert krav skal ha automatisert verifikasjon eller et eksplisitt målmiljøkriterium med forventet bevis.
+    doc: 0
+    valg: V
+    til:
+      - L02
+    grunn: Sporbarhet skal vise faktisk bevis, ikke bare testnavn.
+  - id: DOC-CON-001
+    line: 36
+    title: HA–Node-RED-kontrakten skal dekke alle 230 entiteter, 15 sensorstates, 51 toppnivåattributter og 27 felt
+      i strukturerte listeobjekter.
+    doc: 0
+    valg: R
+    til:
+      - K04
+      - L03
+    grunn: Bytt inventar av 230 entiteter og flowhash mot versjonerte modulkontrakter og kildecommit.
+  - id: DOC-CON-002
+    line: 37
+    title: Kontrakten skal angi synlig navn, retning, produsent/forbruker, dashboardbruk, datatype, grenser, enum og
+      tomtilstand der dette gjelder.
+    doc: 0
+    valg: V
+    til:
+      - K04
+    grunn: Hvert felt trenger retning, eier, leser og gyldighetsregler.
+  - id: DOC-CON-003
+    line: 38
+    title: Variabel- og dataflytinventaret skal genereres fra releaseflowen og bære flowens SHA-256.
+    doc: 0
+    valg: R
+    til:
+      - K04
+      - L03
+    grunn: Bytt inventar av 230 entiteter og flowhash mot versjonerte modulkontrakter og kildecommit.
+  - id: DOC-SYS-001
+    line: 39
+    title: Systemoversikten og tre moduldokumenter skal følge pakken og peke til normative krav og kontrakter.
+    doc: 0
+    valg: R
+    til:
+      - L01
+    grunn: Bytt installer og gammel modulinndeling mot HACS, panel, motor og lager.
+  - id: DOC-VER-001
+    line: 40
+    title: Alle lokale lenker i HTML- og Markdown-dokumenter skal løses innen releasepakken.
+    doc: 0
+    valg: V
+    til:
+      - L01
+    grunn: Versjonsstyrt dokumentasjon og lesesti er uavhengig av plattform.
+  - id: DOC-VER-002
+    line: 41
+    title: Releasepakken skal verifiseres fra en ny utpakking uten skjulte byggekilder.
+    doc: 0
+    valg: V
+    til:
+      - L04
+    grunn: Pakkeintegritet må kunne etterprøves uavhengig.
+  - id: DOC-VER-003
+    line: 42
+    title: Dokumentrevisjonen skal ikke endre motor- eller dashboardatferd uten et særskilt krav og regresjonstest.
+    doc: 0
+    valg: V
+    til:
+      - L03
+    grunn: Dokumentasjon gir ikke mandat til funksjonsendring.
+  - id: NR-DRIFT-001
+    line: 97
+    title: Modulen skal støtte nøyaktig én aktiv bryggedag om gangen.
+    doc: 1
+    valg: V
+    til:
+      - S01
+    grunn: Én aktiv prosess er et brukerkrav.
+  - id: NR-DRIFT-002
+    line: 98
+    title: Modulen skal ha én felles bryggedagsstate som kan vises samtidig i flere Home Assistant-klienter. Aktiv betjening
+      og templateendringer skal koordineres fordi runtime ikke har operatørlås eller konfliktløsning for motstridende
+      samtidige kommandoer.
+    doc: 1
+    valg: R
+    til:
+      - U07
+      - K02
+    grunn: Del tilstand, men erstatt manuell koordinering med revisjonssjekk.
+  - id: NR-DRIFT-003
+    line: 99
+    title: Normal betjening skal skje gjennom Home Assistant-dashboardets dokumenterte `button.brygging_*`-, editor-
+      og sensorentiteter; Node-RED-editoren skal ikke være en ordinær kommandoflate.
+    doc: 1
+    valg: R
+    til:
+      - U01
+      - K01
+    grunn: Panelkommando erstatter Companion-knapp.
+  - id: NR-DRIFT-004
+    line: 100
+    title: Brukerrettede tekster, statusmeldinger, loggbeskrivelser og rapporter skal være på norsk. Interne status-
+      og kommandoverdier kan være engelske når de er del av grensesnittkontrakten.
+    doc: 1
+    valg: V
+    til:
+      - U01
+    grunn: Norsk operatørtekst beholdes.
+  - id: NR-DRIFT-005
+    line: 101
+    title: Modulen skal bruke konfigurert IANA-tidssone, normalt `Europe/Oslo`, for brukerrettede tidsstempler.
+    doc: 1
+    valg: V
+    til:
+      - H03
+    grunn: Lokal presentasjon, ingen falsk klokkegaranti.
+  - id: NR-DRIFT-006
+    line: 102
+    title: Modulen skal forutsette korrekt vertstid. Den skal ikke hevde at ekstern NTP-nøyaktighet er verifisert.
+    doc: 1
+    valg: V
+    til:
+      - H03
+    grunn: Lokal presentasjon, ingen falsk klokkegaranti.
+  - id: NR-INT-001
+    line: 108
+    title: Modulen skal kjøre i Node-RED med `node-red-contrib-home-assistant-websocket`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-INT-002
+    line: 109
+    title: Vedvarende Node-RED-data skal være tilgjengelige under `/data`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-INT-003
+    line: 110
+    title: Modulets dataområde skal være `/data/brewing-assistant`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-INT-004
+    line: 111
+    title: Home Assistants offentlige rapportkatalog skal være montert i containeren som `/data/brewing-assistant/ha-public`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-INT-005
+    line: 112
+    title: Standard runtime-konfigurasjon skal leses fra `/data/brewing-assistant/config/runtime.json`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-INT-006
+    line: 113
+    title: Runtime-konfigurasjonen skal minst angi `schema_version`, `default_template_filename` og `timezone`.
+    doc: 1
+    valg: R
+    til:
+      - A08
+      - H03
+    grunn: HA-tidssone og eksplisitt revisjon; ingen obligatorisk standardfil.
+  - id: NR-INT-007
+    line: 114
+    title: Det skal ikke ligge passord, token, faste IP-adresser eller Home Assistant-porter i produksjonsflowen.
+    doc: 1
+    valg: V
+    til:
+      - A04
+    grunn: Ingen miljøhemmeligheter i leveransen.
+  - id: NR-ARK-001
+    line: 120
+    title: Produksjonsflowen skal ha versjonsnøytral fane-ID `brygging_production` og versjonsnøytral etikett `Brygging
+      – Produksjonsflow`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-ARK-002
+    line: 121
+    title: Produksjonslogikken skal være visuelt gruppert etter ansvar, uten foreldede dokumentasjonsgrupper, overlappende
+      grupper eller noder uten definert eier.
+    doc: 1
+    valg: R
+    til:
+      - K04
+    grunn: Moduleier og mottaker erstatter grafisk nodegruppe.
+  - id: NR-ARK-003
+    line: 122
+    title: Dataveien skal følge prinsippet inngang → normalisering/streng validering → kommandomodul → runtimekontroll/commit
+      → statusprojeksjon → persistens og Home Assistant-publisering.
+    doc: 1
+    valg: R
+    til:
+      - J01
+      - K01
+    grunn: Valider og lagre før publisering, ikke to uavhengige tilstandsløp.
+  - id: NR-ARK-004
+    line: 123
+    title: Kommandoer skal rutes eksplisitt. Ukjente kommandoer skal avvises, diagnostiseres og logges.
+    doc: 1
+    valg: V
+    til:
+      - K01
+    grunn: Ukjent skal ikke kunne mutere.
+  - id: NR-ARK-005
+    line: 124
+    title: Produksjonsflowen skal ikke inneholde TEST-inject-noder, debug-noder eller manuell restore-inject.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Test-inject og debug-noder er flowspesifikke.
+  - id: NR-ARK-006
+    line: 125
+    title: Automatisk restore ved oppstart skal være eneste restorebane i normal produksjonsflow.
+    doc: 1
+    valg: V
+    til:
+      - J02
+    grunn: Automatisk gjenoppretting, ikke manuell injisering.
+  - id: NR-ARK-007
+    line: 126
+    title: Femsekunderstick skal avsluttes uten videre arbeid når brygging er passiv, ingen skrive-retry venter og Home
+      Assistant-forbindelsen er klar.
+    doc: 1
+    valg: R
+    til:
+      - A05
+    grunn: Friststyrt evaluering erstatter fast femsekunderssyklus.
+  - id: NR-ARK-008
+    line: 127
+    title: Produksjonsflowen skal ikke inneholde en egen dokumentasjonsfane.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node-RED-runtime, faste stier, mounts og faner finnes ikke i ny løsning.
+  - id: NR-ARK-009
+    line: 128
+    title: Node-REDs interne meldings-, context-, runtime-, journal- og filgrensesnitt skal være dokumentert i en separat
+      variabel- og dataflytkontrakt.
+    doc: 1
+    valg: R
+    til:
+      - K04
+    grunn: Kontrakt for interne grensesnitt, ikke Node-RED-context.
+  - id: NR-ARK-010
+    line: 129
+    title: En produsert variabel skal ha en dokumentert mottaker eller en uttrykkelig begrunnet intern funksjon. Skrivebare
+      felt uten leser skal fjernes eller kobles til autoritativ diagnostikk.
+    doc: 1
+    valg: V
+    til:
+      - K04
+    grunn: Hvert felt trenger retning, eier, leser og gyldighetsregler.
+  - id: NR-TPL-001
+    line: 137
+    title: En template skal være et JSON-objekt med nøyaktig toppnivåfeltene `schema_version`, `note`, `phases` og `timers`.
+      Ekstra eller manglende felt skal avvises.
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - B09
+    grunn: Streng eldre import ved grensen, egen ny datamodell internt.
+  - id: NR-TPL-002
+    line: 138
+    title: '`schema_version` skal være nøyaktig `1.0`. Eldre schema skal avvises uten skjult migrering.'
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - B09
+    grunn: Streng eldre import ved grensen, egen ny datamodell internt.
+  - id: NR-TPL-003
+    line: 139
+    title: '`note` skal være tekst og skal kunne være tom.'
+    doc: 1
+    valg: V
+    til:
+      - B08
+    grunn: Tomt notat er gyldig.
+  - id: NR-TPL-004
+    line: 140
+    title: Filnavn skal reduseres til et sikkert basenavn og bare inneholde bokstaver, tall, punktum, understrek og
+      bindestrek samt ende på `.json`.
+    doc: 1
+    valg: R
+    til:
+      - A06
+    grunn: Bruk interne nøkler, ikke filnavn som oppslag.
+  - id: NR-TPL-005
+    line: 141
+    title: Minst én fase skal være aktiv.
+    doc: 1
+    valg: V
+    til:
+      - B05
+    grunn: Bevar valgbarhet, navnekrav og skille mellom like navn.
+  - id: NR-TPL-006
+    line: 147
+    title: Templaten skal inneholde nøyaktig 15 faseplasser.
+    doc: 1
+    valg: R
+    til:
+      - B05
+    grunn: Stabil nummerering uten fast 15-grense.
+  - id: NR-TPL-007
+    line: 148
+    title: Fase-ID-ene `01`–`15` skal være permanente, unike og uavhengige av rekkefølge og navn.
+    doc: 1
+    valg: R
+    til:
+      - B05
+    grunn: Stabil nummerering uten fast 15-grense.
+  - id: NR-TPL-008
+    line: 149
+    title: Hver fase skal ha nøyaktig feltene `id`, `order_id`, `enabled`, `title`, `duration_min` og `items`.
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - B09
+    grunn: Streng eldre import ved grensen, egen ny datamodell internt.
+  - id: NR-TPL-009
+    line: 150
+    title: '`order_id` skal være et unikt heltall fra 1 til 15. Alle 15 verdier skal forekomme.'
+    doc: 1
+    valg: R
+    til:
+      - B05
+    grunn: Stabil nummerering uten fast 15-grense.
+  - id: NR-TPL-010
+    line: 151
+    title: '`enabled` skal være boolsk. Deaktiverte faser skal beholdes i templaten, men hoppes over i aktiv tidslinje
+      og kjøring.'
+    doc: 1
+    valg: V
+    til:
+      - B05
+    grunn: Bevar valgbarhet, navnekrav og skille mellom like navn.
+  - id: NR-TPL-011
+    line: 152
+    title: Aktiv fase skal ha et ikke-tomt navn. Like fasenavn skal tillates med advarsel fordi ID, ikke navn, skiller
+      fasene.
+    doc: 1
+    valg: V
+    til:
+      - B05
+    grunn: Bevar valgbarhet, navnekrav og skille mellom like navn.
+  - id: NR-TPL-012
+    line: 153
+    title: '`duration_min` skal være et heltall fra 0 til 1440.'
+    doc: 1
+    valg: V
+    til:
+      - B07
+    grunn: Eksakte minuttgrenser videreføres som forslag.
+  - id: NR-TPL-013
+    line: 154
+    title: Endring av faserekkefølge skal flytte valgt fase og automatisk reindeksere alle 15 `order_id`-verdier. Permanente
+      ID-er skal ikke endres.
+    doc: 1
+    valg: R
+    til:
+      - B05
+    grunn: Stabil nummerering uten fast 15-grense.
+  - id: NR-TPL-014
+    line: 160
+    title: Hver fase skal kunne inneholde 0–15 fasepunktobjekter. En generator kan skrive alle 15 permanente punktplasser,
+      også når noen er deaktiverte.
+    doc: 1
+    valg: R
+    til:
+      - B06
+      - B11
+    grunn: Dynamiske punkt med lokale nummer og kontrollerte flyttinger.
+  - id: NR-TPL-015
+    line: 161
+    title: Fasepunkt-ID skal være permanent og følge `FF_PP`, der `FF` er fase-ID og `PP` er `01`–`15`.
+    doc: 1
+    valg: R
+    til:
+      - B06
+      - B11
+    grunn: Dynamiske punkt med lokale nummer og kontrollerte flyttinger.
+  - id: NR-TPL-016
+    line: 162
+    title: Hvert fasepunkt skal ha nøyaktig feltene `id`, `order_id`, `enabled`, `type`, `name`, `description`, `expected_value`,
+      `time` og `requires_confirmation`.
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - B09
+    grunn: Streng eldre import ved grensen, egen ny datamodell internt.
+  - id: NR-TPL-017
+    line: 163
+    title: '`order_id` skal være unikt innen fasen og være et heltall fra 1 til 15. Når alle 15 punktplassene finnes,
+      skal verdiene 1–15 forekomme nøyaktig én gang.'
+    doc: 1
+    valg: R
+    til:
+      - P01
+    grunn: Ved lik tid blir tidligere order_id eksplisitt prioritet, ikke ID.
+  - id: NR-TPL-018
+    line: 164
+    title: Tillatte typer skal være `activity`, `addition`, `measurement`, `control` og `warning`.
+    doc: 1
+    valg: V
+    til:
+      - B06
+    grunn: Type, aktivitet og manuell bekreftelse må overleve.
+  - id: NR-TPL-019
+    line: 165
+    title: Et aktivert fasepunkt skal ha ikke-tomt `name`. Et deaktivert fasepunkt kan ha tomt `name`. `description`
+      og `expected_value` skal være tekst og kan være tomme.
+    doc: 1
+    valg: V
+    til:
+      - B06
+    grunn: Type, aktivitet og manuell bekreftelse må overleve.
+  - id: NR-TPL-020
+    line: 166
+    title: '`enabled` og `requires_confirmation` skal være boolske.'
+    doc: 1
+    valg: V
+    til:
+      - B06
+    grunn: Type, aktivitet og manuell bekreftelse må overleve.
+  - id: NR-TPL-021
+    line: 167
+    title: '`time` skal ha nøyaktig feltene `reference` og `offset_min`.'
+    doc: 1
+    valg: V
+    til:
+      - B07
+    grunn: Eksakte minuttgrenser videreføres som forslag.
+  - id: NR-TPL-022
+    line: 168
+    title: '`reference` skal være `phase_start` eller `phase_end`. `offset_min` skal være et heltall fra −1440 til 1440.'
+    doc: 1
+    valg: V
+    til:
+      - B07
+    grunn: Eksakte minuttgrenser videreføres som forslag.
+  - id: NR-TPL-023
+    line: 169
+    title: Deaktiverte fasepunkter skal lagres, men ikke inngå i kjøring, tidslinje eller krav om bekreftelse.
+    doc: 1
+    valg: V
+    til:
+      - B06
+    grunn: Type, aktivitet og manuell bekreftelse må overleve.
+  - id: NR-TPL-024
+    line: 175
+    title: Templaten skal inneholde nøyaktig 15 timerplasser med permanente ID-er `timer_01`–`timer_15`.
+    doc: 1
+    valg: R
+    til:
+      - T04
+      - B09
+    grunn: Fast antall passer ikke ny editor; gammel validator tillater færre.
+  - id: NR-TPL-025
+    line: 176
+    title: Hver timer skal ha nøyaktig feltene `id`, `order_id`, `enabled`, `text`, `mode`, `pause_behavior`, `start`
+      og `end`.
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - B09
+    grunn: Streng eldre import ved grensen, egen ny datamodell internt.
+  - id: NR-TPL-026
+    line: 177
+    title: '`order_id` skal være en unik permutasjon av 1–15. Endret rekkefølge skal reindeksere alle timerne uten å
+      endre permanent ID.'
+    doc: 1
+    valg: R
+    til:
+      - T04
+      - B09
+    grunn: Fast antall passer ikke ny editor; gammel validator tillater færre.
+  - id: NR-TPL-027
+    line: 178
+    title: Aktiv timer skal ha ikke-tom tekst. Like tekster kan tillates med advarsel.
+    doc: 1
+    valg: V
+    til:
+      - T04
+    grunn: Navnekrav erstattes ikke av nummeret.
+  - id: NR-TPL-028
+    line: 179
+    title: '`mode` skal være `count_up` eller `count_down`.'
+    doc: 1
+    valg: V
+    til:
+      - T01
+    grunn: Retning gir ulik tolkning av tid.
+  - id: NR-TPL-029
+    line: 180
+    title: '`pause_behavior` skal være `follow_pause` eller `continue`.'
+    doc: 1
+    valg: V
+    til:
+      - T02
+    grunn: Pause må være valgfri per måling.
+  - id: NR-TPL-030
+    line: 181
+    title: Start- og sluttanker skal ha nøyaktig feltene `event`, `ref_id` og `offset_min`. Offset skal være et heltall
+      fra −1440 til 1440.
+    doc: 1
+    valg: V
+    til:
+      - T03
+    grunn: Alle ti tidsankre trengs for import.
+  - id: NR-TPL-031
+    line: 182
+    title: Tillatte ankerhendelser skal være `brew_start_actual`, `brew_end_effective`, `brew_end_actual`, `phase_start_planned`,
+      `phase_start_actual`, `phase_end_effective`, `phase_end_actual`, `phasepoint_due`, `phasepoint_reached` og `phasepoint_confirmed`.
+    doc: 1
+    valg: V
+    til:
+      - T03
+    grunn: Alle ti tidsankre trengs for import.
+  - id: NR-TPL-032
+    line: 183
+    title: Bryggestart/-slutt skal ha tom `ref_id`. Fasehendelser skal referere en gyldig tosifret fase-ID. Fasepunkthendelser
+      skal referere en gyldig `FF_PP`-ID.
+    doc: 1
+    valg: R
+    til:
+      - T03
+      - B11
+    grunn: Typer og sammensatt nøkkel erstatter tekstformatet.
+  - id: NR-TPL-033
+    line: 184
+    title: Aktiv timer skal ikke kunne referere til en deaktivert eller ukjent fase eller et deaktivert eller ukjent
+      fasepunkt. Deaktiverte timerplasser skal fortsatt valideres strukturelt.
+    doc: 1
+    valg: V
+    til:
+      - T04
+    grunn: Aktive referanser må kunne utløses.
+  - id: NR-STATE-001
+    line: 207
+    title: Gyldige runtime-statuser skal være `idle`, `running`, `waiting_confirmation`, `waiting_event`, `paused`,
+      `completed`, `ended` og `error`.
+    doc: 1
+    valg: R
+    til:
+      - S03
+      - S07
+      - S09
+    grunn: Skill driftsfeil fra sesjonens historiske utfall.
+  - id: NR-STATE-002
+    line: 208
+    title: '`active_phase_id` skal være autoritativ peker til aktiv fase. `phase_index` skal avledes for visning og
+      bakoverkompatible rapportfelt.'
+    doc: 1
+    valg: V
+    til:
+      - S03
+    grunn: ID og forsøk, ikke posisjon, er autoritativt.
+  - id: NR-STATE-003
+    line: 209
+    title: Aktiv status skal kreve gyldig aktiv fase-ID, fasestarttid og session-ID. Pause skal i tillegg kreve pausetidspunkt.
+    doc: 1
+    valg: V
+    til:
+      - S03
+    grunn: ID og forsøk, ikke posisjon, er autoritativt.
+  - id: NR-STATE-004
+    line: 210
+    title: '`batch_id` skal være identisk med aktivt templatefilnavn.'
+    doc: 1
+    valg: R
+    til:
+      - S02
+    grunn: Samme template kan brukes i flere sesjoner.
+  - id: NR-STATE-005
+    line: 211
+    title: State skal inneholde `state_schema_version` og `runtime_version`.
+    doc: 1
+    valg: V
+    til:
+      - A08
+    grunn: Separat dataversjon og kjørende versjon.
+  - id: NR-STATE-006
+    line: 212
+    title: Lister for bekreftede/loggede punkter, punktresultater, fasehistorikk, pausehistorikk, kommentarer og sesjonslogg
+      skal alltid være strukturelt gyldige lister.
+    doc: 1
+    valg: R
+    til:
+      - J02
+      - H02
+    grunn: Valider historikken ved lesing, ikke tvangsfyll defekte lister.
+  - id: NR-CMD-001
+    line: 226
+    title: Hvert trykk på `button.brygging_start` skal utløse en fersk full systemkontroll; et eldre godkjent resultat
+      på `sensor.brygging_systemkontroll` skal ikke være tilstrekkelig.
+    doc: 1
+    valg: V
+    til:
+      - S01
+      - B02
+    grunn: Ny validering hver gang; ingen start fra usikkert utkast.
+  - id: NR-CMD-002
+    line: 227
+    title: Start skal bare tillates fra `idle`, med gyldig og lagret template, godkjent templatefilidentitet og bestått
+      start-preflight.
+    doc: 1
+    valg: V
+    til:
+      - S01
+      - B02
+    grunn: Ny validering hver gang; ingen start fra usikkert utkast.
+  - id: NR-CMD-003
+    line: 228
+    title: Vellykket start skal opprette unik session-ID, tømme tidligere sesjonsdata, starte første aktive fase og
+      logge knappetrykk, bryggestart og fasestart.
+    doc: 1
+    valg: V
+    til:
+      - S01
+      - J01
+    grunn: Varig start med første fase og unik ID.
+  - id: NR-CMD-004
+    line: 229
+    title: Kommando fra `button.brygging_pause` skal bare godtas fra `running`, `waiting_confirmation` eller `waiting_event`.
+    doc: 1
+    valg: R
+    til:
+      - S04
+      - S10
+    grunn: Presiser tillatte handlinger under pause.
+  - id: NR-CMD-005
+    line: 230
+    title: Kommando fra `button.brygging_fortsett` skal bare godtas fra `paused` og skal gjenopprette statusen som var
+      aktiv før pausen.
+    doc: 1
+    valg: V
+    til:
+      - S04
+    grunn: Pausefenomenet er uavhengig av plattform.
+  - id: NR-CMD-006
+    line: 231
+    title: Pausehistorikk og samlet pausetid skal oppdateres slik at fase- og punktplanen forskyves korrekt.
+    doc: 1
+    valg: V
+    til:
+      - S04
+    grunn: Pausetid påvirker hele faseplanen.
+  - id: NR-CMD-007
+    line: 232
+    title: Kommando fra `button.brygging_avslutt` skal bare godtas under aktiv brygging, lukke aktiv fase, sette `ended`
+      og bevare logg- og rapportgrunnlaget.
+    doc: 1
+    valg: V
+    til:
+      - S07
+    grunn: Bevar forskjellen mellom avbrutt og fullført.
+  - id: NR-CMD-008
+    line: 233
+    title: Når siste aktive fase fullføres, skal status bli `completed`.
+    doc: 1
+    valg: V
+    til:
+      - S07
+    grunn: Bevar forskjellen mellom avbrutt og fullført.
+  - id: NR-CMD-009
+    line: 234
+    title: Kommando fra `button.brygging_klargjor_ny_bryggedag` skal sperres under aktiv brygging og ellers opprette
+      ren `idle`-state med aktiv, validert template og verifisert filidentitet beholdt.
+    doc: 1
+    valg: R
+    til:
+      - S08
+    grunn: Erstatt nullstilling og pekerfjerning med ny start fra sikkert arkiv.
+  - id: NR-CMD-010
+    line: 235
+    title: Ugyldige kommandoer og kommandoer i feil tilstand skal sperres og logges; de skal ikke stille endre runtime.
+    doc: 1
+    valg: V
+    til:
+      - K01
+      - K03
+    grunn: Avvis med spor.
+  - id: NR-CMD-011
+    line: 236
+    title: To trykk på samme dashboardknapp innen 2000 ms skal behandles som dobbelttrykk. Det andre trykket skal ignoreres
+      og logges som `button_ignored`.
+    doc: 1
+    valg: R
+    til:
+      - K02
+    grunn: To sekunder skiller verken retry fra nytt trykk eller klienter fra hverandre.
+  - id: NR-FAS-001
+    line: 242
+    title: Kommando fra `button.brygging_neste_fase` skal kunne fullføre aktiv fase selv om planlagt tid eller bekreftelser
+      ikke er ferdige; ikke nådde punkter skal registreres som avvik.
+    doc: 1
+    valg: V
+    til:
+      - S05
+    grunn: Bevar synlige fasehopp og registrerte avvik.
+  - id: NR-FAS-002
+    line: 243
+    title: Deaktiverte faser skal hoppes over automatisk.
+    doc: 1
+    valg: V
+    til:
+      - S05
+    grunn: Bevar synlige fasehopp og registrerte avvik.
+  - id: NR-FAS-003
+    line: 244
+    title: Kommando fra `button.brygging_tilbake` skal bare godtas i en aktiv fase som har en tidligere aktiv fase.
+    doc: 1
+    valg: V
+    til:
+      - S06
+    grunn: Tidligere forsøk er historikk, ikke nytt målegrunnlag.
+  - id: NR-FAS-004
+    line: 245
+    title: «Tilbake» skal lukke gjeldende gjennomføring, starte forrige aktive fase fra null og nullstille runtime-resultatene
+      for fasen som startes på nytt.
+    doc: 1
+    valg: V
+    til:
+      - S06
+    grunn: Tidligere forsøk er historikk, ikke nytt målegrunnlag.
+  - id: NR-FAS-005
+    line: 246
+    title: Tidligere fasehistorikk og fasepunktkommentarer skal bevares kronologisk etter «Tilbake».
+    doc: 1
+    valg: V
+    til:
+      - S06
+    grunn: Tidligere forsøk er historikk, ikke nytt målegrunnlag.
+  - id: NR-FAS-006
+    line: 247
+    title: Timere skal bruke den nye gjennomføringen. Gamle resultater fra en fase som igjen er framtidig, skal ikke
+      starte eller avslutte timeren.
+    doc: 1
+    valg: V
+    til:
+      - S06
+    grunn: Tidligere forsøk er historikk, ikke nytt målegrunnlag.
+  - id: NR-FAS-007
+    line: 248
+    title: Gjentatte fasegjennomføringer skal vises separat i rapporten med `(forsøk 1)`, `(forsøk 2)` osv. når det
+      finnes mer enn ett forsøk.
+    doc: 1
+    valg: V
+    til:
+      - R03
+    grunn: Merk gjentakelser.
+  - id: NR-PKT-001
+    line: 254
+    title: Aktive fasepunkter skal sorteres etter beregnet tidspunkt og deretter `order_id`.
+    doc: 1
+    valg: R
+    til:
+      - P01
+    grunn: Ved lik tid blir tidligere order_id eksplisitt prioritet, ikke ID.
+  - id: NR-PKT-002
+    line: 255
+    title: Ikke-bekreftbare punkter skal registreres som nådd når første tick etter forfall behandles. Normal tickforsinkelse
+      skal rapporteres som `Fasepunkt nådd ihht tidsplan`, ikke som et prosessavvik.
+    doc: 1
+    valg: R
+    til:
+      - P02
+      - R04
+    grunn: Skille normal forsinkelse fra etterregistrering under nedetid.
+  - id: NR-PKT-003
+    line: 256
+    title: Bekreftbare punkter skal forbli ventende til operatøren bekrefter dem eller fasen hoppes/avsluttes.
+    doc: 1
+    valg: V
+    til:
+      - S03
+    grunn: Manuell beslutning må ikke erstattes av klokke.
+  - id: NR-PKT-004
+    line: 257
+    title: Runtime skal kunne gå til `waiting_event` når et bekreftelsespunkt er forfalt, og til `waiting_confirmation`
+      når fasevarigheten er utløpt.
+    doc: 1
+    valg: V
+    til:
+      - S03
+    grunn: Manuell beslutning må ikke erstattes av klokke.
+  - id: NR-PKT-005
+    line: 258
+    title: Kommando fra `button.brygging_bekreft_fasepunkt` skal bare godtas ved aktiv brygging når runtime har et aktuelt
+      bekreftelsespunkt.
+    doc: 1
+    valg: A
+    til:
+      - P03
+      - S10
+    grunn: Tidlig bekreftelse og pause krever avklaring; se HA-PKT-001.
+  - id: NR-PKT-006
+    line: 259
+    title: Kommentar fra `text.brygging_fasepunktkommentar` og mål fra `select.brygging_fasepunkt_for_kommentar` skal
+      bare lagres etter `button.brygging_lagre_fasepunktkommentar`, under aktiv brygging, med ikke-tom tekst og gyldig
+      punkt i aktiv fase.
+    doc: 1
+    valg: R
+    til:
+      - P04
+    grunn: Eksplisitt mål i panelet erstatter felt og knapp.
+  - id: NR-PKT-007
+    line: 260
+    title: Kommentar skal lagre tidspunkt, fase-ID/-navn, punkt-ID/-navn, beskrivelse, forventet verdi og tidsavvik.
+    doc: 1
+    valg: V
+    til:
+      - P04
+    grunn: Full kontekst for rapport og revisjon.
+  - id: NR-PKT-008
+    line: 261
+    title: Statusprojeksjonen skal publisere inntil 15 aktive fasepunktobjekter i `sensor.brygging_fasepunktoversikt.attributes.phasepoints`
+      med de ni kontraktfestede feltene.
+    doc: 1
+    valg: R
+    til:
+      - U05
+    grunn: Vis alle relevante punkt uten sensorgrense.
+  - id: NR-TID-001
+    line: 267
+    title: Fasefremdrift skal kunne overstige 100 prosent, og overtid skal beregnes separat.
+    doc: 1
+    valg: V
+    til:
+      - P05
+    grunn: Overtid skal være synlig.
+  - id: NR-TID-002
+    line: 268
+    title: Estimert bryggeslutt skal publiseres som varighet på `sensor.brygging_tid_til_ferdig_bryggedag` og lokalt
+      klokkeslett på `sensor.brygging_estimert_ferdig_bryggedag`, basert på aktiv og senere aktive faser.
+    doc: 1
+    valg: R
+    til:
+      - P05
+    grunn: Vis beregningen uten å kreve to entiteter.
+  - id: NR-TID-003
+    line: 269
+    title: Pause skal forskyve planlagt faseslutt og fasepunkter.
+    doc: 1
+    valg: V
+    til:
+      - S04
+    grunn: Pausefenomenet er uavhengig av plattform.
+  - id: NR-TID-004
+    line: 270
+    title: En `follow_pause`-timer skal fryse under pause og trekke pausetid fra målingen.
+    doc: 1
+    valg: V
+    til:
+      - T02
+    grunn: Både veggklokke og prosesstid trengs.
+  - id: NR-TID-005
+    line: 271
+    title: En `continue`-timer skal følge veggklokken under pause.
+    doc: 1
+    valg: V
+    til:
+      - T02
+    grunn: Både veggklokke og prosesstid trengs.
+  - id: NR-TID-006
+    line: 272
+    title: Nedtelling skal kunne vise overtid etter passert sluttanker.
+    doc: 1
+    valg: V
+    til:
+      - T01
+    grunn: Signert overtid og venting er ulike utfall.
+  - id: NR-TID-007
+    line: 273
+    title: Timerstatus skal minst skille `waiting`, `waiting_end`, `active`, `overdue` og `completed`.
+    doc: 1
+    valg: V
+    til:
+      - T01
+    grunn: Signert overtid og venting er ulike utfall.
+  - id: NR-TID-008
+    line: 274
+    title: Bare aktiverte timere skal inngå i `timers` på `sensor.brygging_timeroversikt` og i rapportens tidsmålinger.
+    doc: 1
+    valg: R
+    til:
+      - T04
+      - R05
+    grunn: Filtrer én gang, del målingen mellom panel og rapport.
+  - id: NR-EDIT-001
+    line: 289
+    title: Templatebytte og alle permanente templateendringer skal bare tillates i `idle`.
+    doc: 1
+    valg: V
+    til:
+      - B02
+    grunn: Lås biblioteket under aktiv brygging i første utgave.
+  - id: NR-EDIT-002
+    line: 290
+    title: Templatebytte skal sperres når det finnes ulagrede endringer, med mindre operatøren eksplisitt forkaster
+      dem.
+    doc: 1
+    valg: V
+    til:
+      - B02
+    grunn: Bytte skal ikke kunne fjerne ulagrete endringer.
+  - id: NR-EDIT-003
+    line: 291
+    title: Endringer i notat, faseegenskaper, fasepunkter og timere skal sette `template_dirty=true`.
+    doc: 1
+    valg: R
+    til:
+      - B02
+    grunn: Beskytt utkast eksplisitt, også der gammel start faktisk forkaster det.
+  - id: NR-EDIT-004
+    line: 292
+    title: Ulagrede endringer skal sperre bryggestart.
+    doc: 1
+    valg: V
+    til:
+      - B02
+    grunn: Kravet beholdes selv om gammel kjøring setter tilbake lagret innhold.
+  - id: NR-EDIT-005
+    line: 293
+    title: «Forkast endringer» skal laste aktiv fil på nytt og bare kunne brukes i `idle`.
+    doc: 1
+    valg: R
+    til:
+      - B02
+    grunn: Beskytt utkast eksplisitt, også der gammel start faktisk forkaster det.
+  - id: NR-EDIT-006
+    line: 294
+    title: Templatekatalogen skal valideres med samme strenge validator som lasting og lagring; bare gyldige filer skal
+      publiseres som valg i `select.brygging_template`.
+    doc: 1
+    valg: R
+    til:
+      - B01
+      - B04
+    grunn: Samme validering uten manuell filkatalog.
+  - id: NR-EDIT-007
+    line: 295
+    title: Templateverdier skal synkroniseres til `text.brygging_fase_FF_navn`, `number.brygging_fase_FF_*`, `select.brygging_fase_FF_status`,
+      fasepunkteditoren og timereditoren ved lasting, restore, nullstilling, start, editorvalg og full reconnect-resynk.
+    doc: 1
+    valg: R
+    til:
+      - U07
+    grunn: Vis revisjon og separat utkast fremfor editorsensorer.
+  - id: NR-EDIT-008
+    line: 296
+    title: Forventede Home Assistant-ekko fra programmatisk oppdatering av editorentitetene skal filtreres én gang og
+      utløpe etter 60 sekunder.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Companion-ekko og kontroll av filens mtime faller bort.
+  - id: NR-SAVE-001
+    line: 302
+    title: Før kommando fra `button.brygging_lagre_template` skriver fil, skal hele runtime-templaten valideres strengt;
+      ugyldig template skal ikke skrives.
+    doc: 1
+    valg: V
+    til:
+      - B04
+    grunn: Hele kandidaten må være gyldig før skriving.
+  - id: NR-SAVE-002
+    line: 303
+    title: Aktiv backing-fil skal identifiseres med SHA-256. Endring utenfor systemet skal oppdages uavhengig av filsystemets
+      tidsoppløsning.
+    doc: 1
+    valg: R
+    til:
+      - B03
+    grunn: Revisjonslås, innholdskontroll og reserveversjon erstatter filavhengighet.
+  - id: NR-SAVE-003
+    line: 304
+    title: Filens endringstid skal også kontrolleres og leses tilbake etter vellykket lagring.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Companion-ekko og kontroll av filens mtime faller bort.
+  - id: NR-SAVE-004
+    line: 305
+    title: Template skal skrives atomisk via unik midlertidig fil og rename, med forrige fil som `.prev`.
+    doc: 1
+    valg: R
+    til:
+      - B03
+    grunn: Revisjonslås, innholdskontroll og reserveversjon erstatter filavhengighet.
+  - id: NR-SAVE-005
+    line: 306
+    title: '`template_dirty` skal først fjernes når filskriving og etterkontroll er bekreftet.'
+    doc: 1
+    valg: R
+    til:
+      - B03
+    grunn: Revisjonslås, innholdskontroll og reserveversjon erstatter filavhengighet.
+  - id: NR-SAVE-006
+    line: 307
+    title: Feil skal gi eksplisitt lagringsfeil, diagnostikk og hendelseslogg. Midlertidig fil skal ryddes.
+    doc: 1
+    valg: R
+    til:
+      - B03
+    grunn: Revisjonslås, innholdskontroll og reserveversjon erstatter filavhengighet.
+  - id: NR-PER-001
+    line: 325
+    title: Primær state skal lagres som `/data/brewing-assistant/state/current_state.json`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Krav om current/prev som gjenopprettingskilde motsies av publisert journalmodell; se J02.
+  - id: NR-PER-002
+    line: 326
+    title: Forrige atomiske state skal lagres som `/data/brewing-assistant/state/current_state.prev.json`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Krav om current/prev som gjenopprettingskilde motsies av publisert journalmodell; se J02.
+  - id: NR-PER-003
+    line: 327
+    title: State skal skrives ved meningsfulle endringer, ikke uendret hvert femte sekund.
+    doc: 1
+    valg: V
+    til:
+      - J05
+    grunn: Ingen tomgangslagring.
+  - id: NR-PER-004
+    line: 328
+    title: State-, template- og rapportskriving skal gå gjennom én serialisert atomisk skrivekø. Flere ventende stateoppdateringer
+      skal kunne slås sammen.
+    doc: 1
+    valg: R
+    til:
+      - J01
+    grunn: Én atomisk sesjonsovergang; rapportarbeid må ikke blokkere journal.
+  - id: NR-PER-005
+    line: 329
+    title: Mislykket state-skriving skal gi vedvarende diagnostikk og kontrollert retry. Feilen skal først kvitteres
+      når samme filtype senere er skrevet vellykket.
+    doc: 1
+    valg: V
+    til:
+      - J06
+    grunn: Ikke kvitter feil før samme kilde er frisk.
+  - id: NR-PER-006
+    line: 330
+    title: State skal være primær gjenopprettingskilde.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Krav om current/prev som gjenopprettingskilde motsies av publisert journalmodell; se J02.
+  - id: NR-RES-001
+    line: 336
+    title: Oppstart skal først lese runtime-konfigurasjon og standardtemplate og deretter avgjøre restore uten å overskrive
+      eksisterende state på forhånd.
+    doc: 1
+    valg: R
+    til:
+      - J02
+    grunn: Les validert journal før skriving. Ingen skjult migrering.
+  - id: NR-RES-002
+    line: 337
+    title: 'Restorekjeden skal være: gyldig current-state → gyldig previous-state → strengt validert standardtemplate.'
+    doc: 1
+    valg: U
+    til: []
+    grunn: Krav om current/prev som gjenopprettingskilde motsies av publisert journalmodell; se J02.
+  - id: NR-RES-003
+    line: 338
+    title: Kun state med `state_schema_version=1.0` og gyldig innebygd template 1.0 skal kunne gjenopprettes.
+    doc: 1
+    valg: R
+    til:
+      - J02
+    grunn: Les validert journal før skriving. Ingen skjult migrering.
+  - id: NR-RES-004
+    line: 339
+    title: Ved restore skal aktiv templatefils eksistens og SHA-256 sammenholdes med state.
+    doc: 1
+    valg: R
+    til:
+      - S02
+    grunn: Uforanderlig sesjonskopi beskytter mot biblioteksendring.
+  - id: NR-RES-005
+    line: 340
+    title: Manglende eller endret templatefil skal sperre ny start i `idle`. En allerede aktiv, gjenopprettet bryggedag
+      skal ikke avbrytes av dette avviket, men avviket skal vises og logges.
+    doc: 1
+    valg: R
+    til:
+      - S02
+    grunn: Uforanderlig sesjonskopi beskytter mot biblioteksendring.
+  - id: NR-RES-006
+    line: 341
+    title: Tidsberegninger etter restart skal fortsette fra lagrede tidsstempler. Nedetid skal telle som reell prosesstid.
+    doc: 1
+    valg: V
+    til:
+      - J03
+    grunn: Prosesstiden følger klokken med pausefradrag.
+  - id: NR-RES-007
+    line: 342
+    title: Vellykket restore av en aktiv eller avsluttet sesjon skal produsere én varig `state_restored`-hendelse for
+      den aktuelle oppstarten.
+    doc: 1
+    valg: R
+    til:
+      - J04
+    grunn: Én hendelse for aktiv gjenoppretting, ikke skriv til ferdig historikk.
+  - id: NR-RES-008
+    line: 343
+    title: Mislykket restore skal registreres i autoritativ oppstartsdiagnostikk. Dersom en gyldig sesjonsjournal er
+      tilgjengelig, skal feilen også kunne spores der uten å fremstilles som en dashboardhandling.
+    doc: 1
+    valg: V
+    til:
+      - H02
+      - J02
+    grunn: Synlig blokkert tilstand ved ukjent grunnlag.
+  - id: NR-LOG-001
+    line: 349
+    title: 'Hver bryggedag skal ha én append-basert JSONL-fil med session-ID i filnavnet: `<session-id>-brewday.jsonl`.'
+    doc: 1
+    valg: R
+    til:
+      - J01
+      - J05
+    grunn: Behold append-prinsippet, ikke bestemt JSONL-sti eller flowversjon.
+  - id: NR-LOG-002
+    line: 350
+    title: Hver JSONL-rad skal være gyldig JSON og inneholde minst tidsstempel, hendelse, status, `flow_version` og
+      `state_schema_version`.
+    doc: 1
+    valg: R
+    til:
+      - J01
+      - J05
+    grunn: Behold append-prinsippet, ikke bestemt JSONL-sti eller flowversjon.
+  - id: NR-LOG-003
+    line: 351
+    title: Loggen skal skille utførte, sperrede, feilede og ignorerte dobbelttrykk.
+    doc: 1
+    valg: V
+    til:
+      - K03
+    grunn: Utfallet og hvem som tok initiativ må være pålitelig.
+  - id: NR-LOG-004
+    line: 352
+    title: Runtime-sesjonsloggen skal begrenses til de 3000 nyeste postene.
+    doc: 1
+    valg: R
+    til:
+      - J05
+    grunn: Sidedelt lesing uten et kunstig historikktak.
+  - id: NR-LOG-005
+    line: 353
+    title: State og JSONL skal behandles som separate skriv. Det skal dokumenteres at siste hendelse ved strømbrudd
+      i et svært smalt intervall kan finnes bare ett av stedene.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Risiko ved separate skriv erstattes av transaksjonskrav J01.
+  - id: NR-LOG-006
+    line: 354
+    title: Loggarkivet skal klassifisere filer gjensidig utelukkende som aktiv, avsluttet, gjenkjennelig uferdig eller
+      legacy/uklassifisert.
+    doc: 1
+    valg: R
+    til:
+      - R08
+    grunn: Klassifiser sesjon fremfor gammel loggfil.
+  - id: NR-LOG-007
+    line: 355
+    title: Produksjonsgrensesnittet skal ikke tilby generell sletting av sesjonsjournaler. `sensor.brygging_sesjonsarkiv`
+      skal klassifisere og summere journalene, mens oppbevaring og eventuell sletting håndteres som en separat driftsoppgave.
+    doc: 1
+    valg: V
+    til:
+      - R07
+      - R08
+    grunn: Vern om historikk.
+  - id: NR-LOG-008
+    line: 356
+    title: Bare reelle Home Assistant-knappetrykk skal registreres som dashboardknapper. Automatiske oppstarts-, systemkontroll-
+      og lagringsmeldinger skal ha eksplisitt systemopprinnelse og skal ikke sette `dashboard_button`.
+    doc: 1
+    valg: V
+    til:
+      - K03
+    grunn: Utfallet og hvem som tok initiativ må være pålitelig.
+  - id: NR-LOG-009
+    line: 357
+    title: Hendelsestyper som kan vises i rapport eller arkiv skal ha en faktisk produsent. Renderergrener uten mulig
+      produsent skal fjernes eller fullføres med en dokumentert produsent.
+    doc: 1
+    valg: V
+    til:
+      - K03
+      - K04
+    grunn: Ingen rapportgrener uten produsent.
+  - id: NR-HA-001
+    line: 380
+    title: Alle `sensor.brygging_*`, `button.brygging_*`, `select.brygging_*`, `number.brygging_*` og `text.brygging_*`
+      i releasekontrakten skal registreres under én felles Bryggedagsassistent-enhet i Home Assistant.
+    doc: 1
+    valg: R
+    til:
+      - A03
+    grunn: Få utvalgte verdier, ingen Companion-avhengighet eller falsk reserveverdi.
+  - id: NR-HA-002
+    line: 381
+    title: 'Releaseflowen skal opprette nøyaktig 230 Companion-entiteter: 17 `button`, 48 `number`, 87 `select`, 15
+      `sensor` og 63 `text`.'
+    doc: 1
+    valg: U
+    til: []
+    grunn: Antall Companion-entiteter og oppstartsbuffer er uten funksjon.
+  - id: NR-HA-003
+    line: 382
+    title: Entitets-ID-er som brukes av dashboardet skal være stabile i 1.0-linjen.
+    doc: 1
+    valg: R
+    til:
+      - A03
+    grunn: Få utvalgte verdier, ingen Companion-avhengighet eller falsk reserveverdi.
+  - id: NR-HA-004
+    line: 383
+    title: Publiserte sensorstates skal aldri være tomme. Meningsfulle fallbackverdier skal brukes ved manglende data.
+    doc: 1
+    valg: R
+    til:
+      - A03
+    grunn: Få utvalgte verdier, ingen Companion-avhengighet eller falsk reserveverdi.
+  - id: NR-HA-005
+    line: 384
+    title: Uendrede sensorverdier skal ikke republiseres unødvendig.
+    doc: 1
+    valg: R
+    til:
+      - A03
+    grunn: Få utvalgte verdier, ingen Companion-avhengighet eller falsk reserveverdi.
+  - id: NR-HA-006
+    line: 385
+    title: Ved oppstart skal HA-publisering bufres i 30 sekunder. Ved manglende Companion-klarhet skal nytt forsøk gjøres
+      etter 15 sekunder.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Antall Companion-entiteter og oppstartsbuffer er uten funksjon.
+  - id: NR-HA-007
+    line: 386
+    title: Etter reconnect skal alle runtime-, fase-, fasepunkt- og timereditorverdier resynkroniseres.
+    doc: 1
+    valg: R
+    til:
+      - U07
+      - K01
+    grunn: Frakobling håndteres mellom panel og motor.
+  - id: NR-HA-008
+    line: 387
+    title: Start skal sperres uten verifisert Home Assistant-forbindelse. En reconnect-feil under aktiv brygging skal
+      diagnostiseres uten å ødelegge state.
+    doc: 1
+    valg: R
+    til:
+      - U07
+      - K01
+    grunn: Frakobling håndteres mellom panel og motor.
+  - id: NR-HA-009
+    line: 388
+    title: '`sensor.brygging_status` skal publisere nøyaktig de kontraktfestede versjonsattributtene `flow_version`,
+      `expected_dashboard_version`, `session_schema_version` og `event_schema_version`.'
+    doc: 1
+    valg: R
+    til:
+      - A08
+    grunn: Relevant versjonsinformasjon for ny arkitektur.
+  - id: NR-HA-010
+    line: 389
+    title: Strukturerte lister skal publiseres som `phases` på `sensor.brygging_faseoversikt`, `phasepoints` på `sensor.brygging_fasepunktoversikt`
+      og `timers` på `sensor.brygging_timeroversikt`.
+    doc: 1
+    valg: R
+    til:
+      - U04
+      - U05
+    grunn: Vis strukturerte data direkte i stedet for sensorlister.
+  - id: NR-SYS-001
+    line: 397
+    title: Utover den obligatoriske start-preflighten i `NR-CMD-001` skal systemkontroll kjøres etter oppstart, fra
+      `button.brygging_oppdater_systemkontroll`, etter relevante arkiv-/publiseringsoperasjoner og etter fil- eller
+      HA-feil.
+    doc: 1
+    valg: R
+    til:
+      - H01
+    grunn: Fersk kontroll uten checks_json eller egen knappentitet.
+  - id: NR-SYS-002
+    line: 398
+    title: Systemkontrollen skal være hendelsesstyrt og skal ikke innføre en ny fast 30-sekunders skann.
+    doc: 1
+    valg: V
+    til:
+      - H01
+    grunn: Hendelser, årsak og tiltak er nyttig.
+  - id: NR-SYS-003
+    line: 399
+    title: Hver kontrollrad skal inneholde gruppe, navn, status, om feilen sperrer start, testmetode, mål, observert
+      resultat, konklusjon og eventuelt tiltak.
+    doc: 1
+    valg: V
+    til:
+      - H01
+    grunn: Hendelser, årsak og tiltak er nyttig.
+  - id: NR-SYS-004
+    line: 400
+    title: Samlet kontrollstatus skal være `OK`, `ADVARSEL` eller `FEIL`, og kontrollradene skal publiseres som `checks_json`
+      med opptellinger og startbeslutning på `sensor.brygging_systemkontroll`.
+    doc: 1
+    valg: R
+    til:
+      - H01
+    grunn: Fersk kontroll uten checks_json eller egen knappentitet.
+  - id: NR-SYS-005
+    line: 424
+    title: Katalogprobe skal faktisk opprette, lese og slette en kontrollfil og kontrollere oppryddingen.
+    doc: 1
+    valg: V
+    til:
+      - J07
+    grunn: Lagringsmargin og faktisk skriveprøve er relevante; prøv tersklene i HA.
+  - id: NR-SYS-006
+    line: 425
+    title: Aktiv template skal kontrolleres mot SHA-256 og streng runtimevalidering.
+    doc: 1
+    valg: R
+    til:
+      - B04
+      - S02
+    grunn: Verifiser hele revisjonen fremfor aktiv fil.
+  - id: NR-SYS-007
+    line: 426
+    title: Nyeste originalrapport og public-kopi skal sammenlignes med SHA-256.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Ingen offentlig rapportkopi å sammenligne eller republisere.
+  - id: NR-SYS-008
+    line: 427
+    title: Aktiv JSONL-logg skal ved aktiv brygging ha forventet sessionfil, startmarkør og gyldig siste JSON-linje.
+    doc: 1
+    valg: R
+    til:
+      - J02
+    grunn: Kontroller hele kjeden, ikke bare første og siste rad.
+  - id: NR-SYS-009
+    line: 428
+    title: Diskadvarsel skal gis under 250 MiB ledig eller ved minst 95 % bruk. Node-RED-dataområdet skal sperre start
+      under 50 MiB ledig eller ved minst 99 % bruk.
+    doc: 1
+    valg: V
+    til:
+      - J07
+    grunn: Lagringsmargin og faktisk skriveprøve er relevante; prøv tersklene i HA.
+  - id: NR-SYS-010
+    line: 429
+    title: Systemkontrollen skal vise flowversjon, forventet dashboardversjon, state-writerversjon, schema, Node.js-,
+      Node-RED- og HA-nodeversjon når tilgjengelig.
+    doc: 1
+    valg: R
+    til:
+      - A08
+    grunn: Relevant versjonsinformasjon for ny arkitektur.
+  - id: NR-RAP-001
+    line: 437
+    title: Kommando fra `button.brygging_generer_rapport` skal godtas under aktiv brygging og i `completed` eller `ended`,
+      men sperres i `idle`.
+    doc: 1
+    valg: V
+    til:
+      - R01
+    grunn: Generer fra gyldig sesjon, aldri tom prosess.
+  - id: NR-RAP-002
+    line: 438
+    title: Rapporten skal genereres som komplett HTML på norsk med UTF-8 og utskriftsvennlig CSS.
+    doc: 1
+    valg: V
+    til:
+      - R02
+    grunn: Behold rapportens lesbarhet og innhold.
+  - id: NR-RAP-003
+    line: 439
+    title: Alt template-, kommentar- og logginnhold skal HTML-escapes før innsetting.
+    doc: 1
+    valg: V
+    til:
+      - R02
+    grunn: Behold rapportens lesbarhet og innhold.
+  - id: NR-RAP-004
+    line: 440
+    title: Rapportens metadata skal vise template, status, start, slutt, genereringstid og generatorversjon.
+    doc: 1
+    valg: V
+    til:
+      - R02
+    grunn: Behold rapportens lesbarhet og innhold.
+  - id: NR-RAP-005
+    line: 441
+    title: 'Rapporten skal inneholde seksjonene «Template-notat», «Plan», «Faser: planlagt vs. reell tidsbruk», «Kronologisk
+      logg», «Tidsmålinger» og «Knappetrykk fra dashboard».'
+    doc: 1
+    valg: V
+    til:
+      - R02
+    grunn: Behold rapportens lesbarhet og innhold.
+  - id: NR-RAP-006
+    line: 442
+    title: Planen skal vise alle 15 faser med ID, rekkefølge, aktiv/deaktivert, navn, planlagt tid og antall lagrede/aktive
+      punkter.
+    doc: 1
+    valg: R
+    til:
+      - R03
+    grunn: Alle planfaser uten fast antall.
+  - id: NR-RAP-007
+    line: 443
+    title: Fasetabellen skal sorteres kronologisk etter faktisk starttid. `Start/slutt` skal være første kolonne og
+      vises som `HH:MM:SS – HH:MM:SS`. Gjentatte gjennomføringer skal nummereres som forsøk.
+    doc: 1
+    valg: V
+    til:
+      - R03
+    grunn: Full tid i sortering selv om bare klokkeslett vises.
+  - id: NR-RAP-008
+    line: 444
+    title: Kronologisk logg skal vise klokkeslett, fase, fasepunktnavn, beskrivelse, forventet verdi/kommentar og tidsplan.
+      Når en fase har flere forsøk, skal alle dens punkt- og kommentarrader merkes `(forsøk n)`.
+    doc: 1
+    valg: V
+    til:
+      - R04
+    grunn: Hendelser skal kunne knyttes til riktig forsøk.
+  - id: NR-RAP-009
+    line: 445
+    title: Automatisk nådde fasepunkter skal vise `Fasepunkt nådd ihht tidsplan`. Fasehoppede punkter skal vise beregnet
+      avvik, for eksempel `Fasepunkt fasehoppet 1:31 før tidsplan`. Kommentarer skal fortsatt ha egen lys gul radmarkering.
+    doc: 1
+    valg: R
+    til:
+      - R04
+    grunn: Normal fristtekst beholdes, nedetid markeres særskilt.
+  - id: NR-RAP-010
+    line: 446
+    title: Tidsmålinger skal vise timertekst, start, slutt, resultat og status for aktiverte timere. Start og slutt
+      skal vises som `HH:MM:SS`.
+    doc: 1
+    valg: V
+    til:
+      - R05
+    grunn: Skill operatørhandlinger og målinger fra systemarbeid.
+  - id: NR-RAP-011
+    line: 447
+    title: Knappetabellen skal vise alle reelle dashboardknappetrykk med klokkeslett, fase, fasepunktkontekst, knapp,
+      kommando og resultat. Automatiske systemhandlinger skal ikke forekomme som knappetrykk.
+    doc: 1
+    valg: V
+    til:
+      - R05
+    grunn: Skill operatørhandlinger og målinger fra systemarbeid.
+  - id: NR-RAP-012
+    line: 453
+    title: Originalrapport skal lagres atomisk under `/data/brewing-assistant/reports`.
+    doc: 1
+    valg: R
+    til:
+      - R06
+    grunn: Skjermet lagring og unik rapport erstatter fast sti.
+  - id: NR-RAP-013
+    line: 454
+    title: Filnavnet skal inneholde lokalt tidsstempel, sikkert batch/template-stem og suffikset `brewday-report.html`.
+    doc: 1
+    valg: R
+    til:
+      - R06
+    grunn: Skjermet lagring og unik rapport erstatter fast sti.
+  - id: NR-RAP-014
+    line: 455
+    title: Nyeste rapport skal kopieres atomisk til `/data/brewing-assistant/ha-public/siste-bryggerapport.html`, som
+      Home Assistant eksponerer på `/local/brygging/siste-bryggerapport.html`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Ingen offentlig rapportkopi å sammenligne eller republisere.
+  - id: NR-RAP-015
+    line: 456
+    title: Publisert kopi skal SHA-256-verifiseres mot originalen. Avvik skal kunne utløse automatisk republisering.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Ingen offentlig rapportkopi å sammenligne eller republisere.
+  - id: NR-RAP-016
+    line: 457
+    title: Rapportskrivingsfeil skal gi vedvarende diagnostikk og logghendelse, men skal ikke i seg selv ødelegge bryggedagens
+      state.
+    doc: 1
+    valg: V
+    til:
+      - H02
+    grunn: Rapportfeil påvirker ikke brygging.
+  - id: NR-RAP-017
+    line: 458
+    title: Kommando fra `button.brygging_behold_siste_100_rapporter` skal slette alle arkivrapporter unntatt de 100
+      nyeste og deretter oppdatere `sensor.brygging_rapportarkiv`.
+    doc: 1
+    valg: A
+    til:
+      - R07
+    grunn: Behold manuell opprydding med forhåndsvisning? Ingen automatisk sletting.
+  - id: NR-RAP-018
+    line: 459
+    title: Alle tabellheadere i rapporten skal bruke en tydelig grå bakgrunn, `#bfbfbf`, med tilstrekkelig kontrast
+      mot tekst og datarader.
+    doc: 1
+    valg: V
+    til:
+      - R02
+    grunn: Behold rapportens lesbarhet og innhold.
+  - id: NR-RAP-019
+    line: 460
+    title: En `state_restored`-rad i kronologisk logg skal umiddelbart vise hvor prosessen fortsatte etter restart.
+    doc: 1
+    valg: V
+    til:
+      - R04
+    grunn: Hendelser skal kunne knyttes til riktig forsøk.
+  - id: NR-FEIL-001
+    line: 466
+    title: Diagnostikk skal skille aktive feil/advarsler fra historisk siste feil/advarsel.
+    doc: 1
+    valg: V
+    til:
+      - H02
+    grunn: Kildebestemt helsestatus og synlig feil.
+  - id: NR-FEIL-002
+    line: 467
+    title: En aktiv feil skal beholdes gjennom vanlige ticks og kommandoer og bare fjernes når samme kilde senere består
+      kontroll eller operasjon.
+    doc: 1
+    valg: V
+    til:
+      - H02
+    grunn: Kildebestemt helsestatus og synlig feil.
+  - id: NR-FEIL-003
+    line: 468
+    title: Runtimevalideringsfeil skal sette status `error` og logges.
+    doc: 1
+    valg: R
+    til:
+      - H02
+      - A08
+    grunn: Skill blokkering og sesjonslivsløp, uten statusavhengige sensorfelt.
+  - id: NR-FEIL-004
+    line: 469
+    title: Feil i state, JSONL, template, rapport, public-kopi og HA-inndata skal registreres per kilde.
+    doc: 1
+    valg: R
+    til:
+      - H02
+      - A08
+    grunn: Skill blokkering og sesjonslivsløp, uten statusavhengige sensorfelt.
+  - id: NR-FEIL-005
+    line: 470
+    title: '`sensor.brygging_status` skal publisere aktuell systemhelse, aktiv feil/advarsel, historisk siste feil,
+      antall feil/advarsler, restore-resultat og siste vellykkede kommando.'
+    doc: 1
+    valg: R
+    til:
+      - H02
+      - A08
+    grunn: Skill blokkering og sesjonslivsløp, uten statusavhengige sensorfelt.
+  - id: NR-FEIL-006
+    line: 471
+    title: Lagringsfeil skal ikke skrives til en intern sidekanal uten leser. Hver feil skal enten oppdatere autoritativ
+      diagnostikk per kilde eller dokumenteres som allerede fullstendig håndtert av den aktuelle skrivebanen.
+    doc: 1
+    valg: V
+    til:
+      - H02
+    grunn: Kildebestemt helsestatus og synlig feil.
+  - id: NR-NF-001
+    line: 477
+    title: Flowen skal tåle Node-RED-restart og Home Assistant-reconnect uten tap av gyldig, allerede persistert state.
+    doc: 1
+    valg: R
+    til:
+      - J03
+      - U07
+    grunn: Skill motoromstart fra klientbrudd.
+  - id: NR-NF-002
+    line: 478
+    title: Atomisk lagring og forrige state skal begrense risikoen for korrupt primær state ved strømbrudd.
+    doc: 1
+    valg: R
+    til:
+      - J01
+      - A07
+    grunn: Atomisk transaksjon og sikkerhetskopi fremfor prev-fil.
+  - id: NR-NF-003
+    line: 479
+    title: Publisering og editorsynk skal være avgrenset slik at feedback-løkker og ukontrollert heapvekst unngås.
+    doc: 1
+    valg: R
+    til:
+      - A05
+    grunn: Unngå ukontrollert kø og abonnement.
+  - id: NR-NF-004
+    line: 480
+    title: Alle Function-noder skal ha gyldig JavaScript-syntaks i aktuell Node.js/Node-RED-runtime.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node.js- og containerkrav til gammel runtime utgår.
+  - id: NR-NF-005
+    line: 481
+    title: Produksjonsmiljøet bør bruke eksplisitt pinnede versjoner av Node-RED-image og HA-nodepakken, ikke `latest`.
+    doc: 1
+    valg: U
+    til: []
+    grunn: Node.js- og containerkrav til gammel runtime utgår.
+  - id: NR-NF-006
+    line: 482
+    title: Entitets- og filgrensesnitt skal være versjonssporbart gjennom flow-, runtime- og schemaversjon.
+    doc: 1
+    valg: R
+    til:
+      - A08
+      - L04
+    grunn: Versjoner følger nye grensesnitt og pakke.
+  - id: HA-BRUK-001
+    line: 88
+    title: Dashboardet skal være på norsk.
+    doc: 2
+    valg: V
+    til:
+      - U01
+    grunn: Norsk operatørtekst beholdes.
+  - id: HA-BRUK-002
+    line: 89
+    title: Dashboardet skal være den normale kommandoflaten for bryggedagen og skal sende alle prosesshandlinger gjennom
+      de dokumenterte `button.brygging_*`-entitetene.
+    doc: 2
+    valg: R
+    til:
+      - U01
+      - K01
+    grunn: Panelkommando erstatter Companion-knapp.
+  - id: HA-BRUK-003
+    line: 90
+    title: Dashboardet skal være lesbart på mobil, nettbrett og bred skjerm uten horisontalt brede tabeller i hovedvisningene.
+    doc: 2
+    valg: V
+    til:
+      - U02
+    grunn: Lesbar operativ visning på alle skjermstørrelser.
+  - id: HA-BRUK-004
+    line: 91
+    title: Dashboardet skal bruke Home Assistants innebygde korttyper og skal ikke kreve tredjeparts frontendkort.
+    doc: 2
+    valg: R
+    til:
+      - A01
+    grunn: Innebygd panel fremfor mange standardkort.
+  - id: HA-BRUK-005
+    line: 92
+    title: Standard layout skal være responsivt masonry. Hovedkort skal være løse toppnivåkort, ikke låst i en fullbredde
+      panel- eller trekolonne-gridvisning.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-BRUK-006
+    line: 93
+    title: På bred skjerm skal normal masonry-plassering kunne gi tre kolonner. På smal skjerm skal kortene stable naturlig.
+    doc: 2
+    valg: R
+    til:
+      - U02
+    grunn: Responsiv brygging, unntak for stor editor.
+  - id: HA-BRUK-007
+    line: 94
+    title: Handlinger som i detaljkravene er klassifisert som destruktive eller som kan endre rapportgrunnlaget, skal
+      ha en handlingsspesifikk bekreftelsesdialog.
+    doc: 2
+    valg: V
+    til:
+      - U03
+    grunn: Konsekvens og forklaring skal være synlig.
+  - id: HA-BRUK-008
+    line: 95
+    title: Når funksjonskort skjules på grunn av livssyklus eller feil, skal dashboardet vise en forklarende tekst i
+      stedet for et tomt område.
+    doc: 2
+    valg: V
+    til:
+      - U03
+    grunn: Konsekvens og forklaring skal være synlig.
+  - id: HA-BRUK-009
+    line: 96
+    title: Dashboardet skal presentere state fra `sensor.brygging_status` og de øvrige delte Companion-entitetene som
+      én felles bryggedag for alle Home Assistant-klienter med tilgang.
+    doc: 2
+    valg: R
+    til:
+      - U07
+    grunn: Del bekreftet tilstand, ikke Companion-sensor.
+  - id: HA-STR-001
+    line: 111
+    title: Dashboardtittelen skal inneholde dashboardversjonen.
+    doc: 2
+    valg: R
+    til:
+      - A08
+    grunn: Versjon synlig under systeminformasjon.
+  - id: HA-STR-002
+    line: 112
+    title: De fire visningstitlene og path-verdiene skal være stabile i 1.0-linjen.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fire gamle stier er ikke en funksjon. YAML har allerede fem visninger.
+  - id: HA-STR-003
+    line: 113
+    title: Normal brukerflyt skal kunne gjennomføres i de tre første visningene. Teknisk-visningen skal ikke være nødvendig
+      i normal drift.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-LIV-001
+    line: 146
+    title: Kortene for aktiv bryggedag skal vises når `sensor.brygging_status` er `running`, `waiting_confirmation`,
+      `waiting_event` eller `paused`.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-LIV-002
+    line: 147
+    title: Når `sensor.brygging_status` er `idle`, skal aktive prosesskort skjules, mens `button.brygging_start` og
+      templateeditorene skal vises når deres øvrige betingelser er oppfylt.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-LIV-003
+    line: 148
+    title: Når `sensor.brygging_status` er `completed` eller `ended`, skal aktive prosesskort skjules og ett sluttkort
+      vise status, `sensor.brygging_aktiv_template`, rapportlenke, `button.brygging_generer_rapport` og `button.brygging_klargjor_ny_bryggedag`.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-LIV-004
+    line: 149
+    title: Når `sensor.brygging_status` er `error`, `unknown`, `unavailable`, `ukjent` eller `ikke startet`, skal operative
+      kort skjules og erstattes med forklaring og henvisning til `sensor.brygging_systemkontroll` eller Teknisk-visningen.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-LIV-005
+    line: 150
+    title: Template-, fase-, fasepunkt- og timereditorene skal bare vises når `sensor.brygging_status` er `idle`.
+    doc: 2
+    valg: R
+    til:
+      - B02
+      - U03
+    grunn: Vern aktiv sesjon uavhengig av synlig kort.
+  - id: HA-LIV-006
+    line: 151
+    title: Ved `completed` eller `ended` på `sensor.brygging_status` skal editorene fortsatt være skjult frem til `button.brygging_klargjor_ny_bryggedag`
+      er godkjent av Node-RED.
+    doc: 2
+    valg: R
+    til:
+      - S08
+    grunn: Ny bryggedag krever ikke tap av gammel rapport eller eksplisitt nullstilling.
+  - id: HA-LIV-007
+    line: 152
+    title: Alle synlighetsregler som avhenger av en entitet, særlig `sensor.brygging_status`, skal behandle `unknown`
+      og `unavailable` som ikke-operativ tilstand.
+    doc: 2
+    valg: R
+    til:
+      - U03
+    grunn: Operatørens visning styres av sesjon og forbindelse, ikke antall faner.
+  - id: HA-BRY-001
+    line: 166
+    title: De tre kortene skal være separate toppnivåkort i masonry-layouten og beholde rekkefølgen over.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-BRY-002
+    line: 167
+    title: Hvert operativt dashboardkort skal kalle tjenesten `button.press` mot den konkrete Companion-knappen som
+      er angitt i det tilhørende detaljkravet og i entitetskontrakten i punkt 10.
+    doc: 2
+    valg: R
+    til:
+      - U01
+      - K01
+    grunn: Panelkommando erstatter Companion-knapp.
+  - id: HA-TL-001
+    line: 173
+    title: Kortet skal ha fast overskrift «Tidslinje».
+    doc: 2
+    valg: V
+    til:
+      - U04
+    grunn: Tidslinje er innarbeidet som operatørbegrep.
+  - id: HA-TL-002
+    line: 174
+    title: 'Tidslinjekortet skal vise `button.brygging_neste_fase` og `button.brygging_tilbake` øverst; Tilbake skal
+      kreve bekreftelsen «Gå ett steg tilbake?». '
+    doc: 2
+    valg: R
+    til:
+      - U04
+      - S06
+    grunn: Vis navigasjon og virkning av Tilbake før bekreftelse.
+  - id: HA-TL-003
+    line: 175
+    title: Tidslinjen skal bygges dynamisk fra `phases` på `sensor.brygging_faseoversikt`.
+    doc: 2
+    valg: R
+    til:
+      - U04
+    grunn: Bevar tidslinje, navigasjon og lesbart minuttfelt uten kort- og sensorbinding.
+  - id: HA-TL-004
+    line: 176
+    title: Tidslinjen skal vise bare objektene Node-RED publiserer i `sensor.brygging_faseoversikt.attributes.phases`,
+      i mottatt rekkefølge.
+    doc: 2
+    valg: R
+    til:
+      - U04
+    grunn: Bevar tidslinje, navigasjon og lesbart minuttfelt uten kort- og sensorbinding.
+  - id: HA-TL-005
+    line: 177
+    title: Hvert faseobjekt skal vise de kontraktfestede feltene `title`, `duration_min` og `status`.
+    doc: 2
+    valg: R
+    til:
+      - U04
+    grunn: Bevar tidslinje, navigasjon og lesbart minuttfelt uten kort- og sensorbinding.
+  - id: HA-TL-006
+    line: 178
+    title: Aktiv fase skal vises fra state og attributtene `planned_duration_min`, `elapsed_min`, `remaining_min`, `overtime_min`
+      og `progress_percent` på `sensor.brygging_aktiv_fase`.
+    doc: 2
+    valg: R
+    til:
+      - U04
+    grunn: Bevar tidslinje, navigasjon og lesbart minuttfelt uten kort- og sensorbinding.
+  - id: HA-TL-007
+    line: 179
+    title: Det visuelle minuttfeltet skal bygges fra de fire aktive fasesensorene i `HA-TL-006`, bruke 15 minutter per
+      rad og markere brukt plantid blått, gjenstående plantid lyst og overtid grønt.
+    doc: 2
+    valg: R
+    til:
+      - U04
+    grunn: Bevar tidslinje, navigasjon og lesbart minuttfelt uten kort- og sensorbinding.
+  - id: HA-PKT-001
+    line: 185
+    title: Fasepunktkortet skal vise `button.brygging_bekreft_fasepunkt` under aktiv brygging. Node-RED skal avvise
+      trykket kontrollert når `sensor.brygging_neste_fasepunkt` ikke angir et bekreftbart, forfalt punkt.
+    doc: 2
+    valg: A
+    til:
+      - P03
+    grunn: Krav om forfalt punkt motsier fungerende tidlig bekreftelse; foreslår egen handling.
+  - id: HA-PKT-002
+    line: 186
+    title: Neste fasepunkt skal vises fra state og attributtene `phasepoint_name` og `requires_confirmation` på `sensor.brygging_neste_fasepunkt`.
+    doc: 2
+    valg: R
+    til:
+      - U05
+    grunn: Neste punkt og alle relevante felt fra motor, uten 15-tak.
+  - id: HA-PKT-003
+    line: 187
+    title: Fasepunktets tidsstatus skal styres av state `Ingen`, `Kommende` eller `Forfalt`, og tiden skal hentes fra
+      `time_until_due` på `sensor.brygging_neste_fasepunkt`.
+    doc: 2
+    valg: R
+    til:
+      - U05
+    grunn: Neste punkt og alle relevante felt fra motor, uten 15-tak.
+  - id: HA-PKT-004
+    line: 188
+    title: Kortet skal vise inntil 15 kronologiske objekter fra `sensor.brygging_fasepunktoversikt.attributes.phasepoints`.
+    doc: 2
+    valg: R
+    til:
+      - U05
+    grunn: Neste punkt og alle relevante felt fra motor, uten 15-tak.
+  - id: HA-PKT-005
+    line: 189
+    title: Hvert synlig fasepunktobjekt skal formidle `type`, `name`, `description`, `expected_value`, `timing`, `time_until_due`,
+      `status` og `requires_confirmation` uten lokal kodeoversettelse.
+    doc: 2
+    valg: R
+    til:
+      - U05
+    grunn: Neste punkt og alle relevante felt fra motor, uten 15-tak.
+  - id: HA-PKT-006
+    line: 190
+    title: Operatøren skal velge kommentarmål i `select.brygging_fasepunkt_for_kommentar`, som skal tilby de permanente
+      punkt-ID-ene i aktiv fase.
+    doc: 2
+    valg: R
+    til:
+      - P04
+      - U05
+    grunn: Valg, tekst og kvittering samlet per punkt.
+  - id: HA-PKT-007
+    line: 191
+    title: Kommentar skal skrives i `text.brygging_fasepunktkommentar`, mål velges i `select.brygging_fasepunkt_for_kommentar`,
+      og lagring skal utløses med `button.brygging_lagre_fasepunktkommentar`.
+    doc: 2
+    valg: R
+    til:
+      - P04
+      - U05
+    grunn: Valg, tekst og kvittering samlet per punkt.
+  - id: HA-PKT-008
+    line: 192
+    title: Kvitteringsblokken skal lese `sensor.brygging_siste_fasepunktkommentar` og vise sensorstate som tidspunkt
+      samt attributtene `fase`, `fasepunkt` og `kommentar`.
+    doc: 2
+    valg: R
+    til:
+      - P04
+      - U05
+    grunn: Valg, tekst og kvittering samlet per punkt.
+  - id: HA-TID-001
+    line: 198
+    title: Tidsstyringskortet skal vise `button.brygging_pause` når `sensor.brygging_status` er aktiv og ikke `paused`,
+      og `button.brygging_fortsett` bare når status er `paused`.
+    doc: 2
+    valg: R
+    til:
+      - S04
+      - U03
+    grunn: Pause og fortsett følger motorens tillatte handlinger.
+  - id: HA-TID-002
+    line: 199
+    title: Tidsstyringskortet skal vise `sensor.brygging_tid_til_ferdig_bryggedag` og `sensor.brygging_estimert_ferdig_bryggedag`.
+    doc: 2
+    valg: R
+    til:
+      - P05
+      - U04
+    grunn: Vis både tid igjen og ferdig klokken.
+  - id: HA-TID-003
+    line: 200
+    title: Aktiverte timere skal bygges dynamisk fra `timers` på `sensor.brygging_timeroversikt`.
+    doc: 2
+    valg: R
+    til:
+      - U05
+      - T01
+    grunn: Samme målegrunnlag i panel og rapport.
+  - id: HA-TID-004
+    line: 201
+    title: Bare timerobjekter publisert i `sensor.brygging_timeroversikt.attributes.timers` skal vises; hvert objekt
+      skal presentere `name`, `display_text` og `status`.
+    doc: 2
+    valg: R
+    til:
+      - U05
+      - T01
+    grunn: Samme målegrunnlag i panel og rapport.
+  - id: HA-TID-005
+    line: 202
+    title: Tidsstyringskortet skal vise `button.brygging_generer_rapport` og `button.brygging_avslutt` under aktiv brygging.
+    doc: 2
+    valg: R
+    til:
+      - S07
+      - R01
+    grunn: Avslutt med konsekvensdialog og separat rapport.
+  - id: HA-TID-006
+    line: 203
+    title: '`button.brygging_avslutt` skal ha en bekreftelsesdialog som forklarer at aktiv prosess og aktive timere
+      stoppes, mens logg og rapportgrunnlag beholdes.'
+    doc: 2
+    valg: R
+    til:
+      - S07
+      - R01
+    grunn: Avslutt med konsekvensdialog og separat rapport.
+  - id: HA-SLU-001
+    line: 209
+    title: Når `sensor.brygging_status` er `idle`, skal startkortet vise `button.brygging_start` sammen med en tydelig
+      statusindikasjon basert på `sensor.brygging_systemkontroll` eller tilsvarende publisert systemstatus.
+    doc: 2
+    valg: R
+    til:
+      - S01
+      - H01
+    grunn: Vis startgrunn og gjør ny kontroll ved trykk.
+  - id: HA-SLU-002
+    line: 210
+    title: Trykk på `button.brygging_start` skal alltid sendes til Node-RED, som skal kjøre en fersk preflight og publisere
+      resultatet gjennom `sensor.brygging_systemkontroll` og `sensor.brygging_status`.
+    doc: 2
+    valg: R
+    til:
+      - S01
+      - H01
+    grunn: Vis startgrunn og gjør ny kontroll ved trykk.
+  - id: HA-SLU-003
+    line: 211
+    title: '`button.brygging_klargjor_ny_bryggedag` skal ha en bekreftelsesdialog som minner operatøren om å generere
+      rapport før sesjonsdata nullstilles.'
+    doc: 2
+    valg: R
+    til:
+      - S08
+    grunn: Ny bryggedag krever ikke tap av gammel rapport eller eksplisitt nullstilling.
+  - id: HA-TPL-001
+    line: 233
+    title: Første kort skal hete «Lagring og templatebytte».
+    doc: 2
+    valg: U
+    til: []
+    grunn: Gammelt kortnavn er uten egen funksjon.
+  - id: HA-TPL-002
+    line: 234
+    title: Kortet skal inneholde `button.brygging_lagre_template`, `button.brygging_oppdater_templateliste` og `button.brygging_forkast_templateendringer`.
+    doc: 2
+    valg: R
+    til:
+      - B01
+      - B02
+    grunn: Eksplisitt lagre og forkast, automatisk oppdatering av oversikten.
+  - id: HA-TPL-003
+    line: 235
+    title: '`button.brygging_lagre_template` og `button.brygging_forkast_templateendringer` skal ha hver sin konsekvensspesifikke
+      bekreftelsesdialog.'
+    doc: 2
+    valg: R
+    til:
+      - B01
+      - B02
+    grunn: Eksplisitt lagre og forkast, automatisk oppdatering av oversikten.
+  - id: HA-TPL-004
+    line: 236
+    title: '`sensor.brygging_aktiv_template` skal vises i samme kort som og umiddelbart ved `select.brygging_template`.'
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - U06
+    grunn: Valgt revisjon, lagringstid, endringer og validering vises sammen.
+  - id: HA-TPL-005
+    line: 237
+    title: '`select.brygging_template` skal bare inneholde templatefilnavn som Node-RED har godkjent med den strenge
+      validatoren.'
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - U06
+    grunn: Valgt revisjon, lagringstid, endringer og validering vises sammen.
+  - id: HA-TPL-006
+    line: 238
+    title: Templateblokken skal bruke state og attributtene `status`, `dirty`, `saved_at`, `validation_errors` og `validation_warnings`
+      på `sensor.brygging_aktiv_template`. Skrivefeil skal vises gjennom `sensor.brygging_driftsmeldinger`.
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - U06
+    grunn: Valgt revisjon, lagringstid, endringer og validering vises sammen.
+  - id: HA-TPL-007
+    line: 239
+    title: '`text.brygging_template_notat` skal være beholdt som templatefelt.'
+    doc: 2
+    valg: R
+    til:
+      - B08
+    grunn: Notat i modellen i stedet for text-entitet.
+  - id: HA-FAS-001
+    line: 245
+    title: Visningen skal ha en introduksjon med tittelen «Fasekonfigurasjon».
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B05
+    grunn: Rediger nummer, navn, status, rekkefølge og varighet i samlet tabell.
+  - id: HA-FAS-002
+    line: 246
+    title: Det skal finnes 15 separate kort «Fase 01»–«Fase 15».
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-FAS-003
+    line: 247
+    title: Hvert fasekort `FF=01`–`15` skal vise `text.brygging_fase_FF_navn`, `number.brygging_fase_FF_varighet_min`,
+      `select.brygging_fase_FF_status` og `number.brygging_fase_FF_rekkefolge`.
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B05
+    grunn: Vis nummer; rediger navn, status, rekkefølge og varighet i samlet tabell.
+  - id: HA-FAS-004
+    line: 248
+    title: Endring i `number.brygging_fase_FF_rekkefolge` skal kunne flytte fasen uten å endre den permanente fase-ID-en
+      `FF` eller entity-ID-ene i samme fasekort.
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B05
+    grunn: Rediger nummer, navn, status, rekkefølge og varighet i samlet tabell.
+  - id: HA-FAS-005
+    line: 249
+    title: Kortene skal stå som løse masonry-kort og ikke i en tvungen bred tabell.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-HEN-001
+    line: 255
+    title: Det skal finnes ett kort med tittelen «Hendelser».
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - T03
+    grunn: Forklar ankre og vis alle egenskaper uten delt timereditor.
+  - id: HA-HEN-002
+    line: 256
+    title: Kortet skal forklare forskjellen på start, slutt, planlagt, faktisk, passert, bekreftet, opptelling, nedtelling
+      og pauseoppførsel.
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - T03
+    grunn: Forklar ankre og vis alle egenskaper uten delt timereditor.
+  - id: HA-HEN-003
+    line: 257
+    title: '`select.brygging_rediger_timer` skal la operatøren velge permanent timer-ID `timer_01`–`timer_15` for den
+      felles timereditoren.'
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - T03
+    grunn: Forklar ankre og vis alle egenskaper uten delt timereditor.
+  - id: HA-HEN-004
+    line: 258
+    title: Timereditoren skal bruke `select.brygging_timer_status`, `text.brygging_timer_navn`, `number.brygging_timer_rekkefolge`,
+      `select.brygging_timer_retning`, `select.brygging_timer_pauseoppforsel`, start-/slutthendelse og -referanse samt
+      de to offsetfeltene.
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - T03
+    grunn: Forklar ankre og vis alle egenskaper uten delt timereditor.
+  - id: HA-HEN-005
+    line: 259
+    title: Hver gyldig timereditorendring skal valideres atomisk mot valgt permanent timerplass, oppdatere runtimekopien
+      og sette `template_dirty`; det skal ikke finnes en separat `Bruk`-knapp.
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - B04
+    grunn: Valider kladd fortløpende, lagre samlet ved eksplisitt valg.
+  - id: HA-HEN-006
+    line: 260
+    title: Programmatisk resynk av `select.brygging_timer_*`, `number.brygging_timer_*` og `text.brygging_timer_navn`
+      skal ikke tolkes som nye brukerendringer.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Ingen programmatisk skriving til editorentiteter.
+  - id: HA-SYS-001
+    line: 283
+    title: '`sensor.brygging_systemkontroll`, `sensor.brygging_rapportarkiv` og `sensor.brygging_sesjonsarkiv` skal
+      presenteres i ett vertikalt hovedkort «System og arkiver».'
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-SYS-002
+    line: 284
+    title: '`button.brygging_oppdater_systemkontroll` skal utløse en ny systemkontroll og oppdatere `sensor.brygging_systemkontroll`,
+      `sensor.brygging_rapportarkiv` og `sensor.brygging_sesjonsarkiv`.'
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-SYS-003
+    line: 285
+    title: Systemoversikten skal lese state og attributtene `start_summary`, `checked_at`, `ok_count`, `warning_count`
+      og `error_count` fra `sensor.brygging_systemkontroll`.
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-SYS-004
+    line: 286
+    title: Elementer med `status=Feil` eller `Advarsel` i `checks_json` på `sensor.brygging_systemkontroll` skal vises
+      før øvrige kontrollelementer.
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-SYS-005
+    line: 287
+    title: Hvert element i `checks_json` på `sensor.brygging_systemkontroll` skal vises som en vertikal blokk med `method`,
+      `target`, `result`, `conclusion` og eventuelt `remediation`.
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-SYS-006
+    line: 288
+    title: Rapportarkivet skal lese de ti kontraktfestede attributtene på `sensor.brygging_rapportarkiv` og vise separate
+      ordinære og historiske summer, URL-er og public-kopistatus.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Separate rapportvalg uten offentlig lenke.
+  - id: HA-SYS-007
+    line: 289
+    title: '`button.brygging_behold_siste_100_rapporter` skal kreve bekreftelse som sier at eldre rapporter slettes
+      permanent og bare de 100 nyeste beholdes.'
+    doc: 2
+    valg: A
+    til:
+      - R07
+    grunn: Krever eget valg om sletting. Bevar forhåndsvisning og konsekvensdialog.
+  - id: HA-SYS-008
+    line: 290
+    title: Loggarkivet skal lese `total_count`, `total_size`, `active_count`, `completed_count`, `ended_count`, `unfinished_count`
+      og `unclassified_count` fra `sensor.brygging_sesjonsarkiv`.
+    doc: 2
+    valg: R
+    til:
+      - R08
+      - R07
+    grunn: Antall, størrelse og klassifisering bevares. Ingen journalsletting.
+  - id: HA-SYS-009
+    line: 291
+    title: Teknisk-visningen skal ikke tilby generell sletting av sesjonsjournaler. Den skal vise klassifisering og
+      summer fra `sensor.brygging_sesjonsarkiv`.
+    doc: 2
+    valg: R
+    til:
+      - R08
+      - R07
+    grunn: Antall, størrelse og klassifisering bevares. Ingen journalsletting.
+  - id: HA-RED-001
+    line: 297
+    title: Første kort skal hete «Velg fase».
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B06
+    grunn: Alle felter, ingen forhåndsbygde plasser.
+  - id: HA-RED-002
+    line: 298
+    title: '`select.brygging_rediger_fase` skal velge én permanent fase `01`–`15` og laste alle 15 faste fasepunkteditorplasser
+      for denne fasen.'
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B06
+    grunn: Alle felter, ingen forhåndsbygde plasser.
+  - id: HA-RED-003
+    line: 299
+    title: Det skal finnes 15 separate kort «Fasepunkt 01»–«Fasepunkt 15».
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-RED-004
+    line: 300
+    title: Hvert punktkort `PP=01`–`15` skal bruke `select.brygging_punkt_PP_aktiv`, `_type`, `_tid_ref` og `_bekreftelse`,
+      `text.brygging_punkt_PP_navn`, `_beskrivelse` og `_forventet` samt `number.brygging_punkt_PP_tid_min`.
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B06
+    grunn: Alle felter, ingen forhåndsbygde plasser.
+  - id: HA-RED-005
+    line: 301
+    title: Tomt fasepunktnavn skal godtas bare når den aktuelle editorplassen er `Deaktivert`; `Aktiv` med tomt navn
+      skal avvises atomisk.
+    doc: 2
+    valg: V
+    til:
+      - B06
+    grunn: Tomt punktnavn kun når deaktivert.
+  - id: HA-RED-006
+    line: 302
+    title: Hver gyldig fasepunkteditorendring skal valideres atomisk og oppdatere runtimekopien direkte; det skal ikke
+      finnes en separat samlet `Bruk fasepunkter`-knapp.
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - B04
+    grunn: Valider kladd fortløpende, lagre samlet ved eksplisitt valg.
+  - id: HA-RED-007
+    line: 303
+    title: Fasepunkteditoren skal bare vises når `sensor.brygging_status` er `idle`; andre statuser skal gi et forklaringskort.
+    doc: 2
+    valg: R
+    til:
+      - B02
+      - U03
+    grunn: Rediger bare i klargjort visning, og forklar låsen.
+  - id: HA-RED-008
+    line: 304
+    title: '`sensor.brygging_aktiv_template` og `select.brygging_rediger_fase` skal vises samlet over punktkortene.'
+    doc: 2
+    valg: R
+    til:
+      - U06
+      - B06
+    grunn: Alle felter, ingen forhåndsbygde plasser.
+  - id: HA-TEK-001
+    line: 323
+    title: 'Teknisk-visningen skal inneholde domenedelte entities-kort som til sammen viser alle Companion-entitetene
+      i releasekontrakten: `sensor`, `select`, `number`, `button` og `text`.'
+    doc: 2
+    valg: U
+    til: []
+    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+  - id: HA-TEK-002
+    line: 324
+    title: Teknisk-visningen kan være tettere enn normalvisningene, men skal ikke erstatte forklarende Systemkontroll.
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-INT-001
+    line: 361
+    title: Hver konkrete `sensor.*`, `button.*`, `select.*`, `number.*` og `text.*` som dashboard-YAML refererer, skal
+      finnes som tilsvarende `ha-entity-config` i releaseflowen.
+    doc: 2
+    valg: R
+    til:
+      - K04
+      - A03
+    grunn: Avstem paneldata og sensorer mot kontrakt, ikke 230 ID-er.
+  - id: HA-INT-002
+    line: 362
+    title: Hver av de 230 Companion-entitetene i releaseflowen skal forekomme i dashboard-YAML eller være uttrykkelig
+      begrunnet som backend-only i entitetskontrakten. 2026.11.07-1 har ingen planlagte backend-only-entiteter.
+    doc: 2
+    valg: R
+    til:
+      - K04
+      - A03
+    grunn: Avstem paneldata og sensorer mot kontrakt, ikke 230 ID-er.
+  - id: HA-INT-003
+    line: 363
+    title: Dashboardet skal bruke `sensor.brygging_status` som primær livssykluskilde og lese de fire kontraktfestede
+      versjonsattributtene uten lokale reservefelt.
+    doc: 2
+    valg: R
+    til:
+      - A08
+    grunn: Kontroller faktisk panelversjon, ikke forventet YAML-tittel.
+  - id: HA-INT-004
+    line: 364
+    title: Dashboardet skal lese templatefil, status, dirty, lagringstid, valideringsfeil og advarsler fra `sensor.brygging_aktiv_template`.
+    doc: 2
+    valg: R
+    til:
+      - B03
+      - U06
+    grunn: Valgt revisjon, lagringstid, endringer og validering vises sammen.
+  - id: HA-INT-005
+    line: 365
+    title: Tidslinje, fasepunkter og timere skal lese strukturerte lister fra henholdsvis `sensor.brygging_faseoversikt`,
+      `sensor.brygging_fasepunktoversikt` og `sensor.brygging_timeroversikt`.
+    doc: 2
+    valg: R
+    til:
+      - U04
+      - U05
+    grunn: Strukturerte visninger for prosess og timer.
+  - id: HA-RAP-001
+    line: 371
+    title: Home Assistant skal gjøre public-kopien tilgjengelig som `/local/brygging/siste-bryggerapport.html`.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Ingen offentlig kopi eller kopistatus.
+  - id: HA-RAP-002
+    line: 372
+    title: Rapportlenker skal bruke `ordinary_latest_url` eller `historical_latest_url` fra `sensor.brygging_rapportarkiv`
+      etter konteksten.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Separate rapportvalg uten offentlig lenke.
+  - id: HA-RAP-003
+    line: 373
+    title: Dashboardet skal bruke rapportarkivets ferdige URL-er uendret; cacheversjon skal produseres av Node-RED.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Separate rapportvalg uten offentlig lenke.
+  - id: HA-RAP-004
+    line: 374
+    title: Alle rapportlenker skal åpnes i ny fane med `target="_blank"` og `rel="noopener noreferrer"`.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Rapportmotor eier innholdet. Sikker åpning og eksplisitt tomtilstand.
+  - id: HA-RAP-005
+    line: 375
+    title: Når relevant rapporttall er null eller relevant `*_latest_url` er `null`, skal rapportområdet vise en forklarende
+      tomtilstand uten lenke.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Rapportmotor eier innholdet. Sikker åpning og eksplisitt tomtilstand.
+  - id: HA-RAP-006
+    line: 376
+    title: Rapportarkivet skal vise `ordinary_public_copy_ok` og `historical_public_copy_ok` fra `sensor.brygging_rapportarkiv`.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Ingen offentlig kopi eller kopistatus.
+  - id: HA-RAP-007
+    line: 377
+    title: Dashboardet skal ikke forsøke å bygge eller endre rapportinnholdet; det skal presentere filen Node-RED har
+      generert.
+    doc: 2
+    valg: R
+    til:
+      - R06
+    grunn: Rapportmotor eier innholdet. Sikker åpning og eksplisitt tomtilstand.
+  - id: HA-FEIL-001
+    line: 383
+    title: Alle kort som leser Companion-entiteter, særlig `sensor.brygging_status`, skal håndtere `unknown`, `unavailable`,
+      tom state og manglende attributter med dokumentert sikker fallback.
+    doc: 2
+    valg: R
+    til:
+      - U07
+    grunn: Ingen operativ tilstand basert på frakoblede data.
+  - id: HA-FEIL-002
+    line: 384
+    title: Dashboardet skal bruke de strukturerte listeattributtene og kontraktfestede tomverdiene direkte. Det skal
+      ikke parse parallelle JSON-strenger eller reparere ugyldige produsentverdier.
+    doc: 2
+    valg: V
+    til:
+      - K04
+    grunn: Ingen lokal reparasjon av ugyldige data.
+  - id: HA-FEIL-003
+    line: 385
+    title: Dashboardet skal ikke lokalt omgå Node-REDs kommandovern. En synlig knapp kan sende kommandoen, men Node-RED
+      skal fortsatt være autoritativ for om den godtas.
+    doc: 2
+    valg: V
+    til:
+      - K01
+    grunn: Server kontrollerer alle operasjoner.
+  - id: HA-FEIL-004
+    line: 386
+    title: Feilstatus fra `sensor.brygging_status`, `sensor.brygging_systemkontroll` eller `sensor.brygging_driftsmeldinger`
+      skal lede operatøren til Systemkontroll eller Teknisk-visningen med konkret forklaring.
+    doc: 2
+    valg: R
+    til:
+      - H01
+    grunn: Feil først, detaljer ved behov uten avhengighet av teknisk kort.
+  - id: HA-FEIL-005
+    line: 387
+    title: Dashboardet skal forbli lesbart når Home Assistant gjenoppretter entiteter etter restart eller reconnect.
+    doc: 2
+    valg: R
+    til:
+      - U07
+    grunn: Ingen operativ tilstand basert på frakoblede data.
+  - id: HA-NF-001
+    line: 393
+    title: YAML-filen skal kunne importeres manuelt i Home Assistant uten egendefinerte kortressurser.
+    doc: 2
+    valg: U
+    til: []
+    grunn: Ingen manuell YAML-import.
+  - id: HA-NF-002
+    line: 394
+    title: Dashboardet skal ikke inneholde hardkodet IP-adresse, vertsport eller autentiseringsdata.
+    doc: 2
+    valg: V
+    til:
+      - A04
+    grunn: Ingen miljøhemmeligheter i leveransen.
+  - id: HA-NF-003
+    line: 395
+    title: Korttitler, navn og entitets-ID-er skal være konsekvente med Node-RED-grensesnittet.
+    doc: 2
+    valg: R
+    til:
+      - K04
+      - U01
+    grunn: Nye feltnavn kobles til norsk tekst.
+  - id: HA-NF-004
+    line: 396
+    title: Versjonen i dashboardtittelen skal samsvare med forventet dashboardversjon publisert av flowen. Denne sammenhengen
+      må kontrolleres ved release eller installasjon fordi flowen ikke kan lese hvilken YAML som faktisk er aktiv i
+      Home Assistant.
+    doc: 2
+    valg: R
+    til:
+      - A08
+    grunn: Kontroller faktisk panelversjon, ikke forventet YAML-tittel.
+  - id: HA-NF-005
+    line: 397
+    title: Mobilvisning skal prioriteres fremfor tvungen symmetri på bred skjerm.
+    doc: 2
+    valg: R
+    til:
+      - U02
+    grunn: Responsiv brygging, unntak for stor editor.
+  - id: INS-MIL-001
+    line: 65
+    title: Installeren skal være Bash med `set -Eeuo pipefail`.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-MIL-002
+    line: 66
+    title: Installeren skal arbeide mot en eksisterende Node-RED-container eller Compose-service; den skal ikke opprette
+      hele Docker-miljøet.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-MIL-003
+    line: 67
+    title: Standard Node-RED hostkatalog skal være `/mnt/docker/nodered-brygging/data` og kunne overstyres med `--data-dir`.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-MIL-004
+    line: 68
+    title: Stabilitetsperioden skal være et heltall på minst 15 sekunder; standard er 30.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-001
+    line: 69
+    title: Installeren skal støtte nøyaktig valgene som vises av `--help` for flow, kataloger, service/container, start/stopp,
+      UID/GID, recreate, dry-run, validate-only og rollback.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-002
+    line: 70
+    title: Ukjent valg eller manglende verdi skal gi ikke-null exit uten målendring.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-003
+    line: 71
+    title: '`--start-stop-mode` skal bare godta `auto`, `compose` eller `docker`.'
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-004
+    line: 72
+    title: '`--recreate` skal bare kunne brukes med Compose.'
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-005
+    line: 73
+    title: '`--validate-only` skal validere releaseflowen uten krav om Docker og uten målendring.'
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-CLI-006
+    line: 74
+    title: '`--dry-run` skal validere og vise planen uten å stoppe container eller skrive målfil.'
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-VAL-001
+    line: 75
+    title: Dersom `SHA256SUMS` finnes, skal alle oppføringer verifiseres før målendring.
+    doc: 3
+    valg: R
+    til:
+      - L04
+    grunn: Kontroller nye versjoner, kilde, syntaks og pakke.
+  - id: INS-VAL-002
+    line: 76
+    title: Flowfilen skal være en JSON-liste med unike node-ID-er og gyldige wire- og gruppereferanser.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-VAL-003
+    line: 77
+    title: Flowen skal ha produksjonsfanen `brygging_production` med etiketten `Brygging – Produksjonsflow` og ingen
+      dokumentasjonsfane.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-VAL-004
+    line: 78
+    title: Flowen skal ha release-, state-, event- og templateschema-signaturene som 2026.11.07-1 krever.
+    doc: 3
+    valg: R
+    til:
+      - L04
+    grunn: Kontroller nye versjoner, kilde, syntaks og pakke.
+  - id: INS-VAL-005
+    line: 79
+    title: 'Flowen skal ha nøyaktig 230 HA-entiteter: 15 sensorer, 17 knapper, 87 selecter, 48 tall og 63 tekster.'
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-VAL-006
+    line: 80
+    title: Alle Function-noder skal syntaksvalideres på verten når Node.js finnes, og alltid i containeren etter oppstart.
+    doc: 3
+    valg: R
+    til:
+      - L04
+    grunn: Kontroller nye versjoner, kilde, syntaks og pakke.
+  - id: INS-VAL-007
+    line: 81
+    title: Installerens validatorprobe skal godta en statisk schema-1.0-template med 15×15 fasepunktplasser og avvise
+      aktivt punkt med tomt navn.
+    doc: 3
+    valg: R
+    til:
+      - B09
+    grunn: Gammel import er en adaptertest, ikke installerlogikk.
+  - id: INS-VAL-008
+    line: 82
+    title: Template-, dashboard- og rapportfiler i pakken skal ikke installeres eller overskrives av installeren.
+    doc: 3
+    valg: R
+    til:
+      - A02
+    grunn: Ingen overskriving av eksisterende ressurser.
+  - id: INS-SIK-001
+    line: 83
+    title: Installasjon skal avvises når `current_state.json` angir en aktiv session.
+    doc: 3
+    valg: R
+    til:
+      - A07
+    grunn: Sikker oppgradering og manuell tilbakeføring. Ingen antatt kontroll over HACS-oppdatering.
+  - id: INS-SIK-002
+    line: 84
+    title: Stier, service-/containernavn og UID/GID skal valideres før containerstopp.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-BCK-001
+    line: 85
+    title: Eksisterende `flows.json` skal kopieres til en tidsstemplet backup før erstatning.
+    doc: 3
+    valg: R
+    til:
+      - A07
+    grunn: Sikker oppgradering og manuell tilbakeføring. Ingen antatt kontroll over HACS-oppdatering.
+  - id: INS-BCK-002
+    line: 86
+    title: Backupkatalogen skal ligge under eksplisitt `--backup-root` og ikke bestemmes av innhold i flowen.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-INST-001
+    line: 87
+    title: Node-RED skal stoppes med valgt Compose-/Docker-mekanisme før `flows.json` byttes.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-INST-002
+    line: 88
+    title: Ny flow skal skrives atomisk og hashkontrolleres mot kildefilen.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-INST-003
+    line: 89
+    title: Eier og gruppe for eksisterende `flows.json` skal bevares; ved ny fil brukes eksplisitt UID/GID.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-INST-004
+    line: 90
+    title: Node-RED skal startes med samme valgte mekanisme; `--recreate` skal bruke Compose uten avhengigheter.
+    doc: 3
+    valg: U
+    til: []
+    grunn: Bash, Docker, flowstruktur og lokale monteringer tilhører den gamle installeren.
+  - id: INS-ETTER-001
+    line: 91
+    title: Containeren skal være kjørende gjennom hele stabilitetsperioden.
+    doc: 3
+    valg: R
+    til:
+      - A05
+    grunn: Mål stabilitet i HA, ikke containerstatus.
+  - id: INS-ETTER-002
+    line: 92
+    title: Ettertesten skal parse faktisk `/data/flows.json`, kompilere Function-noder og kontrollere 2026.11.07-1-signaturer.
+    doc: 3
+    valg: R
+    til:
+      - A08
+    grunn: Verifiser faktisk kjørende versjon.
+  - id: INS-ETTER-003
+    line: 93
+    title: Ettertesten skal kontrollere templatebackupvakten, oppstartsrestoremarkør og automatisk STORAGE_REFRESH uten
+      dashboardknapp.
+    doc: 3
+    valg: R
+    til:
+      - B03
+      - J04
+      - K03
+    grunn: Verifiser sikker lagring, gjenoppretting og opprinnelse separat.
+  - id: INS-ETTER-004
+    line: 94
+    title: Vellykket installasjon skal rapportere aktiv flow, backupsti og verifisert status.
+    doc: 3
+    valg: R
+    til:
+      - A08
+    grunn: Verifiser faktisk kjørende versjon.
+  - id: INS-RBK-001
+    line: 95
+    title: '`--auto-rollback` skal gjenopprette førbildet når en feil oppstår etter filbyttet.'
+    doc: 3
+    valg: R
+    til:
+      - A07
+    grunn: Sikker oppgradering og manuell tilbakeføring. Ingen antatt kontroll over HACS-oppdatering.
+  - id: INS-RBK-002
+    line: 96
+    title: Standard `--no-auto-rollback` skal beholde ny flow og backup ved ettertestfeil, stoppe og forklare manuell
+      videreføring.
+    doc: 3
+    valg: R
+    til:
+      - A07
+    grunn: Sikker oppgradering og manuell tilbakeføring. Ingen antatt kontroll over HACS-oppdatering.
+  - id: INS-SEC-001
+    line: 97
+    title: Installeren skal ikke inneholde eller skrive passord, token eller miljøspesifikke HA-hemmeligheter.
+    doc: 3
+    valg: V
+    til:
+      - A04
+    grunn: Hemmeligheter hører ikke hjemme i leveransen.
+  - id: INS-NF-001
+    line: 98
+    title: Et vellykket installerskript er ikke bevis for alle 230 registrerte HA-entiteter, dashboardvisning eller
+      langtidstabilitet.
+    doc: 3
+    valg: R
+    til:
+      - L02
+      - A05
+    grunn: Installasjon er ikke godkjent driftsprøve.
