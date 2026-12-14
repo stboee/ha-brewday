@@ -1,33 +1,34 @@
-versjon: AP2-1
+versjon: AP3-1
 status: forslag
 krav:
   - id: S01
     modul: Sesjon
     trinn: 1
-    krav: Bare én aktiv bryggedag tillates på tvers av klienter. Hver start skal kontrollere siste lagrede template,
-      åpen sesjon, lager og ny startbeslutning.
+    krav: "Bare én aktiv bryggedag på tvers av klienter. Start krever gyldig, synlig revisjon, avklart journal, fersk beslutning og ledig driftslås."
     kontrakter:
       - Start
       - Kontroll
+      - Driftsport
     test:
       id: V-S01
       metode: automatisk + målmiljø
-      handling: Start fra to klienter samtidig. Gjenta med lagringsfeil etter grønn kontroll.
-      aksept: Én ID, én start og første aktive fase; den andre får forklaring. Ny feil sperrer før oppretting.
+      handling: "Start fra to klienter samtidig, under kopi og under tilbakeføring. Gjenta med skrivefeil etter grønn kontroll."
+      aksept: "Bare én gyldig start. Ved vedlikehold eller feil er ingen ny sesjon opprettet."
     implementasjon: null
     bevis: []
   - id: S02
     modul: Sesjon
     trinn: 1
-    krav: Ved start fryses en selvstendig, validert template med ID, revisjon og innhold. Sesjons-ID er aldri filnavnet.
+    krav: "Sesjonen peker direkte til én varig, uforanderlig templaterevisjon. Ingen ekstra kopiert plan. Eksport inkluderer hele revisjonen."
     kontrakter:
       - Start
-      - Template
+      - Templaterevisjon
+      - Sesjonspakke
     test:
       id: V-S02
-      metode: automatisk
-      handling: Endre eller fjern bibliotekskopien i en test etter start. Gjenopprett og lag rapport.
-      aksept: Varighet, tekst, ID-er og rapport er uendret; avvik vises og ny start med manglende kilde avvises.
+      metode: automatisk + målmiljø
+      handling: "Start to brygg etter hverandre med samme revisjon. Lag ny revisjon, fjern templaten fra biblioteket, les historikk og prøv start."
+      aksept: "Samme planreferanse for begge brygg. Rapport og målinger uendret. Skjult template kan ikke startes."
     implementasjon: null
     bevis: []
   - id: S03
@@ -279,14 +280,15 @@ krav:
   - id: B01
     modul: Bibliotek
     trinn: 3
-    krav: Biblioteket skal støtte ny, åpne, lagre, lagre som, duplisere, importere, eksportere og bekreftet sletting.
-      Oversikten oppdateres etter vellykket endring.
+    krav: Biblioteket skal støtte ny, åpne, lagre, lagre som, duplisere, importere, eksportere og skjule.
+      Bekreftet sletting gjelder kun ubrukt revisjon etter M01. Oversikten oppdateres etter vellykket endring.
     kontrakter:
       - Bibliotek
+      - Vedlikehold
     test:
       id: V-B01
       metode: automatisk
-      handling: Dupliser, endre og slett kopien. Avbryt en sletting og følg listen fra annen klient.
+      handling: Dupliser, endre og skjul kopien. Slett en ubrukt revisjon. Avbryt en sletting og følg listen fra annen klient.
       aksept: Uavhengige ID-er og innhold. Ingen manuell katalogoppdatering; avbrutt eller avvist handling endrer ingenting.
     implementasjon: null
     bevis: []
@@ -635,16 +637,16 @@ krav:
   - id: R06
     modul: Rapport
     trinn: 5
-    krav: Separate arkivutvalg for ordinær og historisk rapport. Åpne riktig versjon med tilgangskontroll, lesbar tomtilstand
-      og trygt filnavn.
+    krav: "Arkivet har Underveis, Sluttrapport og Historisk. Vis og Last ned direkte fra raden med tilgangskontroll. Historisk regenerering lager ny utgave."
     kontrakter:
       - Rapport
+      - Rapportvalg
+      - Overføring
     test:
       id: V-R06
       metode: automatisk + målmiljø
-      handling: Generer to rapporter samme sekund, test tomt arkiv, utløpt tilgang og lagringsfeil.
-      aksept: Ingen overskriving eller død lenke. Lokalt tidspunkt, ID og revisjon skiller filer. Ingen nyeste-peker
-        til ufullstendig rapport eller anonym public-kopi.
+      handling: "Generer to utgaver i samme sekund, last ned begge. Prøv ny gjengivelse, tomt arkiv, utløpt tilgang og skrivefeil."
+      aksept: "Unik ID og filnavn. Ett trykk gir selvstendig HTML. Første utgave er byteidentisk etter ny generering. Ingen offentlig ressurs eller død lenke."
     implementasjon: null
     bevis: []
   - id: R07
@@ -675,6 +677,20 @@ krav:
       handling: Åpne arkiv med én av hver, samt ødelagt rapport.
       aksept: Alle sesjoner telles én gang. Uleselig grunnlag gir forklaring, ikke rapportvalg. Sistnevnte kan undersøkes
         uten automatisk sletting.
+    implementasjon: null
+    bevis: []
+  - id: R09
+    modul: Rapport
+    trinn: 5
+    krav: "Bruk ett genereringstidspunkt for lagret rapport, synlig tekst og filnavn i sesjonens tidssone. Lever original HTML uten ny gjengivelse."
+    kontrakter:
+      - Rapport
+      - Overføring
+    test:
+      id: V-R09
+      metode: automatisk + målmiljø
+      handling: "Prøv omlegging til vintertid og flere rapporter i samme millisekund. Åpne filen uten nett eller HA."
+      aksept: "Samme tidspunkt med UTC-forskyvning og unik rapport-ID. Kontrollsum på nedlasting lik arkivert BLOB. Ingen eksterne avhengigheter."
     implementasjon: null
     bevis: []
   - id: H01
@@ -725,33 +741,29 @@ krav:
   - id: J01
     modul: Lager
     trinn: 1
-    krav: Sesjonsjournalen er autoritativ. Start, uforanderlig template, aktivmarkør og hver godkjent endring sikres
-      før vellykket kvittering.
+    krav: "Journalen er autoritativ. Start, referanse til publisert revisjon, første forsøk og kvittering sikres samlet. Aktivitet og sesjonsrevisjon utledes fra hendelsene."
     kontrakter:
       - Hendelse
       - Svar
       - Data
     test:
       id: V-J01
-      metode: automatisk
-      handling: Bryt skriving før og etter transaksjonsgrensen ved start og fasebytte, inkludert etter lagring før svar.
-      aksept: Bare gammel eller helt ny revisjon finnes. Ingen dobbel start, tom aktivmarkør for aktiv sesjon eller
-        bekreftet, tapt handling.
+      metode: automatisk + målmiljø
+      handling: "Avbryt start og fasebytte på begge sider av COMMIT. Mist svar og gjenta med samme nøkkel."
+      aksept: "Enten forrige eller fullstendig ny tilstand; ingen dobbel effekt eller tap av kvittert handling."
     implementasjon: null
     bevis: []
   - id: J02
     modul: Lager
     trinn: 1
-    krav: Gjenoppbygg automatisk fra validert journal før kommandoer. Aktivmarkør og eventuelle hurtigkopier kan ikke
-      overstyre journalen.
+    krav: "Les tilstand direkte fra validert journal ved oppstart. Ingen separat aktivmarkør kan overstyre en hendelse."
     kontrakter:
       - Hendelse
     test:
       id: V-J02
-      metode: automatisk
-      handling: Endre avledet sesjonsstatus, fjern midlertidig visning, prøv ukjent versjon, sekvenshull, duplikat og blandet sesjon.
-      aksept: Én entydig gyldig sesjon kan gjenfinnes. Uavklart grunnlag gir blokkert feil med bevart kilde, aldri stille
-        ny start.
+      metode: automatisk + målmiljø
+      handling: "Prøv tom sesjon, hull, ukjent versjon, blandede sesjoner, ugyldig revisjon og to åpne journaler i skadde prøvekilder."
+      aksept: "Entydig gyldig journal gir korrekt fremdrift. Uavklart grunnlag sperrer start med bevart historikk."
     implementasjon: null
     bevis: []
   - id: J03
@@ -845,16 +857,16 @@ krav:
   - id: J09
     modul: Lager
     trinn: 2
-    krav: "Valider fysisk integritet, relasjoner og journalens innhold hver for seg. Gjenbygg kun entydig avledede data. Ikke erstatt uleselig lager med tomt."
+    krav: "Kontroller lagringsstruktur, referanser og logiske overganger hver for seg. Gjenbygg kun avledet visning fra gyldig journal."
     kontrakter:
       - Funn
       - Tiltaksplan
       - Kontroll
     test:
       id: V-J09
-      metode: automatisk
-      handling: "Injiser hver for seg en feil avledet revisjon i sesjonsoversikten, sekvenshull, ukjent skjema, løs kobling og to åpne journaler i isolerte kopier."
-      aksept: "Bare oversikten kan gjenbygges, fra gyldig journal. Resten gir synlige funn, bevarte kilder og sperre mot usikker start eller reparasjon."
+      metode: automatisk + målmiljø
+      handling: "Injiser foreldet visning, sekvenshull, ukjent skjema, løs referanse og to åpne journaler i separate prøver."
+      aksept: "Kun visningen repareres. Resten gir synlige funn med bevart grunnlag og sperre."
     implementasjon: null
     bevis: []
   - id: J10
@@ -870,6 +882,67 @@ krav:
       metode: automatisk
       handling: "Endre utvalg, legg til en rapport eller start en sesjon etter visning. Bytt operatør, gjenta og bryt midt i import av to sesjoner."
       aksept: "Utdatert eller endret plan krever ny kontroll. Ingen fremmed gjennomføring. Ved avbrudd finnes alt eller ingenting. Gjenforsøk gir ikke ekstra effekt."
+    implementasjon: null
+    bevis: []
+  - id: J11
+    modul: Lager
+    trinn: 1
+    krav: "Minimum 3NF. Én verdi per felt, ingen dokument- eller nøkkel/verdi-lagring av virksomhetsdata. Bare ferdig rapport-HTML tillates som BLOB."
+    kontrakter:
+      - Templaterevisjon
+      - Hendelse
+      - Rapport
+    test:
+      id: V-J11
+      metode: automatisk + gjennomgang
+      handling: "Kontroller nøkler og avhengigheter, injiser udokumentert kolonne, sammensatt tekstfelt, JSON-funksjon og ekstra BLOB i testskjema."
+      aksept: "Skjemakontroll avviser ukjente eller ulovlige strukturer. Gjennomgang bekrefter feltenes reelle betydning, enkeltverdier og entydig kilde."
+    implementasjon: null
+    bevis: []
+  - id: J12
+    modul: Lager
+    trinn: 1
+    krav: "Hele revisjonen, også underordnede rader og timerankre, låses ved publisering. Ubrukte revisjoner slettes bare etter eget valg."
+    kontrakter:
+      - Templaterevisjon
+      - Fase
+      - Punkt
+      - Timer
+      - Anker
+    test:
+      id: V-J12
+      metode: automatisk + gjennomgang
+      handling: "Forsøk innsetting, endring og sletting av barn etter publisering; prøv referert og ureferert revisjon."
+      aksept: "Bare eksplisitt fjerning av hel, ubrukt revisjon kan lykkes. Ingen endring av delt plan."
+    implementasjon: null
+    bevis: []
+  - id: J13
+    modul: Lager
+    trinn: 1
+    krav: "Sletting av en sesjon og bestilling av automatisk sluttrapport krever journalens faktiske siste sluttmarkør. Verifiser i applikasjon og SQL."
+    kontrakter:
+      - Hendelse
+      - Sluttvisning
+      - Rapport
+    test:
+      id: V-J13
+      metode: automatisk + gjennomgang
+      handling: "Prøv å slette pågående eller tom sesjon, bruk første rad som slutt og prøv alle tre avslutninger."
+      aksept: "Uten riktig slutt er begge handlinger sperret. Kun finished, aborted og interrupted gir slutt. Manuell underveisrapport er tillatt."
+    implementasjon: null
+    bevis: []
+  - id: J14
+    modul: Lager
+    trinn: 1
+    krav: "Skriveforbindelser bruker foreign_keys=ON, recursive_triggers=ON, journal_mode=DELETE og synchronous=EXTRA, kontrolleres ved hver åpning."
+    kontrakter:
+      - Kontroll
+      - Prøve
+    test:
+      id: V-J14
+      metode: automatisk + målmiljø
+      handling: "Åpne to testforbindelser på fil, simuler avvik og gjør kontrollerte avbrudd i isolert miljø."
+      aksept: "Pragma returnerer 1, 1, delete og 3. Avvik sperrer skriving. Kvittert handling overlever testet avbrudd. Reell strømtest dokumenteres separat."
     implementasjon: null
     bevis: []
   - id: K01
@@ -944,6 +1017,19 @@ krav:
       metode: automatisk + målmiljø
       handling: "Bekreft A ved 0 ms. Prøv B med ny ID og gjeldende revisjon etter 65, 1 999 og 2 000 ms. Lagre notat ved 88 ms. Gjenta med Neste og en annen klient."
       aksept: "Ved 65 og 1 999 ms vises Ignorert dobbelttrykk. Ingen ekstra bekreftelse eller hopp. Notat tillatt. Ved 2 000 ms er gyldig B tillatt. Retry er ikke et nytt brukertrykk."
+    implementasjon: null
+    bevis: []
+  - id: K06
+    modul: Grense
+    trinn: 1
+    krav: "Hver lagret kolonne skal ha dokumentert formål, produsent og mottaker eller teknisk bruk. Alle FK-er og regler skal kunne spores til kilde og test."
+    kontrakter:
+      - Kontroll
+    test:
+      id: V-K06
+      metode: automatisk + gjennomgang
+      handling: "Endre kolonnenavn, fjern mottaker og bryt referanse i separate kopier. Regenerer D14a–e."
+      aksept: "Kontrollen avviser avvik og utdaterte sider. Ved implementasjon må faktisk lesing og skriving også verifiseres."
     implementasjon: null
     bevis: []
   - id: A01
@@ -1033,16 +1119,15 @@ krav:
   - id: A07
     modul: HA
     trinn: 2
-    krav: "Sikkerhetskopi og tilbakeføring krever kompatibel kode og validerte data. Migrering krever inaktivt lager og prøvd tilbakeføring."
+    krav: "Tilbakeføring krever kompatibel kode og kjent dataversjon. Migrering på arbeidskopi krever dokumentert inaktivitet og prøvd retur. Ekstern HA-/Docker-omstart følger ordinær journalgjenlesing."
     kontrakter:
       - Hendelse
       - Kopimanifest
     test:
       id: V-A07
-      metode: automatisk
-      handling: Gjenopprett kopi i testmappe etter simulert mislykket migrering. Prøv nyere ukjent schema.
-      aksept: Original kan leses uendret, sesjon kan gjenopptas på kompatibel versjon. Ukjent versjon sperres. Oppdater
-        mellom brygg.
+      metode: automatisk + målmiljø
+      handling: "Gjenskap siste inaktive kopi med kompatibel kode etter simulert migreringsfeil. Prøv nyere ukjent skjema. Test vanlig omstart separat."
+      aksept: "Originalen er urørt ved feil. Ukjent versjon sperres. Ordinær omstart gjenopptar aktiv journal."
     implementasjon: null
     bevis: []
   - id: A08
@@ -1117,7 +1202,7 @@ krav:
   - id: M01
     modul: Dataadministrasjon
     trinn: 3
-    krav: "Vis bibliotekets revisjoner. Gjenopprett som ny revisjon. Eksporter én, flere eller alle med revisjoner. Slett valgte templater etter konsekvenskontroll."
+    krav: "Vis revisjonshistorikk, lag tidligere innhold som ny revisjon og skjul template i biblioteket. Slett kun eksplisitt valgte, ubrukte revisjoner."
     kontrakter:
       - Templaterevisjon
       - Overføring
@@ -1126,14 +1211,14 @@ krav:
     test:
       id: V-M01
       metode: automatisk + målmiljø
-      handling: "Gjenopprett revisjon 1 etter 3, eksporter og importer i tom testbase. Slett deretter kildetemplaten og åpne en eldre sesjon."
-      aksept: "Ny revisjon 4 har innhold fra 1. Alle valgte revisjoner bevares. Sletting påvirker ikke frossen plan, journal eller rapport."
+      handling: "Gjenopprett 1 etter 3 som 4. Skjul, prøv sletting av referert revisjon og slett deretter siste refererende sesjon."
+      aksept: "Historikk intakt. Referert revisjon sperret. Siste sesjonssletting gjør revisjonen tilgjengelig for separat opprydding, aldri automatisk slettet."
     implementasjon: null
     bevis: []
   - id: M02
     modul: Dataadministrasjon
     trinn: 3
-    krav: "Sorter og åpne sesjoner. Eksporter én, flere eller alle avsluttede sesjoner med frosset plan og full journal. Tilby også lesbar JSONL per journal."
+    krav: "Eksporter avsluttede sesjoner med full journal og referert templaterevisjon. JSONL alene er en lesbar journal, ikke en komplett sesjon."
     kontrakter:
       - Arkiv
       - Sesjonspakke
@@ -1142,8 +1227,8 @@ krav:
     test:
       id: V-M02
       metode: automatisk + målmiljø
-      handling: "Eksporter fullført, avbrutt og ufullført fra ulike templater. Importer til tomt bibliotek og regenerer rapport. Sammenlign JSONL med alle hendelser."
-      aksept: "Samme ID, sekvenser, kommentarer, forsøk, avvik og tidsmålinger uten originaltemplate. Aktiv eller uavklart sesjon kan ikke importeres som avsluttet."
+      handling: "Flytt to sesjoner som deler en revisjon til tom installasjon. Prøv også konflikter, repetisjon og avbrutt import."
+      aksept: "Én skjult revisjon, to historiske sesjoner med opprinnelig grunnlag. Ingen automatisk start, ingen overskriving ved konflikt."
     implementasjon: null
     bevis: []
   - id: M03
@@ -1157,8 +1242,8 @@ krav:
     test:
       id: V-M03
       metode: automatisk + målmiljø
-      handling: "Prøv delvis ugyldig pakke, ukjent versjon, gjentatt import, endret innhold med samme ID, feil sjekksum og manglende slutt."
-      aksept: "Ingen skriving ved feil, ingen overskriving eller aktivering. Identiske objekter markeres allerede importert. Tydelig objekt og årsak."
+      handling: "Prøv delvis ugyldig pakke, ukjent versjon, gjentatt import, endret innhold med samme ID, feil sjekksum og manglende slutt. Prøv historikk som ville endre gjeldende synlig revisjon."
+      aksept: "Ingen skriving ved feil, ingen overskriving eller aktivering. Avvis konflikt med valgt bibliotekrevisjon. Identiske objekter markeres allerede importert. Tydelig objekt og årsak."
     implementasjon: null
     bevis: []
   - id: M04
@@ -1195,31 +1280,33 @@ krav:
   - id: M06
     modul: Dataadministrasjon
     trinn: 2
-    krav: "Teknisk tilbyr nedlasting og kontroll av konsistent, versjonsmerket sikkerhetskopi. Vis sist verifiserte kopi, tidspunkt og resultat, ikke bare bestilling."
+    krav: "Kun administrator ved bekreftet inaktiv drift kan starte integrasjonens kopi. Sperr Start til verifisering er ferdig. Vis sist vellykkede kopi og senere feil separat."
     kontrakter:
       - Kopimanifest
       - Overføring
       - Kontroll
+      - Driftsport
     test:
       id: V-M06
       metode: automatisk + målmiljø
-      handling: "Ta kopi under syntetisk brygging. Verifiser i isolert miljø. Skad kopi eller bytt versjon. Simuler manglende plass."
-      aksept: "Gyldig kopi gjenspeiler ett konsistent tidspunkt. Ugyldig kopi avvises med årsak. Feil ved ny kopi endrer ikke sist vellykkede tidspunkt."
+      handling: "Prøv alle aktive statuser, pause, uavklart, inaktiv, ny start under kopi og feil ved plass eller kontrollsum."
+      aksept: "Bare inaktiv kilde godtas. Ingen konkurrerende start. Kopi, manifest og kontroll stemmer. Feil overskriver ikke forrige vellykkede kopi."
     implementasjon: null
     bevis: []
   - id: M07
     modul: Dataadministrasjon
     trinn: 2
-    krav: "Gjenoppretting erstatter hele bryggelageret etter isolert prøve og uttrykkelig godkjenning. Vern gjeldende lager, avvis ukjent versjon og uavklart eller aktiv lokal sesjon."
+    krav: "Full tilbakeføring erstatter hele lageret uten sammenslåing. Krev eksplisitt godkjenning og entydig inaktiv kilde og mål. Tilby eksport, vern originalen og sperr start gjennom hele operasjonen."
     kontrakter:
       - Kopimanifest
       - Vedlikehold
       - Tiltaksplan
+      - Driftsport
     test:
       id: V-M07
       metode: automatisk + målmiljø
-      handling: "Prøv feil versjon, aktiv lokal sesjon, avbrudd under tilbakeføring og verifisert kopi med aktiv prøvesesjon i tom testinstallasjon."
-      aksept: "Nåværende data kan tilbakeføres. Kun kontrollert lager tas i bruk. Ingen sammenslåing. Eventuell aktiv sesjon i kopien vises før godkjenning og følger vanlige regler for gjenopptak."
+      handling: "Prøv aktiv kilde med uriktig inaktivt manifest, aktivt mål, ukjent skjema, innkommende Start, avbrudd før/etter bytte og gyldig eldre kopi."
+      aksept: "Aktiv eller uavklart på noen side avvises. Bare hele gamle eller hele nye data. Ved vellykket bytte tilsvarer bryggedata kopitidspunktet. Ingen automatisk gjenåpning."
     implementasjon: null
     bevis: []
   - id: M08
@@ -1267,5 +1354,20 @@ krav:
       metode: automatisk + målmiljø
       handling: "Etter omstart i Innmesk, åpne Teknisk fra to klienter. Kontroller også under pause, uten sesjon og ved utilgjengelig lager."
       aksept: "Begge viser samme lagrede grunnlag og korrekt status. Ingen fiktiv nullverdi ved feil. Kontroll og historikk kan leses uten endringer."
+    implementasjon: null
+    bevis: []
+  - id: M11
+    modul: Dataadministrasjon
+    trinn: 2
+    krav: "Kopi, tilbakeføring og Start skal utelukke hverandre. Reservasjon beholdes til validering eller kontrollert tilbakeføring er ferdig."
+    kontrakter:
+      - Driftsport
+      - Kontroll
+      - Vedlikehold
+    test:
+      id: V-M11
+      metode: automatisk + målmiljø
+      handling: "Start to operasjoner fra forskjellige klienter, bytt rekkefølge og injiser avbrudd og uavklart lager."
+      aksept: "Bare én vinner. Ingen ny start ved uavklart resultat. Sjekk både kilde og mål under reservasjon."
     implementasjon: null
     bevis: []

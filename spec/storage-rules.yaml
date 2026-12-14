@@ -1,0 +1,115 @@
+version: AP3-1
+# Godkjente feltnavn: endring krever bevisst revisjon sammen med skjema og prøver.
+tables:
+  templates: template_id visible last_number
+  template_revisions: rev_key template_id revision saved_ms name note schema_version
+  phases: rev_key phase_id order_id enabled title duration_min
+  phase_points: rev_key phase_id point_id enabled priority type name description expected_value reference offset_min requires_confirmation
+  timers: rev_key timer_id order_id enabled text mode pause_behavior
+  timer_anchors: rev_key timer_id side event phase_id point_id offset_min
+  sessions: session_id rev_key timezone version
+  events: session_id seq revision kind at_ms source request_id phase_id attempt point_id due_ms reason delayed
+  point_notes: session_id seq note
+  restorations: session_id seq boot_id source status elapsed_ms relation version
+  operator_actions: session_id seq command outcome
+  final_jobs: session_id through_seq state error_code error_message
+  reports: report_id session_id through_seq type generated_ms generator_version digest html
+  command_receipts: request_id actor_key request_hash result resource_id revision error_code error_message error_path error_sheet error_row error_column
+  messages: message_id at_ms level source message resolved_ms
+  preferences: singleton default_keep
+  backup_history: backup_id created_ms data_version integration_version size_bytes digest
+  maintenance_operations: request_id action scope at_ms
+  maintenance_results: request_id ordinal code target state detail
+  schema_migrations: data_version applied_ms integration_version
+
+# D06-kontrakt, felt, tabell, kolonne
+enums:
+  - [Punkt, type, phase_points, type]
+  - [Punkt, reference, phase_points, reference]
+  - [Timer, mode, timers, mode]
+  - [Timer, pause_behavior, timers, pause_behavior]
+  - [Hendelse, kind, events, kind]
+  - [Hendelse, source, events, source]
+  - [Gjenoppretting, status, restorations, status]
+  - [Gjenoppretting, source, restorations, source]
+  - [Gjenoppretting, relation, restorations, relation]
+  - [Data, command, operator_actions, command]
+  - [Data, outcome, operator_actions, outcome]
+  - [Svar, result, command_receipts, result]
+  - [Feil, code, command_receipts, error_code]
+  - [Feil, code, final_jobs, error_code]
+  - [Rapport, type, reports, type]
+  - [Driftsmelding, level, messages, level]
+  - [Funn, state, maintenance_results, state]
+  - [Vedlikehold, group, maintenance_operations, scope]
+
+normal_form: |
+  Målet er minst 3NF. Tabellen under viser hvilke nøkler som bestemmer radens øvrige verdier. Det er en faglig vurdering av funksjonelle avhengigheter, ikke et automatisk matematisk bevis. Delindekser gjelder bare enkelte rader, se D14c.
+
+  - Identitet og synlighet er per template. Navn og notat tilhører revisjonen. Fasenummer alene bestemmer ikke navn på tvers av revisjoner. Punkter avhenger av hele fasenøkkelen og eget nummer. Timerens egenskaper gjentas ikke ved hvert anker.
+  - En sesjon bestemmer én planreferanse. Det lagres verken plan eller avledet status i hendelsen. Et forsøk identifiseres av sesjon, fase og forsøksnummer; start, slutt og pauser er journalhendelser. Ingen egen intervalltabell som må holdes synkron. Tilsvarende er punktresultatet én hendelse, unikt per forsøk.
+  - Tekst, omstart og knappetrykk er avhengige av én bestemt hendelse. Gjenoppretting har også en unik oppstartsnøkkel per sesjon. Kvittering er svar på en forespørsel; en knapp er en observert handling. Importert historikk oppretter ingen lokal kvittering.
+  - Rapporten er et selvstendig arkivdokument. Filnavn og sone utledes. Jobbens sluttgrense gjelder én sesjon, og rapporten velges via én betinget unik nøkkel. Kontrollsummer er integritetsbevis, ikke nye identiteter. Innstillinger har faste felt og ingen frie nøkler.
+
+policies:
+  - [Planlås, "J12 S02", "SQL forsegler hele revisjonen ved siste innsetting. Sjekk rekkefølge, grenser, lik prioritet og modell mot D06/D07 før skriving. Ingen REPLACE."]
+  - [Bibliotek, "M01 M02 J12", "Skjul ved å sette visible til 0. Gjeldende synlige og refererte revisjoner er beskyttet. Slett kun hel, valgt revisjon. Behold template-ID og høyeste tildelte nummer. Eksporter delte revisjoner én gang."]
+  - [Journal, "J01 J05 J09", "SQL krever start, sammenhengende sekvens og riktig hendelsesdetalj. Motoren må også validere rekkefølge, pauser, forsøk og mål. Ingen endring av varige hendelser."]
+  - [Sesjonssletting, "M04 J13", "SQL krever varig slutt og ingen åpen sesjon. Applikasjonen krever validert historikk. Sletting tar hendelser, detaljer, jobb og rapporter, aldri revisjonen."]
+  - [Sluttrapport, "S08 J13 R09", "SQL binder jobb til siste slutt. Første vellykkede HTML setter ready. Sletting gir removed, ikke ny bestilling. Bare ny historisk bestilling kan da gi en ny utgave."]
+  - [Feltvern, "J11 K06", "Avvis ukjente kolonner, JSON-funksjoner, frie attributtpar og ekstra BLOB. Kontroller også manuelt at fritekst ikke brukes til maskinleste strukturer."]
+
+transactions:
+  - [Forbindelse, "J14", "Kontroller alle fire innstillinger på hver skriveforbindelse før transaksjon. Stopp ved avvik."]
+  - [Publisering, "B03 J12", "Kontroller forrige revisjon. I én transaksjon opprett fase-, punkt-, timer- og ankerrader med ny lokal nøkkel. Sett inn revisjonen sist. Utsatte FK-er må stemme ved COMMIT."]
+  - [Start, "S01 S02 J01", "Reserver start. Kontroller tom open_sessions og gyldig synlig plan. Skriv sesjon, started, første forsøk og kvittering samlet. Slipp etter bekreftet resultat."]
+  - [Hendelse, "J04 K02 K05", "Kontroller nøkkel, sperre og mål etter D05. Eventuell detalj først, hendelsen etterpå. Lagre kvittering og alle hendelser sammen. Ved uviss COMMIT slå opp request_id."]
+  - [Avslutning, "S08 J13", "Avslutt pause og forsøk, logg knapp før terminal hendelse. Legg inn pending og kvittering i samme transaksjon. Rapportbygging etter COMMIT, ingen sen hendelse."]
+  - [Rapport, "R06 R09", "Frys sekvens og ett genereringstidspunkt. Bygg dokument uten skrivelås. Sjekk grense, ID og jobb ved innsetting. Ved feil behold journalen, lagre failed og årsak i egen transaksjon."]
+  - [Vedlikehold, "M04 M08 M09 J10", "Krev administrator og bundet tiltaksplan. Under lås kontroller uendret omfang. Gjennomfør hele valget, lagre utfall og kontroller på nytt. Ingen delvis import eller sletting."]
+  - [Kopiering, "M06 M11", "Reserver porten før kontroll. Verifiser inaktiv kilde. Lag separat kopi, kontroller innhold og sum før kvittering. Ingen Start før alt er ferdig."]
+  - [Tilbakeføring, "M07 M11 A07", "Inaktiv kilde og mål kreves. Reserver gjennom hele kontrollen, filbyttet og eventuell retur. Ingen sammenslåing."]
+
+tests:
+  Planlås: test_sealed test_anchors
+  Bibliotek: test_shared_plan test_export_history
+  Journal: test_journal_guards test_attempts
+  Sesjonssletting: test_delete_scope test_open
+  Sluttrapport: test_terminal_job test_report
+  Feltvern: test_catalog
+  Forbindelse: test_pragmas
+  Publisering: test_anchors test_sealed
+  Start: test_open test_rollback
+  Hendelse: test_details test_receipts
+  Avslutning: test_terminal_job
+  Rapport: test_report test_archived_time
+  Vedlikehold: test_delete_scope
+  Kopiering: test_backup_gate test_backup_restore
+  Tilbakeføring: test_backup_restore test_restore_rejected
+
+locking: |
+  Design, ikke produksjonskode. Prøvenavn viser avgrenset dekning i [test_storage.py](../tools/test_storage.py), aldri full akseptanse i [D10](D10.md).
+
+  Bruk én skriveeier og én eksklusiv port for Start, kopi, tilbakeføring og annet endrende vedlikehold. Porten ligger utenfor databaseforbindelsen og holdes også når filen er stengt. Stans nye skriv, avvent aktive jobber og sjekk fersk journal etter reservasjon. Pause, venting, tom sesjonsrad og ukjent tilstand er ikke inaktive. Ikke stol på panelet. Ved konkurranse får bare én operasjon tilgang. Ved tvil hold sperren til ny kontroll.
+
+  Hver skriveforbindelse krever foreign_keys=ON, recursive_triggers=ON, journal_mode=DELETE og synchronous=EXTRA. Les tilbake 1, 1, delete, 3 før skriving. Bruk korte BEGIN IMMEDIATE-transaksjoner, ingen HA-blokkering eller nettverk under skrivelås. Ved feil rull tilbake hele transaksjonen, også etter feil i utsatt nøkkel ved COMMIT. Ikke bruk REPLACE. [SQLite om EXTRA](https://sqlite.org/pragma.html#pragma_synchronous).
+
+recovery: |
+  ## Full tilbakeføring uten sammenslåing
+
+  1. Før opplasting kan administrator laste ned dagens lager. Dette er valgfritt. Krev deretter en privat, isolert kandidat med manifest. Avvis ukjent format, feil versjon, uventede skjemaobjekter, feil størrelse/sum eller ugyldig innhold. Kontrollsum er ikke avsenderbevis. Kontroller struktur, relasjoner og faktiske journaler på begge sider. En aktiv sesjon i kopien avvises selv om manifestet sier noe annet.
+  2. Vis kopidato, versjon, antall brygg, rapporter og virkningen av å erstatte alt. Ta med ulagrede utkast i advarselen. Bekreft den konkrete planen. Reserver på nytt ved utføring og kontroller alt på nytt. Ikke ta sikkerhetskopi av et aktivt lager.
+  3. Bruk privat arbeidsområde på samme filsystem og verifisert intern reserve før bytte. Stopp hvis vanlig reserve ikke kan opprettes. Ved uleselig original: isolert feilprosedyre med bevart original, ingen automatisk overskriving. Avslutt skriving og lukk forbindelser. Ikke bland gamle journalfiler og ny database. Valider kopi og reserve før atomisk erstatning. Ikke dropp tabeller først.
+  4. Ved filbytte synkroniser filer og katalog og ha en varig, entydig byttefase i arbeidsområdet. Etter avbrudd, før ny motorstart: identifiser verifisert ny eller gammel hel kopi. Sperr ved tvil. Åpne på nytt, sjekk innstillinger, referanser, alle journaler, rapportbyte og versjoner. Ved feil returner til reserven og prøv den. Frigi først ved bekreftet tilstand. Ingen gamle klientplaner, åpne forbindelser eller ventende kommandoer gjenbrukes.
+  5. Gjenopprett data som på kopitidspunktet. Ingen regenerering av rapporter eller innlesing av nyere aktivitet. Eventuell ny teknisk kvittering føres først etter vellykket kontroll. En vanlig HA-omstart med aktiv journal følger D05, ikke denne prosedyren. Eksterne helkopier er utenfor integrasjonens kontroll.
+
+  ## Kopi og versjonsbytte
+
+  Bruk [SQLite Backup API](https://sqlite.org/backup.html). Lukk og verifiser kopien før beregning av SHA-256 og størrelse. Kopimanifest følger eksporten. Registrer backup_history i kilden etter verifikasjon, aldri i kopien den beskriver. En mislykket kopi vises via messages. Ved migrering mellom brygg valideres arbeidskopien mot kjent målschema før bytte, med schema_migrations og user_version i samme transaksjon. AP2 var kun et utkast, ikke et støttet migreringsformat.
+
+mapping: |
+  - **Templaterevisjon → Template:** rev_key er intern. Ved eksport bygges plan av faser, punkter, timere og de to ankerradene. Bruk modell-ID fra lokal phase_id, point_id eller timer_id. Flagg 0/1 blir boolske. Synlighet og tildelingsteller ligger utenfor planen.
+  - **Hendelse → Data:** I versjon 2.0 av journalen viser started til template_id og template_revision via sessions.rev_key. Navn og plan leses fra samme revisjon. Versjon og tidssone ved start ligger i sessions. Punktnotater, gjenoppretting og operatørhandlinger kommer fra den ene detaljraden med samme sesjon og sekvens. Ubrukte felt blir eksplisitt null.
+  - **Gjenoppretting:** phase_duration_ms = duration_min × 60 000. delta_ms = at_ms − due_ms eller null uten punkt. Ikke lagre disse to utregningene. Sesjonsrevisjon leses fra siste hendelse. Status beregnes etter D05. terminal og open_sessions er SQL-visninger, ikke lagrede statuskopier.
+  - **Svar:** command_receipts leverer utfall og eventuelle Feil-felt. replayed bestemmes ved forespørselen. Ved rapportjobb er fil-, rad- og kolonnefelter i Feil null. Jobb uten rad ved ren import vises som absent. Rapportens tidssone hentes fra sessions, filnavn avledes som i D14.
+  - **Administrasjon:** scope er Vedlikehold.group. Funn kommer fra maintenance_results. Forslag før kjøring og Driftsport er flyktige. Manifestformat 2.0 og null aktiv sesjon følger av eksportregelen, ikke av en påstand om aktivitet i en tekstkolonne.

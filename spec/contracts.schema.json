@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "HA Brewday · D06 · AP2-1",
+  "title": "HA Brewday · D06 · AP3-1",
   "description": "Velg eksplisitt rot med #/$defs/<navn> ved validering. Ingen generisk melding godtas.",
   "not": {},
   "$defs": {
@@ -1243,7 +1243,7 @@
         "schema_version": {
           "type": "string",
           "enum": [
-            "1.0"
+            "2.0"
           ],
           "description": "Eget versjonsrom for nye hendelser."
         },
@@ -1400,11 +1400,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "not": {
-                      "type": "null"
-                    }
-                  },
                   "template_id": {
                     "not": {
                       "type": "null"
@@ -1439,11 +1434,6 @@
                     }
                   },
                   "version": {
-                    "not": {
-                      "type": "null"
-                    }
-                  },
-                  "template_name": {
                     "not": {
                       "type": "null"
                     }
@@ -1471,9 +1461,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1502,9 +1489,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1540,9 +1524,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1573,9 +1554,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1611,9 +1589,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1642,9 +1617,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1670,9 +1642,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1702,9 +1671,6 @@
                   },
                   "version": {
                     "type": "null"
-                  },
-                  "template_name": {
-                    "type": "null"
                   }
                 }
               }
@@ -1729,9 +1695,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1762,9 +1725,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1810,9 +1770,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1841,9 +1798,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1889,9 +1843,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -1922,9 +1873,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1970,9 +1918,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2003,9 +1948,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2051,9 +1993,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2087,9 +2026,6 @@
                     "not": {
                       "type": "null"
                     }
-                  },
-                  "template_name": {
-                    "type": "null"
                   }
                 }
               },
@@ -2130,9 +2066,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2161,9 +2094,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2189,9 +2119,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2220,9 +2147,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2248,9 +2172,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2281,9 +2202,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2309,9 +2227,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2344,9 +2259,6 @@
                     "type": "null"
                   },
                   "version": {
-                    "type": "null"
-                  },
-                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2380,9 +2292,6 @@
               "payload": {
                 "type": "object",
                 "properties": {
-                  "plan": {
-                    "type": "null"
-                  },
                   "template_id": {
                     "type": "null"
                   },
@@ -2414,9 +2323,6 @@
                   },
                   "version": {
                     "type": "null"
-                  },
-                  "template_name": {
-                    "type": "null"
                   }
                 }
               }
@@ -2429,7 +2335,7 @@
       "type": "object",
       "additionalProperties": false,
       "title": "Data",
-      "description": "Tilleggsfelt. Bare relevante nøkler har verdi; øvrige er eksplisitt null.",
+      "description": "Transport av enkeltfelter fra journal og sesjon. Start refererer til revisjon; ingen innbakt plan.",
       "x-producer": "Motor",
       "x-consumers": [
         "Lager",
@@ -2437,17 +2343,6 @@
         "Rapport"
       ],
       "properties": {
-        "plan": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Template"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Startkopi ved started."
-        },
         "template_id": {
           "anyOf": [
             {
@@ -2586,23 +2481,9 @@
             }
           ],
           "description": "Kjørende integrasjonsversjon ved start og gjenoppretting."
-        },
-        "template_name": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 8192,
-              "pattern": "\\S"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Visningsnavnet ved start, uavhengig av biblioteket."
         }
       },
       "required": [
-        "plan",
         "template_id",
         "template_revision",
         "note",
@@ -2612,8 +2493,7 @@
         "reason",
         "delayed",
         "timezone",
-        "version",
-        "template_name"
+        "version"
       ]
     },
     "Gjenoppretting": {
@@ -3138,26 +3018,39 @@
         "type": {
           "type": "string",
           "enum": [
-            "ordinary",
+            "interim",
+            "final",
             "historical"
           ],
-          "description": "Ordinær eller regenerert."
+          "description": "Underveis, automatisk slutt eller ny historisk utgave."
         },
         "generated_ms": {
           "type": "integer",
           "minimum": 0,
-          "description": "Genereringstid."
+          "description": "Ett UTC-øyeblikk i ms for arkiv, filnavn og innhold."
         },
         "filename": {
           "type": "string",
           "maxLength": 8192,
           "pattern": "\\S",
-          "description": "Trygt nedlastingsnavn, aldri oppslagsnøkkel."
+          "description": "Avledet fra genereringstid, sone og rapport-ID ved eksport. Aldri filsti."
         },
         "digest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$",
           "description": "Innholdskontroll."
+        },
+        "generator_version": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Rapportmotorens versjon."
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "IANA-sone fra sesjonen, avledet ved lesing."
         }
       },
       "required": [
@@ -3167,7 +3060,9 @@
         "type",
         "generated_ms",
         "filename",
-        "digest"
+        "digest",
+        "generator_version",
+        "timezone"
       ]
     },
     "Arkiv": {
@@ -3291,6 +3186,10 @@
             "failed"
           ],
           "description": "Sist forsøkte gjenoppretting."
+        },
+        "gate": {
+          "$ref": "#/$defs/Driftsport",
+          "description": "Fersk status. Kontroller igjen før handling."
         }
       },
       "required": [
@@ -3301,7 +3200,8 @@
         "panel_version",
         "data_version",
         "last_command",
-        "restore_result"
+        "restore_result",
+        "gate"
       ]
     },
     "Prøve": {
@@ -3479,7 +3379,7 @@
         "type": {
           "type": "string",
           "enum": [
-            "ordinary",
+            "interim",
             "historical"
           ],
           "description": "Pågående brygg eller ny gjengivelse av lukket journal."
@@ -3697,7 +3597,7 @@
       "type": "object",
       "additionalProperties": false,
       "title": "Sesjonspakke",
-      "description": "Kun lukket historikk. Første hendelse bærer planen. Kontroller rekkefølge og terminal hendelse i tillegg.",
+      "description": "Kun lukket historikk. started peker til en revisjon i Utveksling.templates. Kontroller oppslag, rekkefølge og slutt i tillegg.",
       "x-producer": "Eksport",
       "x-consumers": [
         "Import"
@@ -3927,7 +3827,7 @@
         "format": {
           "type": "string",
           "enum": [
-            "1.0"
+            "2.0"
           ],
           "description": "Versjon for denne overføringen."
         },
@@ -3945,7 +3845,7 @@
           "items": {
             "$ref": "#/$defs/Templaterevisjon"
           },
-          "description": "Valgte revisjoner eller tom liste."
+          "description": "Revisjoner; ved sessions nøyaktig de refererte, én per nøkkel. Tom ved settings."
         },
         "sessions": {
           "type": "array",
@@ -4017,7 +3917,7 @@
           "then": {
             "properties": {
               "templates": {
-                "maxItems": 0
+                "minItems": 1
               },
               "sessions": {
                 "minItems": 1
@@ -4074,7 +3974,7 @@
         "format": {
           "type": "string",
           "enum": [
-            "1.0"
+            "2.0"
           ],
           "description": "Versjon for denne overføringen."
         },
@@ -4092,7 +3992,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647,
-          "description": "SQLite user_version."
+          "description": "SQLite user_version for AP3, kontrolleres mot filen.",
+          "enum": [
+            2
+          ]
         },
         "integration_version": {
           "type": "string",
@@ -4101,16 +4004,8 @@
           "description": "Påkrevd kodekontroll ved tilbakeføring."
         },
         "active_session_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,100}$"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Varsle hvis kopien inneholder aktivt brygg."
+          "type": "null",
+          "description": "Skal være null. Bekreft også inaktiv journal i selve kopien."
         },
         "size_bytes": {
           "type": "integer",
@@ -4139,7 +4034,7 @@
       "type": "object",
       "additionalProperties": false,
       "title": "Overføring",
-      "description": "Autorisert eksport. Ett objekt, eksplisitt utvalg eller alt etter kategori. Ingen stier.",
+      "description": "Autorisert eksport, kun backup krever eksklusiv port med inaktivt lager. Ingen klientstier.",
       "x-producer": "Panel",
       "x-consumers": [
         "Eksport"
@@ -4378,9 +4273,11 @@
             "import",
             "verify_backup",
             "restore",
-            "revert"
+            "revert",
+            "hide",
+            "purge_revision"
           ],
-          "description": "Kontroll, sikker reparasjon, sletting, behold X, nullstilling, import, kopikontroll, full tilbakeføring eller ny templaterevisjon."
+          "description": "hide fjerner fra bibliotek. purge_revision sletter én ubrukt revisjon. delete gjelder sesjoner eller rapporter."
         },
         "group": {
           "type": "string",
@@ -4428,7 +4325,7 @@
               "type": "null"
             }
           ],
-          "description": "Revisjonen som skal hentes tilbake ved revert."
+          "description": "Rev.nr. for revert eller purge_revision; for sistnevnte må den være ureferert og ikke gjeldende."
         },
         "upload_id": {
           "anyOf": [
@@ -4543,7 +4440,6 @@
             "properties": {
               "group": {
                 "enum": [
-                  "templates",
                   "sessions",
                   "reports"
                 ]
@@ -4773,7 +4669,8 @@
             "properties": {
               "action": {
                 "enum": [
-                  "delete"
+                  "delete",
+                  "hide"
                 ]
               }
             },
@@ -4794,7 +4691,8 @@
             "properties": {
               "action": {
                 "enum": [
-                  "revert"
+                  "revert",
+                  "purge_revision"
                 ]
               }
             },
@@ -4878,7 +4776,9 @@
                   "import",
                   "verify_backup",
                   "restore",
-                  "revert"
+                  "revert",
+                  "hide",
+                  "purge_revision"
                 ]
               }
             },
@@ -4906,7 +4806,8 @@
                   "import",
                   "verify_backup",
                   "restore",
-                  "prune"
+                  "prune",
+                  "hide"
                 ]
               }
             },
@@ -4957,7 +4858,9 @@
                   "reset",
                   "delete",
                   "prune",
-                  "revert"
+                  "revert",
+                  "hide",
+                  "purge_revision"
                 ]
               }
             },
@@ -4969,6 +4872,25 @@
             "properties": {
               "upload_id": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "hide",
+                  "purge_revision"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "const": "templates"
               }
             }
           }
@@ -5056,9 +4978,11 @@
             "import",
             "verify_backup",
             "restore",
-            "revert"
+            "revert",
+            "hide",
+            "purge_revision"
           ],
-          "description": "Kontroll, sikker reparasjon, sletting, behold X, nullstilling, import, kopikontroll, full tilbakeføring eller ny templaterevisjon."
+          "description": "hide fjerner fra bibliotek. purge_revision sletter én ubrukt revisjon. delete gjelder sesjoner eller rapporter."
         },
         "group": {
           "type": "string",
@@ -5183,7 +5107,6 @@
             "properties": {
               "group": {
                 "enum": [
-                  "templates",
                   "sessions",
                   "reports"
                 ]
@@ -5357,6 +5280,25 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "hide",
+                  "purge_revision"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "const": "templates"
+              }
+            }
+          }
         }
       ]
     },
@@ -5472,6 +5414,66 @@
                     "const": "state_restored"
                   }
                 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Driftsport": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Driftsport",
+      "description": "Status fra eksklusiv koordinator, ikke tillatelse fra klient. Fri og inaktiv er nødvendig, ikke tilstrekkelig.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel",
+        "Lager",
+        "Drift"
+      ],
+      "properties": {
+        "activity": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "active",
+            "uncertain"
+          ],
+          "description": "Pause og venting er aktive. Tvil gir uncertain."
+        },
+        "owner": {
+          "type": "string",
+          "enum": [
+            "free",
+            "start",
+            "backup",
+            "restore",
+            "maintenance"
+          ],
+          "description": "Én eier per lager, også under filbytte."
+        }
+      },
+      "required": [
+        "activity",
+        "owner"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "owner": {
+                "enum": [
+                  "start",
+                  "backup",
+                  "restore"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "activity": {
+                "const": "idle"
               }
             }
           }

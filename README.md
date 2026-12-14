@@ -15,7 +15,7 @@ Start with the [Norwegian document map](docs/README.md), [product decisions](doc
 
 ## Storage and maintenance design
 
-The planned integration owns a single private SQLite database for templates, session events and reports. Excel, JSON, JSONL and HTML are exchange formats. See the [maintenance and recovery design](docs/D14.md), [generated table reference](docs/D14a.md) and [proposed user workflow](docs/D09.md). The SQL file is for isolated design checks only.
+A single private SQLite database holds immutable template revisions, session events and downloadable HTML reports. Backups and full restores require verified inactivity. The [maintenance and recovery design](docs/D14.md) links to the [relational model](docs/D14b.md), [transaction rules](docs/D14d.md) and [field inventory](docs/D14e.md). The SQL file is for isolated design checks only.
 
 ## Design goals
 

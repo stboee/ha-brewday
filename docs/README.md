@@ -1,6 +1,6 @@
 # HA Brewday · dokumentkart
 
-**Arbeidspakke 2 · AP2-1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**Arbeidspakke 3 · AP3-1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
 Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [sesjonsforløp](D05.md) og [lagring og vedlikehold](D14.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
 
@@ -22,6 +22,10 @@ Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [s
 | D13 | [Status og overlevering](D13.md) · prosjekt | Faktisk leveranse og neste beslutningspunkt |
 | D14 | [Lagring, vedlikehold og gjenoppretting](D14.md) · lager og drift | Detaljdesign med regler for import, backup, reparasjon og sletting |
 | D14a | [Tabeller og nøkler](D14a.md) · lager | Genereres fra [SQLite-skjemaet](../spec/storage.sql) |
+| D14b | [Relasjonsdiagram og normalisering](D14b.md) · lager | Primærnøkler, kardinalitet og vurdering av avhengigheter |
+| D14c | [Relasjoner og slettingsregler](D14c.md) · lager | Koblinger i SQL, livsløp og tilhørende kontroller |
+| D14d | [Transaksjoner og tilbakeføring](D14d.md) · drift | [Regler](../spec/storage-rules.yaml), rekkefølge, avbrudd og retur |
+| D14e | [Felt og dataflyt](D14e.md) · alle moduler | Formål, produsent, mottaker og krav for lagrede felt |
 
 **Sporbarhet:** [342 opprinnelige krav med vurdering](revisjon.md) fra [kilderegister](../spec/crosswalk.yaml). [Kontroll mot faktisk løsning](funn.md). Kilder fra gammelt prosjekt er historisk grunnlag, ikke bindende for integrasjonen. Eksterne lenker til kilder krever nett. Lokale tabeller kan leses uten nett.
 

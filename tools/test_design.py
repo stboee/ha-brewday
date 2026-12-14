@@ -4,7 +4,7 @@ import unittest
 
 from jsonschema import Draft202012Validator
 
-from design import read_sources, validate
+from design import read_sources, storage_pages, validate
 
 
 class Design(unittest.TestCase):
@@ -18,6 +18,13 @@ class Design(unittest.TestCase):
 
     def test_source(self):
         validate(self.req, self.old, self.schema)
+
+    def test_reference_columns(self):
+        pages = storage_pages(self.req, self.schema)
+        self.assertNotIn(".None", pages["D14a"])
+        for target in ("sessions.session_id", "events.session_id", "events.seq",
+                       "phase_points.rev_key", "phase_points.phase_id", "phase_points.point_id"):
+            self.assertIn(target + " · ", pages["D14a"])
 
     def test_broken_evidence(self):
         for edit in ({"id": "S02"}, {"kontrakter": ["Ukjent"]}, {"bevis": ["passed"]}, {"test": {"id": "X"}}):
@@ -109,7 +116,7 @@ class Design(unittest.TestCase):
         self.contract("Overføring", dict(p, group="backup", ids=[], format="json"), False)
 
     def test_export_groups(self):
-        p = dict(format="1.0", group="settings", templates=[], sessions=[], settings=dict(default_keep=100))
+        p = dict(format="2.0", group="settings", templates=[], sessions=[], settings=dict(default_keep=100))
         self.contract("Utveksling", p)
         for edit in [dict(settings=None), dict(settings=dict(default_keep=0)), dict(group="sessions"),
                      dict(group="sessions", settings=None), dict(format="1.1"), dict(path="local")]:
@@ -119,18 +126,39 @@ class Design(unittest.TestCase):
         phase = dict(id=1, order_id=1, title="Kok", enabled=True, duration_min=60, items=[])
         plan = dict(schema_version="2.0", note="Øl", phases=[phase], timers=[])
         empty = dict.fromkeys(self.schema["$defs"]["Data"]["required"])
-        start = dict(empty, plan=plan, template_id="t1", template_name="IPL", template_revision=2,
+        start = dict(empty, template_id="t1", template_revision=2,
                      timezone="Europe/Oslo", version="test")
-        row = dict(schema_version="1.0", session_id="s1", revision=1, seq=1, kind="started",
+        row = dict(schema_version="2.0", session_id="s1", revision=1, seq=1, kind="started",
                    at_ms=1800000000000, source="system", request_id=None, phase_id=None, attempt=None,
                    point_id=None, due_ms=None, payload=start)
         end = dict(row, revision=2, seq=2, kind="finished", payload=empty)
         pack = dict(session_id="s1", status="completed", events=[row, end])
-        self.contract("Utveksling", dict(format="1.0", group="sessions", templates=[], sessions=[pack],
-                                         settings=None))
+        revision = dict(template_id="t1", revision=2, name="IPL", saved_ms=42, plan=plan)
+        transfer = dict(format="2.0", group="sessions", templates=[revision], sessions=[pack], settings=None)
+        self.contract("Utveksling", transfer)
+        self.contract("Utveksling", dict(transfer, templates=[]), False)
         for edit in [dict(status="running"), dict(status="ended"), dict(events=[end, row]),
-                     dict(events=[dict(row, payload=dict(start, template_name=None)), end])]:
+                     dict(events=[dict(row, payload=dict(start, plan=plan)), end])]:
             self.contract("Sesjonspakke", dict(pack, **edit), False)
+
+    def test_maintenance_gate(self):
+        for owner in ("backup", "start", "restore"):
+            for activity in ("active", "uncertain", "idle"):
+                self.contract("Driftsport", dict(owner=owner, activity=activity), activity == "idle")
+        manifest = dict(format="2.0", backup_id="b1", created_ms=3, data_version=2, integration_version="v",
+                        active_session_id=None, size_bytes=8192, digest="a"*64)
+        self.contract("Kopimanifest", manifest)
+        self.contract("Kopimanifest", dict(manifest, active_session_id="s1"), False)
+        self.contract("Kopimanifest", dict(manifest, data_version=1), False)
+
+    def test_hide_and_purge_are_distinct(self):
+        p = dict(request_id="m2", action="hide", group="templates", stage="preview", keep=None,
+                 plan_id=None, confirmed=False, source_revision=None, upload_id=None, ids=["t1"])
+        self.contract("Vedlikehold", p)
+        self.contract("Vedlikehold", dict(p, action="delete"), False)
+        self.contract("Vedlikehold", dict(p, action="purge_revision"), False)
+        self.contract("Vedlikehold", dict(p, action="purge_revision", source_revision=1))
+        self.contract("Vedlikehold", dict(p, group="sessions"), False)
 
     def test_report_status(self):
         p = dict(session_id="s1", revision=2, status="ended", report_state="removed", report=None, error=None)
@@ -141,9 +169,9 @@ class Design(unittest.TestCase):
     def test_restore(self):
         x = dict(boot_id="b1", source="journal", status="running", elapsed_ms=263000,
                  phase_duration_ms=600000, relation="next", delta_ms=-337000)
-        d = dict(plan=None, template_id=None, template_name=None, template_revision=None, note=None, restored=x, outcome=None,
+        d = dict(template_id=None, template_revision=None, note=None, restored=x, outcome=None,
                  command=None, reason=None, delayed=None, timezone=None, version="test")
-        event = dict(schema_version="1.0", session_id="s1", seq=7, revision=5, kind="state_restored",
+        event = dict(schema_version="2.0", session_id="s1", seq=7, revision=5, kind="state_restored",
                      at_ms=1800000263000, source="system", request_id=None, phase_id=2, attempt=1,
                      point_id=1, due_ms=1800000600000, payload=d)
         self.contract("Hendelse", event)

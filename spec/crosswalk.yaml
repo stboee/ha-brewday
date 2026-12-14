@@ -1201,7 +1201,7 @@ rader:
     valg: R
     til:
       - S02
-    grunn: Uforanderlig sesjonskopi beskytter mot biblioteksendring.
+    grunn: Beskyttet revisjonsreferanse beskytter mot biblioteksendring.
   - id: NR-RES-005
     line: 340
     title: Manglende eller endret templatefil skal sperre ny start i `idle`. En allerede aktiv, gjenopprettet bryggedag
@@ -1210,7 +1210,7 @@ rader:
     valg: R
     til:
       - S02
-    grunn: Uforanderlig sesjonskopi beskytter mot biblioteksendring.
+    grunn: Beskyttet revisjonsreferanse beskytter mot biblioteksendring.
   - id: NR-RES-006
     line: 341
     title: Tidsberegninger etter restart skal fortsette fra lagrede tidsstempler. Nedetid skal telle som reell prosesstid.
