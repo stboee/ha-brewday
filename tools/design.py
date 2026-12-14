@@ -42,7 +42,7 @@ def validate(req, old, schema):
     for ref in re.findall(r'"\$ref": "(.*?)"', json.dumps(schema, ensure_ascii=False)):
         require(ref.startswith("#/$defs/") and ref[8:] in models, ref)
     rows, rules = old["rader"], req["krav"]
-    require(req["versjon"] == "AP3-1" and req["status"] == "forslag", "Ingen produktakseptanse")
+    require(req["versjon"] == "AP3.1-1" and req["status"] == "forslag", "Ingen produktakseptanse")
     require(Counter(x["doc"] for x in rows) == {0: 20, 1: 184, 2: 104, 3: 34}, "Kildetall")
     require(len({x["id"] for x in rows}) == 342, "Kilde-ID")
     ids = {r["id"] for r in rules}
@@ -59,7 +59,7 @@ def validate(req, old, schema):
         require(rule["kontrakter"] or key.startswith("L"), key)
         require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
         require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
-    require(not any(x["valg"] == "A" for x in rows), "AP3: uavklart kilderad")
+    require(not any(x["valg"] == "A" for x in rows), "AP3.1: uavklart kilderad")
     require("K05" in next(x["til"] for x in rows if x["id"] == "NR-CMD-011"), "Dobbelttrykk")
     require(set(models["Svar"]["properties"]["result"]["enum"]) ==
             set(models["Data"]["properties"]["outcome"]["anyOf"][0]["enum"]), "Loggutfall")
@@ -68,6 +68,9 @@ def validate(req, old, schema):
     logged = set(models["Data"]["properties"]["command"]["anyOf"][0]["enum"])
     require(actions | {"report"} == allowed and logged == allowed | {"start"}, "Handlinger")
     require("confirm" in actions and "confirm_early" not in allowed, "Én bekreftelseshandling")
+    for model, prop in (("Medievalg", "url"), ("Vedleggsrad", "url"), ("Vedleggsrad", "filename")):
+        require(models[model]["properties"][prop] == models["Medieoriginal"]["properties"][prop],
+                f"Mediefelt avviker: {model}.{prop}")
     for key in ("action", "group"):
         require(models["Vedlikehold"]["properties"][key] == models["Tiltaksplan"]["properties"][key],
                 "Vedlikehold og Tiltaksplan: " + key)
@@ -113,7 +116,7 @@ def human(prop):
 
 
 def page(title, source):
-    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP3-1 · til gjennomgang** · "
+    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP3.1-1 · til gjennomgang** · "
             f"[Datakilde](../spec/{source}) · Generert, ikke rediger tabellen direkte.\n\n")
 
 
@@ -169,7 +172,7 @@ def render(req, old, schema):
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
     content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
-                "produktbevis i AP3.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
+                "produktbevis i AP3.1.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
                 "tilfelle, ikke en kjørt test. Se [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
         content += f"## {module}\n\n"
@@ -188,7 +191,7 @@ def render(req, old, schema):
                 "Hver kontrakt arver retning fra overskriften. Velg navngitt definisjon under `$defs`, "
                 "ikke hele roten. Tabellen viser feltene, mens betingede krav i skjemaet og "
                 "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md) · "
-                "[lagring og vedlikehold](D14.md).\n\n")
+                "[lagring og vedlikehold](D14.md) · [medier](D15.md).\n\n")
     for name, model in schema["$defs"].items():
         content += f"## {name}\n\n**{model['x-producer']} → {', '.join(model['x-consumers'])}**. {model['description']}\n\n"
         content += table(["Felt", "Type/grense", "Betydning"], [

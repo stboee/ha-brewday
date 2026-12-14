@@ -1,4 +1,4 @@
-version: AP3-1
+version: AP3.1-1
 # Godkjente feltnavn: endring krever bevisst revisjon sammen med skjema og prøver.
 tables:
   templates: template_id visible last_number
@@ -21,9 +21,16 @@ tables:
   maintenance_operations: request_id action scope at_ms
   maintenance_results: request_id ordinal code target state detail
   schema_migrations: data_version applied_ms integration_version
+  media_assets: media_id session_id name last_number
+  media_revisions: media_id revision saved_ms filename mime digest content url
+  note_media: session_id seq position title media_id revision
+  template_media: rev_key position title media_id revision
+  phase_media: rev_key phase_id position title media_id revision
+  phase_point_media: rev_key phase_id point_id position title media_id revision
 
 # D06-kontrakt, felt, tabell, kolonne
 enums:
+  - [Medieoriginal, mime, media_revisions, mime]
   - [Punkt, type, phase_points, type]
   - [Punkt, reference, phase_points, reference]
   - [Timer, mode, timers, mode]
@@ -50,8 +57,11 @@ normal_form: |
   - En sesjon bestemmer én planreferanse. Det lagres verken plan eller avledet status i hendelsen. Et forsøk identifiseres av sesjon, fase og forsøksnummer; start, slutt og pauser er journalhendelser. Ingen egen intervalltabell som må holdes synkron. Tilsvarende er punktresultatet én hendelse, unikt per forsøk.
   - Tekst, omstart og knappetrykk er avhengige av én bestemt hendelse. Gjenoppretting har også en unik oppstartsnøkkel per sesjon. Kvittering er svar på en forespørsel; en knapp er en observert handling. Importert historikk oppretter ingen lokal kvittering.
   - Rapporten er et selvstendig arkivdokument. Filnavn og sone utledes. Jobbens sluttgrense gjelder én sesjon, og rapporten velges via én betinget unik nøkkel. Kontrollsummer er integritetsbevis, ikke nye identiteter. Innstillinger har faste felt og ingen frie nøkler.
+  - Medieidentitet og original skilles. Innhold eller adresse bestemmes av medie-ID og revisjon. Tittel er lokal for den konkrete koblingen. Egne tabeller sikrer fremmednøkkel på hvert nivå. Bare private bilder har sesjonseier. Ingen frie objektpekere.
 
 policies:
+  - [Prosedyre, "V01 V02 V05 V06 J12", "Eksakt utgave på template, fase eller punkt. Bare delte medier. Lås koblinger når revisjonen publiseres. Opprydding krever egen handling."]
+  - [Foto, "V04 V06 J16", "Privat bilde har én sesjonseier. Legg til bare under ny kommentar. Utsatt nøkkel fra media_assets til note_media krever kobling før COMMIT. Null eier fritar bare delte medier. Slett via hele sesjonen. Kontroller at hver privat original har nøyaktig én kobling før lagring og ved gjenlesing."]
   - [Planlås, "J12 S02", "SQL forsegler hele revisjonen ved siste innsetting. Sjekk rekkefølge, grenser, lik prioritet og modell mot D06/D07 før skriving. Ingen REPLACE."]
   - [Bibliotek, "M01 M02 J12", "Skjul ved å sette visible til 0. Gjeldende synlige og refererte revisjoner er beskyttet. Slett kun hel, valgt revisjon. Behold template-ID og høyeste tildelte nummer. Eksporter delte revisjoner én gang."]
   - [Journal, "J01 J05 J09", "SQL krever start, sammenhengende sekvens og riktig hendelsesdetalj. Motoren må også validere rekkefølge, pauser, forsøk og mål. Ingen endring av varige hendelser."]
@@ -60,8 +70,10 @@ policies:
   - [Feltvern, "J11 K06", "Avvis ukjente kolonner, JSON-funksjoner, frie attributtpar og ekstra BLOB. Kontroller også manuelt at fritekst ikke brukes til maskinleste strukturer."]
 
 transactions:
+  - [Mediefil, "J15 V07 V08", "Kontroller format, summer og ressurser i privat mellomlager. Importer hele pakken samlet. Lesing sjekker tilgang per forespørsel og holder ingen åpen skrivelås under avspilling."]
+  - [Fotokommentar, "V04 J16 K02", "Valider opplasting og mål. I én transaksjon: foto-ID, original, point_notes, note_media, noted og kvittering. Kontroller eier og full dekning før COMMIT. Ingen tilføying etterpå."]
   - [Forbindelse, "J14", "Kontroller alle fire innstillinger på hver skriveforbindelse før transaksjon. Stopp ved avvik."]
-  - [Publisering, "B03 J12", "Kontroller forrige revisjon. I én transaksjon opprett fase-, punkt-, timer- og ankerrader med ny lokal nøkkel. Sett inn revisjonen sist. Utsatte FK-er må stemme ved COMMIT."]
+  - [Publisering, "B03 J12", "Kontroller forrige revisjon. I én transaksjon opprett fase-, punkt-, timer-, anker- og vedleggsrader med ny lokal nøkkel. Sett inn revisjonen sist. Utsatte FK-er må stemme ved COMMIT."]
   - [Start, "S01 S02 J01", "Reserver start. Kontroller tom open_sessions og gyldig synlig plan. Skriv sesjon, started, første forsøk og kvittering samlet. Slipp etter bekreftet resultat."]
   - [Hendelse, "J04 K02 K05", "Kontroller nøkkel, sperre og mål etter D05. Eventuell detalj først, hendelsen etterpå. Lagre kvittering og alle hendelser sammen. Ved uviss COMMIT slå opp request_id."]
   - [Avslutning, "S08 J13", "Avslutt pause og forsøk, logg knapp før terminal hendelse. Legg inn pending og kvittering i samme transaksjon. Rapportbygging etter COMMIT, ingen sen hendelse."]
@@ -71,6 +83,10 @@ transactions:
   - [Tilbakeføring, "M07 M11 A07", "Inaktiv kilde og mål kreves. Reserver gjennom hele kontrollen, filbyttet og eventuell retur. Ingen sammenslåing."]
 
 tests:
+  Prosedyre: test_procedure_levels test_media_history test_media_types
+  Foto: test_note_photos test_private_scope test_orphan_photo
+  Mediefil: test_media_stream test_media_backup test_media_package
+  Fotokommentar: test_note_photos test_photo_rollback
   Planlås: test_sealed test_anchors
   Bibliotek: test_shared_plan test_export_history
   Journal: test_journal_guards test_attempts
@@ -98,9 +114,9 @@ recovery: |
   ## Full tilbakeføring uten sammenslåing
 
   1. Før opplasting kan administrator laste ned dagens lager. Dette er valgfritt. Krev deretter en privat, isolert kandidat med manifest. Avvis ukjent format, feil versjon, uventede skjemaobjekter, feil størrelse/sum eller ugyldig innhold. Kontrollsum er ikke avsenderbevis. Kontroller struktur, relasjoner og faktiske journaler på begge sider. En aktiv sesjon i kopien avvises selv om manifestet sier noe annet.
-  2. Vis kopidato, versjon, antall brygg, rapporter og virkningen av å erstatte alt. Ta med ulagrede utkast i advarselen. Bekreft den konkrete planen. Reserver på nytt ved utføring og kontroller alt på nytt. Ikke ta sikkerhetskopi av et aktivt lager.
+  2. Vis kopidato, versjon, antall brygg, rapporter, vedlegg, plassbehov og virkningen av å erstatte alt. Ta med ulagrede utkast i advarselen. Bekreft den konkrete planen. Reserver på nytt ved utføring og kontroller alt på nytt. Ikke ta sikkerhetskopi av et aktivt lager.
   3. Bruk privat arbeidsområde på samme filsystem og verifisert intern reserve før bytte. Stopp hvis vanlig reserve ikke kan opprettes. Ved uleselig original: isolert feilprosedyre med bevart original, ingen automatisk overskriving. Avslutt skriving og lukk forbindelser. Ikke bland gamle journalfiler og ny database. Valider kopi og reserve før atomisk erstatning. Ikke dropp tabeller først.
-  4. Ved filbytte synkroniser filer og katalog og ha en varig, entydig byttefase i arbeidsområdet. Etter avbrudd, før ny motorstart: identifiser verifisert ny eller gammel hel kopi. Sperr ved tvil. Åpne på nytt, sjekk innstillinger, referanser, alle journaler, rapportbyte og versjoner. Ved feil returner til reserven og prøv den. Frigi først ved bekreftet tilstand. Ingen gamle klientplaner, åpne forbindelser eller ventende kommandoer gjenbrukes.
+  4. Ved filbytte synkroniser filer og katalog og ha en varig, entydig byttefase i arbeidsområdet. Etter avbrudd, før ny motorstart: identifiser verifisert ny eller gammel hel kopi. Sperr ved tvil. Åpne på nytt, sjekk innstillinger, referanser, alle journaler, rapportbyte, mediekoblinger, originalsummer og versjoner. Ved feil returner til reserven og prøv den. Frigi først ved bekreftet tilstand. Ingen gamle klientplaner, åpne forbindelser eller ventende kommandoer gjenbrukes.
   5. Gjenopprett data som på kopitidspunktet. Ingen regenerering av rapporter eller innlesing av nyere aktivitet. Eventuell ny teknisk kvittering føres først etter vellykket kontroll. En vanlig HA-omstart med aktiv journal følger D05, ikke denne prosedyren. Eksterne helkopier er utenfor integrasjonens kontroll.
 
   ## Kopi og versjonsbytte
@@ -109,7 +125,9 @@ recovery: |
 
 mapping: |
   - **Templaterevisjon → Template:** rev_key er intern. Ved eksport bygges plan av faser, punkter, timere og de to ankerradene. Bruk modell-ID fra lokal phase_id, point_id eller timer_id. Flagg 0/1 blir boolske. Synlighet og tildelingsteller ligger utenfor planen.
-  - **Hendelse → Data:** I versjon 2.0 av journalen viser started til template_id og template_revision via sessions.rev_key. Navn og plan leses fra samme revisjon. Versjon og tidssone ved start ligger i sessions. Punktnotater, gjenoppretting og operatørhandlinger kommer fra den ene detaljraden med samme sesjon og sekvens. Ubrukte felt blir eksplisitt null.
+  - **Hendelse → Data:** I versjon 2.1 av journalen viser started til template_id og template_revision via sessions.rev_key. Navn og plan leses fra samme revisjon. Versjon og tidssone ved start ligger i sessions. Punktnotater, gjenoppretting og operatørhandlinger kommer fra den ene detaljraden med samme sesjon og sekvens. Ubrukte enkeltfelt blir eksplisitt null, bilder blir tom liste.
   - **Gjenoppretting:** phase_duration_ms = duration_min × 60 000. delta_ms = at_ms − due_ms eller null uten punkt. Ikke lagre disse to utregningene. Sesjonsrevisjon leses fra siste hendelse. Status beregnes etter D05. terminal og open_sessions er SQL-visninger, ikke lagrede statuskopier.
   - **Svar:** command_receipts leverer utfall og eventuelle Feil-felt. replayed bestemmes ved forespørselen. Ved rapportjobb er fil-, rad- og kolonnefelter i Feil null. Jobb uten rad ved ren import vises som absent. Rapportens tidssone hentes fra sessions, filnavn avledes som i D14.
-  - **Administrasjon:** scope er Vedlikehold.group. Funn kommer fra maintenance_results. Forslag før kjøring og Driftsport er flyktige. Manifestformat 2.0 og null aktiv sesjon følger av eksportregelen, ikke av en påstand om aktivitet i en tekstkolonne.
+  - **Administrasjon:** scope er Vedlikehold.group. Funn kommer fra maintenance_results. Forslag før kjøring og Driftsport er flyktige. Manifestformat 2.1 og null aktiv sesjon følger av eksportregelen, ikke av en påstand om aktivitet i en tekstkolonne.
+  - **Vedlegg:** Les koblinger fra template_media, phase_media og phase_point_media i position-rekkefølge. Data.photos kommer kun fra note_media på noted. Vedlegg peker på (media_id, revision). Medieoriginal bruker navn og eier fra media_assets, størrelse fra length(content), resten fra media_revisions. Ingen binærdata følger Visning. Se [D15](D15.md).
+  - **Medierad:** Finn Mediebruk fra alle tre prosedyretabeller på (media_id, revision). Slå opp template_id og revision via rev_key og knytt til sesjons-ID-er fra sessions, også for skjulte planer. Ingen privat original i denne projeksjonen. Lagerstatus summerer length(content) per utgave før koblinger, delt og privat hver for seg. Rapportbyte summeres fra reports.html; ledig plass måles på volumet.

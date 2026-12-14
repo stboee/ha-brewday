@@ -1,10 +1,10 @@
--- AP3: bare utprøving i tomt, privat lager. Feltregisteret i D14e leser kommentarene.
+-- AP3.1: bare utprøving i tomt, privat lager. Feltregisteret i D14e leser kommentarene.
 PRAGMA foreign_keys = ON;
 PRAGMA recursive_triggers = ON;
 PRAGMA journal_mode = DELETE;
 PRAGMA synchronous = EXTRA;
 BEGIN IMMEDIATE;
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 
 -- @ Plan | Bibliotek | Editor, start | B03 M01 | Stabil identitet også etter skjuling og rydding
 CREATE TABLE templates (
@@ -21,7 +21,7 @@ CREATE TABLE template_revisions (
     saved_ms INTEGER NOT NULL CHECK (saved_ms >= 0), -- Opprinnelig lagringstid
     name TEXT NOT NULL CHECK (length(trim(name)) > 0), -- Navn ved publisering
     note TEXT NOT NULL, -- Fritekst på forsiden
-    schema_version TEXT NOT NULL CHECK (schema_version='2.0'), -- Modellversjon for template
+    schema_version TEXT NOT NULL CHECK (schema_version='2.1'), -- Modellversjon for template
     UNIQUE (template_id,revision)
 ) STRICT;
 
@@ -404,7 +404,7 @@ CREATE TABLE backup_history (
 CREATE TABLE maintenance_operations (
     request_id TEXT PRIMARY KEY, -- Operasjonens identitet
     action TEXT NOT NULL CHECK (action IN ('repair','delete','prune','reset','import','restore','revert','hide','purge_revision')), -- Utført handling
-    scope TEXT NOT NULL CHECK (scope IN ('templates','sessions','reports','messages','settings','backup','system')), -- Berørt gruppe
+    scope TEXT NOT NULL CHECK (scope IN ('templates','sessions','reports','messages','settings','backup','system','media')), -- Berørt gruppe
     at_ms INTEGER NOT NULL CHECK (at_ms>=0) -- Avgjørelsestid
 ) STRICT;
 
@@ -425,5 +425,143 @@ CREATE TABLE schema_migrations (
     applied_ms INTEGER NOT NULL CHECK (applied_ms>=0), -- Tidspunkt for publisering av skjema
     integration_version TEXT NOT NULL -- Kodeversjon som gjennomførte oppgraderingen
 ) STRICT;
+
+-- @ Mediebibliotek | Bibliotek, foto, import | Medievelger, tilgang, opprydding | V02 V04 V06 | Privat eier bare for et sesjonsfoto
+CREATE TABLE media_assets (
+    media_id TEXT PRIMARY KEY, -- Stabil identitet, aldri en sti
+    session_id TEXT REFERENCES sessions ON DELETE CASCADE, -- Null for prosedyre, ellers eier av privat foto
+    name TEXT NOT NULL CHECK (length(trim(name))>0), -- Internt biblioteknavn, ikke historisk visningstekst
+    last_number INTEGER NOT NULL DEFAULT 0 CHECK (last_number>=0), -- Høyeste tildelte revisjon, behold ved rydding
+    FOREIGN KEY (session_id,media_id) REFERENCES note_media(session_id,media_id)
+       ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED
+) STRICT;
+
+-- @ Mediebibliotek | Bibliotek, foto, import | Privat lesing, kontroll, eksport | V02 V03 J11 J15 | Én uforanderlig original eller ekstern adresse
+CREATE TABLE media_revisions (
+    media_id TEXT NOT NULL REFERENCES media_assets ON DELETE CASCADE, -- Mediets identitet
+    revision INTEGER NOT NULL CHECK (revision>0), -- Publisert nummer, ikke gjeldende-peker
+    saved_ms INTEGER NOT NULL CHECK (saved_ms>=0), -- Lagringstid i UTC
+    filename TEXT CHECK (length(trim(filename))>0 AND instr(filename,'/')=0 AND instr(filename,char(92))=0), -- Opprinnelig filnavn uten mappe, aldri brukt som sti
+    mime TEXT CHECK (mime IN ('image/jpeg','image/png','image/webp','application/pdf','video/mp4','video/webm')), -- Kontrollert innholdstype
+    digest TEXT CHECK (length(digest)=64 AND digest NOT GLOB '*[^0-9a-f]*'), -- SHA-256 av originalbyte
+    content BLOB, -- Kun lokal original, størrelse avledes av byteantall
+    url TEXT, -- Kun ekstern HTTPS-adresse, ingen nedlasting i motoren
+    PRIMARY KEY (media_id,revision),
+    CHECK ((url IS NULL AND filename IS NOT NULL AND mime IS NOT NULL AND digest IS NOT NULL
+            AND content IS NOT NULL AND length(content) BETWEEN 1 AND
+              CASE WHEN mime IN ('video/mp4','video/webm') THEN 268435456 ELSE 16777216 END)
+        OR (url IS NOT NULL AND length(url)>8 AND substr(url,1,8)='https://'
+            AND filename IS NULL AND mime IS NULL AND digest IS NULL AND content IS NULL))
+) STRICT;
+
+CREATE TRIGGER keep_media_identity BEFORE UPDATE ON media_assets
+WHEN NEW.session_id IS NOT OLD.session_id OR NEW.media_id<>OLD.media_id OR NEW.last_number<OLD.last_number
+BEGIN SELECT RAISE(ABORT,'media identity'); END;
+CREATE TRIGGER keep_media_asset BEFORE DELETE ON media_assets
+WHEN OLD.session_id IS NULL OR EXISTS (SELECT 1 FROM sessions WHERE session_id=OLD.session_id)
+BEGIN SELECT RAISE(ABORT,'preserve identity or delete owning session'); END;
+CREATE TRIGGER check_media BEFORE INSERT ON media_revisions
+WHEN EXISTS (SELECT 1 FROM media_revisions WHERE media_id=NEW.media_id AND revision=NEW.revision)
+ OR (EXISTS (SELECT 1 FROM media_assets WHERE media_id=NEW.media_id AND session_id IS NOT NULL)
+    AND (NEW.revision<>1 OR NEW.mime IS NULL OR NEW.mime NOT IN ('image/jpeg','image/png','image/webp')))
+BEGIN SELECT RAISE(ABORT,'existing revision or invalid photo'); END;
+CREATE TRIGGER count_media AFTER INSERT ON media_revisions
+BEGIN UPDATE media_assets SET last_number=max(last_number,NEW.revision) WHERE media_id=NEW.media_id; END;
+CREATE TRIGGER fixed_media BEFORE UPDATE ON media_revisions
+BEGIN SELECT RAISE(ABORT,'immutable media revision'); END;
+
+-- @ Foto | Kommentar, import | Journal, panel, eksport | V04 V06 | Ett privat bilde knyttet til akkurat én kommentar
+CREATE TABLE note_media (
+    session_id TEXT NOT NULL, -- Eier av kommentaren
+    seq INTEGER NOT NULL, -- Sekvensen til noted, ikke et punktnummer
+    position INTEGER NOT NULL CHECK (position>0), -- Stabil visningsrekkefølge i kommentaren
+    title TEXT NOT NULL CHECK (length(trim(title))>0), -- Bildetekst ved lagring
+    media_id TEXT NOT NULL UNIQUE, -- Privat engangs-ID i samme sesjon
+    revision INTEGER NOT NULL CHECK (revision=1), -- Fast original, ingen senere redigering
+    PRIMARY KEY (session_id,seq,position),
+    UNIQUE (session_id,media_id),
+    FOREIGN KEY (session_id,seq) REFERENCES point_notes ON DELETE CASCADE,
+    FOREIGN KEY (media_id,revision) REFERENCES media_revisions ON DELETE NO ACTION
+) STRICT;
+
+CREATE TRIGGER seal_photo BEFORE INSERT ON note_media
+WHEN EXISTS (SELECT 1 FROM events WHERE session_id=NEW.session_id AND seq=NEW.seq)
+ OR NOT EXISTS (SELECT 1 FROM media_assets WHERE session_id=NEW.session_id AND media_id=NEW.media_id)
+ OR EXISTS (SELECT 1 FROM note_media WHERE media_id=NEW.media_id)
+BEGIN SELECT RAISE(ABORT,'sealed or wrong photo'); END;
+CREATE TRIGGER fixed_photo BEFORE UPDATE ON note_media
+BEGIN SELECT RAISE(ABORT,'immutable photo link'); END;
+CREATE TRIGGER keep_photo BEFORE DELETE ON note_media
+WHEN EXISTS (SELECT 1 FROM sessions WHERE session_id=OLD.session_id)
+BEGIN SELECT RAISE(ABORT,'delete whole session only'); END;
+
+-- @ Prosedyre | Bibliotek, import | Panel, rapport, eksport | V01 V02 J12 | Én binding til template i en bestemt plan
+CREATE TABLE template_media (
+    rev_key TEXT NOT NULL, -- Låst planrevisjon
+    position INTEGER NOT NULL CHECK (position>0), -- Rekkefølge innen målet
+    title TEXT NOT NULL CHECK (length(trim(title))>0), -- Visningsnavn slik det var ved publisering
+    media_id TEXT NOT NULL, -- Delt prosedyremedium
+    revision INTEGER NOT NULL CHECK (revision>0), -- Eksakt revisjon, aldri siste tilgjengelige
+    PRIMARY KEY (rev_key,position),
+    FOREIGN KEY (rev_key) REFERENCES template_revisions ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
+    FOREIGN KEY (media_id,revision) REFERENCES media_revisions ON DELETE RESTRICT
+) STRICT;
+
+CREATE TRIGGER seal_template_media BEFORE INSERT ON template_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=NEW.rev_key)
+ OR NOT EXISTS (SELECT 1 FROM media_assets WHERE media_id=NEW.media_id AND session_id IS NULL)
+BEGIN SELECT RAISE(ABORT,'sealed plan or private media'); END;
+CREATE TRIGGER fixed_template_media BEFORE UPDATE ON template_media
+BEGIN SELECT RAISE(ABORT,'immutable procedure'); END;
+CREATE TRIGGER keep_template_media BEFORE DELETE ON template_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=OLD.rev_key)
+BEGIN SELECT RAISE(ABORT,'delete revision only'); END;
+
+-- @ Prosedyre | Bibliotek, import | Panel, rapport, eksport | V01 V02 J12 | Én binding til fase i en bestemt plan
+CREATE TABLE phase_media (
+    rev_key TEXT NOT NULL, -- Låst planrevisjon
+    phase_id INTEGER NOT NULL, -- Lokal fase
+    position INTEGER NOT NULL CHECK (position>0), -- Rekkefølge innen målet
+    title TEXT NOT NULL CHECK (length(trim(title))>0), -- Visningsnavn slik det var ved publisering
+    media_id TEXT NOT NULL, -- Delt prosedyremedium
+    revision INTEGER NOT NULL CHECK (revision>0), -- Eksakt revisjon, aldri siste tilgjengelige
+    PRIMARY KEY (rev_key,phase_id,position),
+    FOREIGN KEY (rev_key,phase_id) REFERENCES phases ON DELETE CASCADE,
+    FOREIGN KEY (media_id,revision) REFERENCES media_revisions ON DELETE RESTRICT
+) STRICT;
+
+CREATE TRIGGER seal_phase_media BEFORE INSERT ON phase_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=NEW.rev_key)
+ OR NOT EXISTS (SELECT 1 FROM media_assets WHERE media_id=NEW.media_id AND session_id IS NULL)
+BEGIN SELECT RAISE(ABORT,'sealed plan or private media'); END;
+CREATE TRIGGER fixed_phase_media BEFORE UPDATE ON phase_media
+BEGIN SELECT RAISE(ABORT,'immutable procedure'); END;
+CREATE TRIGGER keep_phase_media BEFORE DELETE ON phase_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=OLD.rev_key)
+BEGIN SELECT RAISE(ABORT,'delete revision only'); END;
+
+-- @ Prosedyre | Bibliotek, import | Panel, rapport, eksport | V01 V02 J12 | Én binding til fasepunkt i en bestemt plan
+CREATE TABLE phase_point_media (
+    rev_key TEXT NOT NULL, -- Låst planrevisjon
+    phase_id INTEGER NOT NULL, -- Lokal fase
+    point_id INTEGER NOT NULL, -- Lokalt fasepunkt
+    position INTEGER NOT NULL CHECK (position>0), -- Rekkefølge innen målet
+    title TEXT NOT NULL CHECK (length(trim(title))>0), -- Visningsnavn slik det var ved publisering
+    media_id TEXT NOT NULL, -- Delt prosedyremedium
+    revision INTEGER NOT NULL CHECK (revision>0), -- Eksakt revisjon, aldri siste tilgjengelige
+    PRIMARY KEY (rev_key,phase_id,point_id,position),
+    FOREIGN KEY (rev_key,phase_id,point_id) REFERENCES phase_points ON DELETE CASCADE,
+    FOREIGN KEY (media_id,revision) REFERENCES media_revisions ON DELETE RESTRICT
+) STRICT;
+
+CREATE TRIGGER seal_phase_point_media BEFORE INSERT ON phase_point_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=NEW.rev_key)
+ OR NOT EXISTS (SELECT 1 FROM media_assets WHERE media_id=NEW.media_id AND session_id IS NULL)
+BEGIN SELECT RAISE(ABORT,'sealed plan or private media'); END;
+CREATE TRIGGER fixed_phase_point_media BEFORE UPDATE ON phase_point_media
+BEGIN SELECT RAISE(ABORT,'immutable procedure'); END;
+CREATE TRIGGER keep_phase_point_media BEFORE DELETE ON phase_point_media
+WHEN EXISTS (SELECT 1 FROM template_revisions WHERE rev_key=OLD.rev_key)
+BEGIN SELECT RAISE(ABORT,'delete revision only'); END;
 
 COMMIT;

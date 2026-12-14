@@ -1,4 +1,4 @@
-versjon: AP3-1
+versjon: AP3.1-1
 status: forslag
 krav:
   - id: S01
@@ -422,7 +422,7 @@ krav:
     modul: Bibliotek
     trinn: 3
     krav: Eksporter og importer den nye modellen i JSON og makrofri XLSX. Excel er primær offline-editor; ingen kopiering
-      av JSON-linjer.
+      av JSON-linjer. Med vedlegg gjelder V07.
     kontrakter:
       - Template
       - Feil
@@ -438,7 +438,7 @@ krav:
   - id: B11
     modul: Bibliotek
     trinn: 3
-    krav: Kopier og flytt uten å bryte timerkoblinger. Nye objekt får nye nøkler; flytting over fasegrense krever kontroll
+    krav: Kopier og flytt uten å bryte timer- eller vedleggskoblinger. Nye objekt får nye nøkler; flytting over fasegrense krever kontroll
       av alle berørte referanser.
     kontrakter:
       - Punkt
@@ -841,7 +841,7 @@ krav:
   - id: J08
     modul: Lager
     trinn: 1
-    krav: "Én privat lokal SQLite-database er eneste interne lager for bryggedata, bibliotek, rapportinnhold og drift. Ingen sidejournal, offentlig kopi eller avhengighet av HA Recorder."
+    krav: "Én privat lokal SQLite-database er eneste interne lager for bryggedata, bibliotek, rapportinnhold og drift. Inkluder lokale medier. Ingen sidejournal, offentlig kopi eller avhengighet av HA Recorder."
     kontrakter:
       - Hendelse
       - Templaterevisjon
@@ -887,11 +887,12 @@ krav:
   - id: J11
     modul: Lager
     trinn: 1
-    krav: "Minimum 3NF. Én verdi per felt, ingen dokument- eller nøkkel/verdi-lagring av virksomhetsdata. Bare ferdig rapport-HTML tillates som BLOB."
+    krav: "Minimum 3NF. Én verdi per felt, ingen dokument- eller nøkkel/verdi-lagring av virksomhetsdata. Bare ferdig rapport-HTML og originale lokale vedlegg tillates som BLOB."
     kontrakter:
       - Templaterevisjon
       - Hendelse
       - Rapport
+      - Medieoriginal
     test:
       id: V-J11
       metode: automatisk + gjennomgang
@@ -1111,7 +1112,7 @@ krav:
     test:
       id: V-A06
       metode: automatisk
-      handling: Prøv mappekomponenter, overstor fil, formelcelle, eksterne lenker og tekst med likhetstegn først. Test
+      handling: Prøv mappekomponenter, overstor fil, formelcelle, eksterne regnearkkoblinger og tekst med likhetstegn først. Test
         også dokumenterte grenser i D07.
       aksept: Avvis før skriving med konkret grunn. Legitim tekst eksporteres som tekst og brukes aldri som uttrykk.
     implementasjon: null
@@ -1218,7 +1219,7 @@ krav:
   - id: M02
     modul: Dataadministrasjon
     trinn: 3
-    krav: "Eksporter avsluttede sesjoner med full journal og referert templaterevisjon. JSONL alene er en lesbar journal, ikke en komplett sesjon."
+    krav: "Eksporter avsluttede sesjoner med full journal og referert templaterevisjon. Med vedlegg kreves komplett ZIP (V08). JSONL alene er en lesbar journal, ikke en komplett sesjon."
     kontrakter:
       - Arkiv
       - Sesjonspakke
@@ -1369,5 +1370,171 @@ krav:
       metode: automatisk + målmiljø
       handling: "Start to operasjoner fra forskjellige klienter, bytt rekkefølge og injiser avbrudd og uavklart lager."
       aksept: "Bare én vinner. Ingen ny start ved uavklart resultat. Sjekk både kilde og mål under reservasjon."
+    implementasjon: null
+    bevis: []
+  - id: V01
+    modul: Prosedyrer og medier
+    trinn: 3
+    krav: "Tillat null eller flere navngitte vedlegg med egen rekkefølge på template, fase og fasepunkt. Vis nivået; ikke kopier nedover."
+    kontrakter:
+      - Template
+      - Fase
+      - Punkt
+      - Vedlegg
+    test:
+      id: V-V01
+      metode: automatisk + målmiljø
+      handling: "Koble samme fil til tre nivåer. Flytt og kopier punkt. Prøv ukjent punkt og to like posisjoner på samme mål."
+      aksept: "Rett tittel og orden per mål. Eksakt revisjon følger kopien. Ingen kollisjon, tap eller omkobling ved flytting."
+    implementasjon: null
+    bevis: []
+  - id: V02
+    modul: Prosedyrer og medier
+    trinn: 3
+    krav: "Biblioteket kan laste opp, forhåndsvise, gjenbruke, revidere og eksportere lokale filer og lenker. En ny utgave endrer aldri tidligere planer."
+    kontrakter:
+      - Medievalg
+      - Medieoriginal
+      - Vedlegg
+      - Templaterevisjon
+    test:
+      id: V-V02
+      metode: automatisk + målmiljø
+      handling: "Bruk bilde 1 i to templates. Publiser bilde 2 og bytt i én ny plan. Les brygg fra før og etter bytte."
+      aksept: "Gamle koblinger viser byte fra 1. Bare eksplisitt endret kobling gir 2. Feil grunnrevisjon avvises."
+    implementasjon: null
+    bevis: []
+  - id: V03
+    modul: Prosedyrer og medier
+    trinn: 4
+    krav: "Vis prosedyrer før, under og etter punktet. Zoom og fullskjerm for JPEG, PNG og WebP. Spill MP4 og WebM med pause og spoling. Åpne og last ned PDF."
+    kontrakter:
+      - Visning
+      - Tidslinje
+      - Punktstatus
+      - Medieoriginal
+    test:
+      id: V-V03
+      metode: automatisk + målmiljø
+      handling: "Åpne på mobil, nettbrett og PC, også med ukjent kodek, tapt nett og skadet fil. La punktet forfalle mens visningen er åpen."
+      aksept: "Ingen prosesspause, ekstra bekreftelse, endret mål eller knappeloggrad fra lesing. Frist behandles normalt. Vis konkret feil og tilby nedlasting av gyldig original ved manglende avspilling."
+    implementasjon: null
+    bevis: []
+  - id: V04
+    modul: Prosedyrer og medier
+    trinn: 4
+    krav: "Ta eller velg ett eller flere private bilder med en fasepunktkommentar. Knytt dem til sesjon, forsøk og kommentar, aldri prosedyrebiblioteket. Tekst alene er fortsatt gyldig."
+    kontrakter:
+      - Kommando
+      - Fotovalg
+      - Hendelse
+      - Data
+      - Vedlegg
+    test:
+      id: V-V04
+      metode: automatisk + målmiljø
+      handling: "Velg annet punkt enn bekreftelsesknappen. Prøv A → B → A, forsinket kamera, avbrutt opplasting, dobbelttrykk, tapt svar og omstart."
+      aksept: "Eksakt én lagret kommentar med riktige bilder i valgt forsøk. Foreldet mål eller filfeil gir ingen delvis lagring. Ingen foto i delt bibliotek."
+    implementasjon: null
+    bevis: []
+  - id: V05
+    modul: Prosedyrer og medier
+    trinn: 3
+    krav: "Ekstern HTTPS-lenke er frivillig supplement. Vis vert og nettbehov. Lagre kun adressen. Ingen automatisk kontakt eller avhengighet av eksternt nett."
+    kontrakter:
+      - Medievalg
+      - Medieoriginal
+    test:
+      id: V-V05
+      metode: automatisk + målmiljø
+      handling: "Prøv nettfrakobling, endret mål, ugyldig adresse og åpning av godkjent adresse."
+      aksept: "Lenke åpnes bare ved brukerens valg uten HA-legitimasjon. Historikken garanterer adressen, ikke innholdet. Lokal instruks er tilgjengelig uten internett."
+    implementasjon: null
+    bevis: []
+  - id: V06
+    modul: Prosedyrer og medier
+    trinn: 3
+    krav: "Vis hvor hver medierevisjon er i bruk, størrelse, samlet forbruk og ubrukte filer. Slett bare eksplisitt valgt ubrukt utgave. Private bilder følger hele sesjonen."
+    kontrakter:
+      - Medieoriginal
+      - Vedlikehold
+      - Tiltaksplan
+      - Funn
+      - Medierad
+      - Mediebruk
+      - Lagerstatus
+      - Overføring
+    test:
+      id: V-V06
+      metode: automatisk + målmiljø
+      handling: "Skjul en template, forsøk opprydding, slett siste refererende sesjon og deretter revisjonen. Slett en annen sesjon med foto."
+      aksept: "Referert medium sperres også fra skjult plan. Ingen automatisk sletting av prosedyrefil. Private bilder forsvinner kun med sitt brygg. Delte filer telles én gang."
+    implementasjon: null
+    bevis: []
+  - id: V07
+    modul: Prosedyrer og medier
+    trinn: 3
+    krav: "Femte ark Vedlegg gir én kobling per rad. Eksporter komplett plan med filer som ZIP. En plan uten vedlegg kan utveksles som enkeltstående XLSX eller JSON."
+    kontrakter:
+      - Template
+      - Vedlegg
+      - Overføring
+      - Mediepakke
+      - Vedleggsrad
+      - Feil
+    test:
+      id: V-V07
+      metode: automatisk + målmiljø
+      handling: "Sorter om arket, gjenbruk én fil, prøv lenke, ugyldig nivå, manglende fil og gammel JSON 1.0."
+      aksept: "Rundtur bevarer koblinger, titler, rekkefølge, revisjoner og filsummer. Tomt ark er gyldig. Feil viser rad og felt. Ingen stille tap ved enkelteksport."
+    implementasjon: null
+    bevis: []
+  - id: V08
+    modul: Prosedyrer og medier
+    trinn: 5
+    krav: "HTML viser vedleggsnavn og revisjoner som tekst uten mediefiler eller nettbehov. Tilby separat komplett ZIP med avsluttede brygg, planer, filer og tilhørende rapporter."
+    kontrakter:
+      - Rapport
+      - Utveksling
+      - Mediepakke
+      - Overføring
+    test:
+      id: V-V08
+      metode: automatisk + målmiljø
+      handling: "Eksporter to brygg som deler plan og har private bilder. Prøv samme pakke flere ganger og manipuler en fil."
+      aksept: "Ingen død lenke eller innebygde bilder i HTML. Delte filer følger én gang, hver privat fil kun med rett eier. Import validerer alt, avviser avvik samlet og aktiverer aldri medfølgende HTML."
+    implementasjon: null
+    bevis: []
+  - id: J15
+    modul: Lager
+    trinn: 2
+    krav: "Kontroller innhold, faktisk byteantall, ressursgrenser og sum. Les lokale filer privat i avgrensede deler uten binærdata i HA-tilstand, meldinger eller journal."
+    kontrakter:
+      - Medieoriginal
+      - Mediepakke
+      - Kopimanifest
+      - Driftsport
+    test:
+      id: V-J15
+      metode: automatisk + målmiljø
+      handling: "Prøv feil filtype, grense og grense + 1, avbrutt video, manglende tilgang, overstor utpakking og kopi større enn 2 GiB. Kjør samtidige lagringer."
+      aksept: "Ingen uautorisert lesing eller delvis import. Mål minne, svartid og låser. Størrelse rundskrives eksakt. Verifisert inaktiv tilbakeføring bevarer alle originaler og koblinger."
+    implementasjon: null
+    bevis: []
+  - id: J16
+    modul: Lager
+    trinn: 2
+    krav: "Lagre private originaler, notat, koblinger, hendelser og kvittering atomisk. Samme forespørsel gir aldri ny bildekopi. Sperr kobling mellom sesjoner og til publiserte hendelser."
+    kontrakter:
+      - Kommando
+      - Fotovalg
+      - Svar
+      - Hendelse
+      - Medieoriginal
+    test:
+      id: V-J16
+      metode: automatisk + målmiljø
+      handling: "Simuler feil før commit, ny sending etter commit, gjenbruk av fremmed opplasting og forsøk på å legge til bilde i ettertid."
+      aksept: "Ingen foreldreløse private filer. Ny sending gir opprinnelig svar. Avvist handling påvirker ikke bekreftelse eller progresjon."
     implementasjon: null
     bevis: []

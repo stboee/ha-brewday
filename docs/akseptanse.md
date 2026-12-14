@@ -21,6 +21,8 @@
 
 **Rapport (P5):** Last ned direkte fra arkivraden, åpne uten nett og sammenlign SHA-256 med originalen i lageret. Kontroller tidspunkt og ID ved sommertidsbytte og likt klokkeslett. Lag ny historisk utgave, kontroller at originalen fortsatt er identisk.
 
+**Vedlegg (P2–P5):** Gjennomfør V01–V08, J15 og J16 i [D10](D10.md). Bruk forskjellig bilde av samme kobling i to planrevisjoner, besøk en fase to ganger og ta et privat foto i andre forsøk. Kontroller utgave, eier og SHA-256 ved omstart, eksport, ny import, sletting og full tilbakeføring. Kjør med og uten eksternt nett. Test visning, spoling, kamera, tilgangsavslag og lagring samtidig i HA. Skille mellom lagringsfeil, manglende støtte for avspilling og en utilgjengelig ekstern lenke skal være synlig.
+
 **Bevis per prøve:** Krav-ID, test-ID, implementasjonsreferanse ved commit, testversjon, miljø, dato, forventet og faktisk resultat, status, operatør og lenke til anonymisert bevis. Før egne resultater for automatisert og manuell prøve. En feil krever ny prøve; fravær av bevis er åpent. Ikke lagre reelle bryggelogger i offentlig Git.
 
 Gammel AKS-01 dekkes av leveransekontrollene. AKS-02 erstattes av A01–A03, AKS-03 av U02/U07, AKS-04 av J03/J04, AKS-05 av R01–R09, AKS-06 av B01–B11, AKS-07 av A07 og AKS-08 av A05. Dette er sporbarhet for planer, ingen overføring av testresultater.

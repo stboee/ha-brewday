@@ -28,7 +28,8 @@ def catalog(db, sql, rules):
     ensure(set(cols) == names, "Tabell uten dokumentasjon")
     blobs = [(n, c) for n in names for c, in db.execute(
         "SELECT name FROM pragma_table_xinfo(?) WHERE type='BLOB'", (n,))]
-    ensure(blobs == [("reports", "html")], "Kun rapport-HTML kan lagres som BLOB")
+    ensure(set(blobs) == {("reports", "html"), ("media_revisions", "content")},
+           "Kun rapport-HTML og lokale originaler kan lagres som BLOB")
     return cols
 
 
@@ -63,9 +64,9 @@ def storage_sections(db, spec, req, schema, page, table):
         for title, ids, rule in cfg[group]:
             ensure(title and rule and set(ids.split()) <= rules, title)
     ensure(set(cfg["tests"]) == {rule[0] for rule in cfg["policies"] + cfg["transactions"]}, "Prøvekart")
+    test_source = (spec.parent / "tools/test_storage.py").read_text(encoding="utf8")
     for cases in cfg["tests"].values():
-        ensure(cases.split() and all(test.startswith("test_") and "def "+test+"(" in
-                   (spec.parent / "tools/test_storage.py").read_text(encoding="utf8")
+        ensure(cases.split() and all(test.startswith("test_") and "def "+test+"(" in test_source
                    for test in cases.split()), "Ukjent designprøve: " + cases)
     for model, prop, name, col in cfg["enums"]:
         field = schema["$defs"][model]["properties"][prop]
@@ -74,8 +75,8 @@ def storage_sections(db, spec, req, schema, page, table):
         matched = re.search(r"\b" + col + r" IN \(([^)]+)\)", ddl)
         ensure(matched and set(re.findall(r"'([^']+)'", matched[1])) == expected, name + "." + col)
     b = page("D14b – Relasjoner", "storage.sql")
-    b += ("Hver pil viser hvor en rad henter sin referanse. Diagrammene grupperes etter tabellen som "
-          "har fremmednøkkelen. [D14c](D14c.md) viser alle felt og slettingsregler. "
+    b += ("Hver linje viser en fremmednøkkel. Kardinalitet viser nøkkelgrenser; tilleggskrav i D14c kan stramme inn. Diagrammene grupperes etter tabellen som "
+          "har fremmednøkkelen. [D14c](D14c.md) viser koblingsfelt og slettingsregler. "
           "Frittstående tabeller har ingen påtvungne koblinger.\n")
     for domain in dict.fromkeys(v[0] for v in cols.values()):
         b += f"\n## {domain}\n\n"
@@ -86,7 +87,10 @@ def storage_sections(db, spec, req, schema, page, table):
                 continue
             meta = {r[1]: r for r in db.execute("SELECT * FROM pragma_table_info(?)", (name,))}
             source = set(src.split(", "))
-            single = {x for x, v in meta.items() if v[5]} <= source
+            keys = [{x for x, v in meta.items() if v[5]}]
+            keys.extend({r[2] for r in db.execute("SELECT * FROM pragma_index_info(?)", (idx[1],))}
+                        for idx in db.execute("SELECT * FROM pragma_index_list(?)", (name,)) if idx[3] == "u")
+            single = any(key and key <= source for key in keys)
             left = "|o" if any(not meta[c][3] and not meta[c][5] for c in source) else "||"
             b += f'\n    {parent} {left}--{"o|" if single else "o{"} {name} : "{src}"'
             included.update([parent, name])

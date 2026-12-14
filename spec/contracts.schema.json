@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "HA Brewday · D06 · AP3-1",
+  "title": "HA Brewday · D06 · AP3.1-1",
   "description": "Velg eksplisitt rot med #/$defs/<navn> ved validering. Ingen generisk melding godtas.",
   "not": {},
   "$defs": {
@@ -20,7 +20,7 @@
         "schema_version": {
           "type": "string",
           "enum": [
-            "2.0"
+            "2.1"
           ],
           "description": "Modellversjon som tekst. Forslag for nytt format, ikke et eksisterende schema."
         },
@@ -54,13 +54,21 @@
             "$ref": "#/$defs/Timer"
           },
           "description": "Ingen timere gir tom liste."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg"
+          },
+          "description": "Egne prosedyrevedlegg på dette nivået. Tom liste er gyldig."
         }
       },
       "required": [
         "schema_version",
         "note",
         "phases",
-        "timers"
+        "timers",
+        "attachments"
       ]
     },
     "Fase": {
@@ -108,6 +116,13 @@
             "$ref": "#/$defs/Punkt"
           },
           "description": "Lokale fasepunkt."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg"
+          },
+          "description": "Egne prosedyrevedlegg på dette nivået. Tom liste er gyldig."
         }
       },
       "required": [
@@ -116,7 +131,8 @@
         "enabled",
         "title",
         "duration_min",
-        "items"
+        "items",
+        "attachments"
       ],
       "allOf": [
         {
@@ -215,6 +231,13 @@
         "requires_confirmation": {
           "type": "boolean",
           "description": "Sann krever menneskelig bekreftelse."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg"
+          },
+          "description": "Egne prosedyrevedlegg på dette nivået. Tom liste er gyldig."
         }
       },
       "required": [
@@ -227,7 +250,8 @@
         "expected_value",
         "reference",
         "offset_min",
-        "requires_confirmation"
+        "requires_confirmation",
+        "attachments"
       ],
       "allOf": [
         {
@@ -852,6 +876,14 @@
         "confirmed": {
           "type": "boolean",
           "description": "Konsekvensdialog for bl.a. tilbake og slutt. Alltid false ved punktbekreftelse."
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fotovalg"
+          },
+          "description": "Bare ved note; tom ellers.",
+          "uniqueItems": true
         }
       },
       "required": [
@@ -863,7 +895,8 @@
         "attempt",
         "point_id",
         "note",
-        "confirmed"
+        "confirmed",
+        "photos"
       ],
       "allOf": [
         {
@@ -1005,6 +1038,24 @@
             "properties": {
               "confirmed": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "not": {
+                  "const": "note"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "photos": {
+                "maxItems": 0
               }
             }
           }
@@ -1243,7 +1294,7 @@
         "schema_version": {
           "type": "string",
           "enum": [
-            "2.0"
+            "2.1"
           ],
           "description": "Eget versjonsrom for nye hendelser."
         },
@@ -1437,6 +1488,9 @@
                     "not": {
                       "type": "null"
                     }
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -1490,6 +1544,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -1555,6 +1612,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -1618,6 +1678,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -1671,6 +1734,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -1726,6 +1792,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -1799,6 +1868,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -1874,6 +1946,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -2026,6 +2101,9 @@
                     "not": {
                       "type": "null"
                     }
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -2095,6 +2173,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -2148,6 +2229,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -2203,6 +2287,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -2260,6 +2347,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               },
@@ -2323,6 +2413,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "photos": {
+                    "maxItems": 0
                   }
                 }
               }
@@ -2481,6 +2574,19 @@
             }
           ],
           "description": "Kjørende integrasjonsversjon ved start og gjenoppretting."
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg",
+            "properties": {
+              "revision": {
+                "const": 1
+              }
+            }
+          },
+          "description": "Private bilder på noted, ellers tom liste.",
+          "uniqueItems": true
         }
       },
       "required": [
@@ -2493,7 +2599,8 @@
         "reason",
         "delayed",
         "timezone",
-        "version"
+        "version",
+        "photos"
       ]
     },
     "Gjenoppretting": {
@@ -2783,6 +2890,13 @@
             }
           ],
           "description": "Første åpne manuelle punkt i forsøket. Null uten mål. Sjekk også allowed."
+        },
+        "template_attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg"
+          },
+          "description": "Fra låst plan."
         }
       },
       "required": [
@@ -2800,7 +2914,8 @@
         "timers",
         "last_note",
         "allowed",
-        "confirm_point_id"
+        "confirm_point_id",
+        "template_attachments"
       ],
       "allOf": [
         {
@@ -2861,13 +2976,21 @@
             "closed"
           ],
           "description": "Venter, aktiv eller ferdig."
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vedlegg"
+          },
+          "description": "Fasens egne bindinger."
         }
       },
       "required": [
         "phase_id",
         "title",
         "duration_min",
-        "state"
+        "state",
+        "attachments"
       ]
     },
     "Punktstatus": {
@@ -3827,7 +3950,7 @@
         "format": {
           "type": "string",
           "enum": [
-            "2.0"
+            "2.1"
           ],
           "description": "Versjon for denne overføringen."
         },
@@ -3974,7 +4097,7 @@
         "format": {
           "type": "string",
           "enum": [
-            "2.0"
+            "2.1"
           ],
           "description": "Versjon for denne overføringen."
         },
@@ -3992,9 +4115,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647,
-          "description": "SQLite user_version for AP3, kontrolleres mot filen.",
+          "description": "SQLite user_version for AP3.1. Sjekk mot faktisk fil.",
           "enum": [
-            2
+            3
           ]
         },
         "integration_version": {
@@ -4010,8 +4133,8 @@
         "size_bytes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 2147483647,
-          "description": "Antall byte i databasekopien."
+          "maximum": 9007199254740991,
+          "description": "Byte. Øvre grense her er sikker heltallsrepresentasjon, ikke driftsgrense."
         },
         "digest": {
           "type": "string",
@@ -4054,7 +4177,8 @@
             "journal",
             "settings",
             "messages",
-            "backup"
+            "backup",
+            "media"
           ],
           "description": "Hva som skal lastes ned."
         },
@@ -4065,7 +4189,7 @@
             "pattern": "^[A-Za-z0-9_-]{1,100}$"
           },
           "uniqueItems": true,
-          "description": "Valgte objekt-ID-er. Tom liste bare ved angitt samlet operasjon."
+          "description": "Utvalg, ved media én eller flere delte medie-ID-er (alle lagrede revisjoner). Aldri private fotonøkler. Tomt bare ved samlet eksport."
         },
         "format": {
           "type": "string",
@@ -4074,9 +4198,11 @@
             "xlsx",
             "html",
             "jsonl",
-            "sqlite"
+            "sqlite",
+            "zip",
+            "xlsx_zip"
           ],
-          "description": "Innholdsformat. Flere HTML-rapporter pakkes samlet."
+          "description": "xlsx_zip gir én redigerbar plan med vedlegg, zip gir JSON-pakke eller ren medieeksport. Flere HTML-rapporter kan pakkes samlet separat."
         }
       },
       "required": [
@@ -4104,7 +4230,9 @@
               "format": {
                 "enum": [
                   "json",
-                  "xlsx"
+                  "xlsx",
+                  "zip",
+                  "xlsx_zip"
                 ]
               }
             }
@@ -4115,7 +4243,6 @@
             "properties": {
               "group": {
                 "enum": [
-                  "sessions",
                   "settings",
                   "messages"
                 ]
@@ -4228,7 +4355,8 @@
             "properties": {
               "format": {
                 "enum": [
-                  "xlsx"
+                  "xlsx",
+                  "xlsx_zip"
                 ]
               }
             },
@@ -4241,6 +4369,48 @@
               "ids": {
                 "minItems": 1,
                 "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "sessions"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "json",
+                  "zip"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "media"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "zip"
+              },
+              "ids": {
+                "minItems": 1
               }
             }
           }
@@ -4277,7 +4447,7 @@
             "hide",
             "purge_revision"
           ],
-          "description": "hide fjerner fra bibliotek. purge_revision sletter én ubrukt revisjon. delete gjelder sesjoner eller rapporter."
+          "description": "hide skjuler template. purge_revision fjerner én ubrukt template- eller medierevisjon. delete gjelder sesjoner eller rapporter."
         },
         "group": {
           "type": "string",
@@ -4288,7 +4458,8 @@
             "messages",
             "settings",
             "backup",
-            "system"
+            "system",
+            "media"
           ],
           "description": "Nøyaktig én gruppe. system er hele bryggelageret."
         },
@@ -4325,7 +4496,7 @@
               "type": "null"
             }
           ],
-          "description": "Rev.nr. for revert eller purge_revision; for sistnevnte må den være ureferert og ikke gjeldende."
+          "description": "Revisjon for revert eller purge_revision. Ved sletting: ubrukt, og for template ikke gjeldende i synlig bibliotek."
         },
         "upload_id": {
           "anyOf": [
@@ -4881,8 +5052,7 @@
             "properties": {
               "action": {
                 "enum": [
-                  "hide",
-                  "purge_revision"
+                  "hide"
                 ]
               }
             }
@@ -4891,6 +5061,27 @@
             "properties": {
               "group": {
                 "const": "templates"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "purge_revision"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "media"
+                ]
               }
             }
           }
@@ -4982,7 +5173,7 @@
             "hide",
             "purge_revision"
           ],
-          "description": "hide fjerner fra bibliotek. purge_revision sletter én ubrukt revisjon. delete gjelder sesjoner eller rapporter."
+          "description": "hide skjuler template. purge_revision fjerner én ubrukt template- eller medierevisjon. delete gjelder sesjoner eller rapporter."
         },
         "group": {
           "type": "string",
@@ -4993,7 +5184,8 @@
             "messages",
             "settings",
             "backup",
-            "system"
+            "system",
+            "media"
           ],
           "description": "Nøyaktig én gruppe. system er hele bryggelageret."
         },
@@ -5286,8 +5478,7 @@
             "properties": {
               "action": {
                 "enum": [
-                  "hide",
-                  "purge_revision"
+                  "hide"
                 ]
               }
             }
@@ -5296,6 +5487,27 @@
             "properties": {
               "group": {
                 "const": "templates"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "purge_revision"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "media"
+                ]
               }
             }
           }
@@ -5364,6 +5576,58 @@
             }
           ],
           "description": "Sist verifiserte egen kopi. Null hvis ingen kopi er kontrollert."
+        },
+        "procedure_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Alle delte lokale medierevisjoner, hver talt én gang. Null ved ukjent."
+        },
+        "photo_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Private bilder for alle brygg, ikke inkludert i procedure_bytes. Null ved ukjent."
+        },
+        "report_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "HTML-utgaver, eksklusive vedlegg. Null ved ukjent."
+        },
+        "free_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tilgjengelig plass på lagervolumet ved kontroll. Null ved ukjent."
         }
       },
       "required": [
@@ -5371,7 +5635,11 @@
         "last_seq",
         "last_restore",
         "database_bytes",
-        "last_backup"
+        "last_backup",
+        "procedure_bytes",
+        "photo_bytes",
+        "report_bytes",
+        "free_bytes"
       ],
       "allOf": [
         {
@@ -5474,6 +5742,1045 @@
             "properties": {
               "activity": {
                 "const": "idle"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Vedlegg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Vedlegg",
+      "description": "Én binding. Ingen filer, adresser eller frie stier i prosessmeldingen.",
+      "x-producer": "Bibliotek, journal",
+      "x-consumers": [
+        "Panel",
+        "Rapport",
+        "Eksport"
+      ],
+      "properties": {
+        "media_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil medie-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Eksakt medierevisjon."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Unik rekkefølge innen ett mål."
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Visningsnavn på denne koblingen."
+        }
+      },
+      "required": [
+        "media_id",
+        "revision",
+        "position",
+        "title"
+      ]
+    },
+    "Medieoriginal": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Medieoriginal",
+      "description": "Uforanderlig utgave. Lokale byte overføres separat. Eksterne adresser gir ingen garanti for historisk innhold.",
+      "x-producer": "Mediebibliotek",
+      "x-consumers": [
+        "Panel",
+        "Import",
+        "Eksport"
+      ],
+      "properties": {
+        "media_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil medie-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Eksakt medierevisjon."
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun for privat foto i denne sesjonen."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Biblioteknavn, ikke historisk tittel."
+        },
+        "saved_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Opprinnelig lagringstid i ms."
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?!\\.{1,2}$)(?=.*\\S)[^/\\\\\\u0000-\\u001f]+(?![\\s\\S])",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun filnavn, aldri en sti."
+        },
+        "mime": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+                "application/pdf",
+                "video/mp4",
+                "video/webm"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kontrollert filtype."
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Byte. Øvre grense her er sikker heltallsrepresentasjon, ikke driftsgrense."
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SHA-256 av originalen."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https://[^/@\\s?#\\\\]+(?:[/?#][^\\s\\\\]*)?(?![\\s\\S])",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun ekstern HTTPS. Valider også adressekomponenter og forby brukerinfo."
+        }
+      },
+      "required": [
+        "media_id",
+        "revision",
+        "session_id",
+        "name",
+        "saved_ms",
+        "filename",
+        "mime",
+        "size_bytes",
+        "digest",
+        "url"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "url": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "mime": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "filename": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "size_bytes": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "digest": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "mime": {
+                "type": "null"
+              },
+              "filename": {
+                "type": "null"
+              },
+              "size_bytes": {
+                "type": "null"
+              },
+              "digest": {
+                "type": "null"
+              },
+              "session_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "session_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "revision": {
+                "const": 1
+              },
+              "mime": {
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mime": {
+                "enum": [
+                  "video/mp4",
+                  "video/webm"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size_bytes": {
+                "maximum": 268435456
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mime": {
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "application/pdf"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "size_bytes": {
+                "maximum": 16777216
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Fotovalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Fotovalg",
+      "description": "Én privat opplasting bundet til avsender, sesjon, fase, forsøk og punkt. Ingen filsti.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon",
+        "Lager"
+      ],
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Kortlevd, validert bilde. Brukes i én vellykket kommentar."
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Bildetekst ved lagring."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Rekkefølge i kommentaren."
+        }
+      },
+      "required": [
+        "upload_id",
+        "title",
+        "position"
+      ]
+    },
+    "Medievalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Medievalg",
+      "description": "Opprett eller lag ny revisjon i prosedyrebiblioteket. Ingen lagring av sesjonsfoto her.",
+      "x-producer": "Editor",
+      "x-consumers": [
+        "Mediebibliotek"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Gjentakelsesvern."
+        },
+        "media_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null ved ny identitet."
+        },
+        "base_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Høyeste tildelte revisjon før endring, null ved ny."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Biblioteknavn."
+        },
+        "upload_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Privat godkjent opplasting."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https://[^/@\\s?#\\\\]+(?:[/?#][^\\s\\\\]*)?(?![\\s\\S])",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun ekstern HTTPS. Valider også adressekomponenter og forby brukerinfo."
+        }
+      },
+      "required": [
+        "request_id",
+        "media_id",
+        "base_revision",
+        "name",
+        "upload_id",
+        "url"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "media_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "base_revision": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "base_revision": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "upload_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "url": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "url": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Mediepakke": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Mediepakke",
+      "description": "Manifest for ZIP. Nøyaktig én oppføring per medieutgave og én binærfil per lokal utgave. HTML er kun for lesing.",
+      "x-producer": "Eksport",
+      "x-consumers": [
+        "Import",
+        "Kontroll"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "2.1"
+          ],
+          "description": "Pakkeversjon."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "templates",
+            "sessions",
+            "media"
+          ],
+          "description": "Type eksport."
+        },
+        "document": {
+          "type": "string",
+          "enum": [
+            "xlsx",
+            "json",
+            "none"
+          ],
+          "description": "template.xlsx, data.json eller ren medieeksport."
+        },
+        "document_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Avtrykk av nøyaktig dokumentfil, ellers null."
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Medieoriginal"
+          },
+          "description": "Tilsvarer alle bindingene, uten ekstra filer."
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rapport"
+          },
+          "description": "Bare i bryggedagspakke. Kontroller filsum; importer aldri HTML."
+        }
+      },
+      "required": [
+        "format",
+        "group",
+        "document",
+        "document_digest",
+        "media",
+        "reports"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "media"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "document": {
+                "const": "none"
+              },
+              "document_digest": {
+                "type": "null"
+              },
+              "media": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "document": {
+                "enum": [
+                  "xlsx",
+                  "json"
+                ]
+              },
+              "document_digest": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "sessions"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "document": {
+                "const": "json"
+              },
+              "document_digest": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "media"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reports": {
+                "maxItems": 0
+              },
+              "media": {
+                "items": {
+                  "properties": {
+                    "session_id": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Vedleggsrad": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Vedleggsrad",
+      "description": "Femte ark. Én rad per prosedyrekobling. Tomme valgfrie celler blir null. Kontroller også mot medieutgaven.",
+      "x-producer": "Excel-adapter",
+      "x-consumers": [
+        "Bibliotek",
+        "Import",
+        "Eksport"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "template",
+            "phase",
+            "point"
+          ],
+          "description": "Eier av raden."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Påkrevd ved phase og point."
+        },
+        "point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bare ved point."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Unik rekkefølge innen ett mål."
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Visningsnavn på denne koblingen."
+        },
+        "media_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil medie-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Eksakt medierevisjon."
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(?!\\.{1,2}$)(?=.*\\S)[^/\\\\\\u0000-\\u001f]+(?![\\s\\S])",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun filnavn, aldri en sti."
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^https://[^/@\\s?#\\\\]+(?:[/?#][^\\s\\\\]*)?(?![\\s\\S])",
+              "maxLength": 8192
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun ekstern HTTPS. Valider også adressekomponenter og forby brukerinfo."
+        }
+      },
+      "required": [
+        "level",
+        "phase_id",
+        "point_id",
+        "position",
+        "title",
+        "media_id",
+        "revision",
+        "filename",
+        "url"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "template"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "phase"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "point"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "url": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "filename": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "filename": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Mediebruk": {
+      "title": "Mediebruk",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Én rad per plassering av en delt medierevisjon, inkludert historisk bruk.",
+      "x-producer": "Lager",
+      "x-consumers": [
+        "Mediebibliotek",
+        "Vedlikehold"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil biblioteknøkkel."
+        },
+        "template_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Brukende planrevisjon, også om skjult."
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "template",
+            "phase",
+            "point"
+          ],
+          "description": "Eier av raden."
+        },
+        "phase_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Påkrevd ved phase og point."
+        },
+        "point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bare ved point."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Unik rekkefølge innen ett mål."
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Visningsnavn på denne koblingen."
+        },
+        "session_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$",
+            "description": "Entydig bryggedag."
+          },
+          "uniqueItems": true,
+          "description": "Alle brygg som er bundet til denne planen."
+        }
+      },
+      "required": [
+        "template_id",
+        "template_revision",
+        "level",
+        "phase_id",
+        "point_id",
+        "position",
+        "title",
+        "session_ids"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "template"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "phase"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "level": {
+                "const": "point"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "point_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Medierad": {
+      "title": "Medierad",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Visning for administrator, ikke en tillatelse til sletting.",
+      "x-producer": "Mediebibliotek",
+      "x-consumers": [
+        "Editor",
+        "Vedlikehold"
+      ],
+      "properties": {
+        "original": {
+          "$ref": "#/$defs/Medieoriginal",
+          "description": "Delt ressurs. Ingen private bilder."
+        },
+        "last_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Høyeste tildelte nummer for denne identiteten, også etter rydding."
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Mediebruk"
+          },
+          "description": "Alle koblinger for denne utgaven. Tom liste betyr ikke i bruk."
+        }
+      },
+      "required": [
+        "original",
+        "last_number",
+        "uses"
+      ],
+      "allOf": [
+        {
+          "properties": {
+            "original": {
+              "properties": {
+                "session_id": {
+                  "type": "null"
+                }
               }
             }
           }

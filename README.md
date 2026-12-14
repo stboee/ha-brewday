@@ -10,12 +10,13 @@ Start with the [Norwegian document map](docs/README.md), [product decisions](doc
 
 - **Prepare a recipe.** Create or edit a brew-day template in Excel or in a large-screen editor. Import existing schema 1.0 JSON templates. Keep phase and step identifiers separate from their execution order.
 - **Run a brew day.** Follow phases, timed steps and timers on a phone, tablet or desktop. Confirm manual steps and record notes as you go.
+- **Open a procedure.** View a versioned photo, PDF, video or external link for a recipe, phase or step. Keep photos taken during brewing with the actual session note. See the [media design](docs/D15.md).
 - **Resume after a restart.** Recover the active session and its history. Elapsed time continues during downtime unless the session was paused. A restart must never count as a manual confirmation.
 - **Review the brew.** Generate a report from the session history, independently of later changes to the template.
 
 ## Storage and maintenance design
 
-A single private SQLite database holds immutable template revisions, session events and downloadable HTML reports. Backups and full restores require verified inactivity. The [maintenance and recovery design](docs/D14.md) links to the [relational model](docs/D14b.md), [transaction rules](docs/D14d.md) and [field inventory](docs/D14e.md). The SQL file is for isolated design checks only.
+A single private SQLite database holds immutable template revisions, session events, original media and downloadable HTML reports. Backups and full restores require verified inactivity. The [maintenance and recovery design](docs/D14.md) links to the [relational model](docs/D14b.md), [transaction rules](docs/D14d.md) and [field inventory](docs/D14e.md). The SQL file is for isolated design checks only.
 
 ## Design goals
 
