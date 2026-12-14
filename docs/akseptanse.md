@@ -6,14 +6,16 @@
 
 | Port | Forløp | Nødvendig bevis |
 |---|---|---|
-| P1 – gjennomgående forsøk | HACS og oppdatering, import av IPL, ren start, to klienter, notat og ordinært punkt, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere | J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket. |
-| P2 – robusthet | A → B → A, samtidig bekreftelse, forfall i nedetid, timerpar, sen og tapt kvittering, feil ved lagring og korrupsjon på kopier | Logg med revisjon, sekvens, riktig forsøk, avvist dobbelteffekt og data før/etter. Dokumentert gjenoppretting av backup. |
-| P3 – bibliotek | Excel → integrasjon → JSON → ny import, også feil ark og ukjent referanse | Sammenlign hele normaliserte modellen. Dokumenter ark, rad, felt og at biblioteket er uendret ved feil. |
-| P4 – betjening | Gjennomfør kjerneflyt på telefon, nettbrett og PC, test stor editor og gammel klient | Operatørens observasjoner og skjermbilder i begge tema, verifiser at én klient aldri svarer på feil forsøk. |
-| P5 – rapport | Gjentatte forsøk, pause, tidsskifte, avbrudd, restart, historikk og rapportfeil | Sammenlign tabeller, tidsregel og innhold med hendelsene. En annen journal må ikke endres. |
+| P1 – gjennomgående forsøk | HACS og oppdatering, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere | J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket. |
+| P2 – robusthet | A → B → A, samtidig bekreftelse, forfall i nedetid, timerpar, sen og tapt kvittering, feil ved lagring, sikker reparasjon, avbrutt tilbakeføring og korrupsjon på kopier | Logg med revisjon, sekvens, riktig forsøk, avvist dobbelteffekt og data før/etter. Dokumentert gjenoppretting av backup. |
+| P3 – bibliotek | Excel → integrasjon → JSON → ny import, også feil ark, ukjent referanse, 40 timere og samlet flytting av historikk | Sammenlign hele normaliserte modellen. Dokumenter ark, rad, felt og at biblioteket er uendret ved feil. |
+| P4 – betjening | Gjennomfør kjerneflyt på telefon, nettbrett og PC, test stor editor, Teknisk og gammel klient | Operatørens observasjoner og skjermbilder i begge tema, verifiser at én klient aldri svarer på feil forsøk. |
+| P5 – rapport | Gjentatte forsøk, pause, tidsskifte, avbrudd, restart, historikk, rapportfeil og administrativ sletting på testkopier | Sammenlign tabeller, tidsregel og innhold med hendelsene. En annen journal må ikke endres. |
 | Før produksjonsvalg | Ren utpakking, HACS-installasjon og oppdatering, tilbakeføring, langtidsprøve og hel bryggedag | Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning. |
 
 **Kontroll av tidsprøve:** Sett en testklokke 463 s før forfall, les journalens siste kvitterte sekvens og noter kommentaren. Avanser 126 s uten motor. Ved ny oppstart forventes 337 s til samme punkt, lik sesjons-ID, forsøk, kommentar og én ny gjenoppretting, ingen systemknapp. Gjenta med pause, etter forfall og med to samtidige klienttilkoblinger. I reell HA brukes faktisk målt intervall og hele tidsstempler med ±1 s visningsavrunding, ikke en antatt omstartslengde.
+
+**Vern ved administrasjon:** Bruk to syntetiske avsluttede brygg med samme template og et tredje aktivt. Vis at aktive brygg sperrer endrende vedlikehold. Etter avslutning: sammenlign ID-er, revisjoner, antall og sjekksummer før og etter hvert tiltak. Slett en rapport, kjør reparasjon og bekreft at den ikke gjenoppstår. Slett så templaten, regenerer fra historikk, og slett til slutt bare én sesjon. Prøv tilbakeføring i en tom isolert installasjon. Bevar originalen.
 
 **Bevis per prøve:** Krav-ID, test-ID, implementasjonsreferanse ved commit, testversjon, miljø, dato, forventet og faktisk resultat, status, operatør og lenke til anonymisert bevis. Før egne resultater for automatisert og manuell prøve. En feil krever ny prøve; fravær av bevis er åpent. Ikke lagre reelle bryggelogger i offentlig Git.
 

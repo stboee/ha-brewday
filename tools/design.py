@@ -1,7 +1,9 @@
-"""Validate the AP1 design sources and render the Norwegian review tables. No HA required."""
+"""Validate the design sources and render the Norwegian review tables. No HA required."""
 import argparse
 import json
 import re
+import sqlite3
+from contextlib import closing
 from collections import Counter
 from pathlib import Path
 
@@ -38,7 +40,7 @@ def validate(req, old, schema):
     for ref in re.findall(r'"\$ref": "(.*?)"', json.dumps(schema, ensure_ascii=False)):
         require(ref.startswith("#/$defs/") and ref[8:] in models, ref)
     rows, rules = old["rader"], req["krav"]
-    require(req["status"] == "forslag", "AP1 er ikke produktakseptanse")
+    require(req["versjon"] == "AP2-1" and req["status"] == "forslag", "Ingen produktakseptanse")
     require(Counter(x["doc"] for x in rows) == {0: 20, 1: 184, 2: 104, 3: 34}, "Kildetall")
     require(len({x["id"] for x in rows}) == 342, "Kilde-ID")
     ids = {r["id"] for r in rules}
@@ -55,6 +57,18 @@ def validate(req, old, schema):
         require(rule["kontrakter"] or key.startswith("L"), key)
         require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
         require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
+    require(not any(x["valg"] == "A" for x in rows), "AP2: uavklart kilderad")
+    require("K05" in next(x["til"] for x in rows if x["id"] == "NR-CMD-011"), "Dobbelttrykk")
+    require(set(models["Svar"]["properties"]["result"]["enum"]) ==
+            set(models["Data"]["properties"]["outcome"]["anyOf"][0]["enum"]), "Loggutfall")
+    actions = set(models["Kommando"]["properties"]["action"]["enum"])
+    allowed = set(models["Visning"]["properties"]["allowed"]["items"]["enum"])
+    logged = set(models["Data"]["properties"]["command"]["anyOf"][0]["enum"])
+    require(actions | {"report"} == allowed and logged == allowed | {"start"}, "Handlinger")
+    require("confirm" in actions and "confirm_early" not in allowed, "Én bekreftelseshandling")
+    for key in ("action", "group"):
+        require(models["Vedlikehold"]["properties"][key] == models["Tiltaksplan"]["properties"][key],
+                "Vedlikehold og Tiltaksplan: " + key)
 
 
 def check_reference(old, root):
@@ -86,7 +100,8 @@ def human(prop):
     if "enum" in prop:
         return ", ".join(f"`{item}`" for item in prop["enum"])
     if prop["type"] == "array":
-        return ("1…n × " if prop.get("minItems") else "0…n × ") + human(prop["items"])
+        limit = str(prop.get("minItems", 0)) + "…n × "
+        return limit + human(prop["items"]) + (" (unike)" if prop.get("uniqueItems") else "")
     labels = {"boolean": "ja/nei", "integer": "heltall", "string": "tekst"}
     details = [labels[prop["type"]]]
     for field, prefix in (("minimum", "≥"), ("maximum", "≤"), ("maxLength", "maks tegn: "), ("pattern", "mønster: ")):
@@ -96,8 +111,37 @@ def human(prop):
 
 
 def page(title, source):
-    return (f"# {title}\n\n[Dokumentkart](README.md) · **Forslag, AP1** · "
+    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP2-1 · til gjennomgang** · "
             f"[Datakilde](../spec/{source}) · Generert, ikke rediger tabellen direkte.\n\n")
+
+
+def storage_page():
+    """Use the executable design as the source for names, types and constraints."""
+    body = page("D14a – SQLite-tabeller og nøkler", "storage.sql")
+    body += ("Les [D14](D14.md) for transaksjoner, sletting og livsløp. PK viser plass i primærnøkkelen. "
+             "Se SQL-kilden for fullstendige CHECK-vilkår og indekser.\n\n")
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.executescript((SPEC / "storage.sql").read_text(encoding="utf8"))
+        require(db.execute("PRAGMA foreign_keys").fetchone() == (1,), "Fremmednøkler ikke aktive")
+        require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "Ugyldig skjema")
+        require(not db.execute("PRAGMA foreign_key_check").fetchall(), "Brutt referanse")
+        body += "Dataversjon: " + str(db.execute("PRAGMA user_version").fetchone()[0]) + ".\n"
+        for (name,) in db.execute("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name"):
+            body += f"\n## {name}\n\n"
+            links = {}
+            for fk, _, parent, src, dst, _, delete, _ in db.execute(
+                    "SELECT * FROM pragma_foreign_key_list(?) ORDER BY id, seq", (name,)):
+                links.setdefault(src, []).append(f"FK{fk + 1}: {parent}.{dst} · {delete}")
+            body += table(["Felt", "Type", "Null tillatt", "PK", "Standard", "Referanse · ved sletting"], [
+                (f"`{col}`", typ, "Nei" if mandatory or pk else "Ja", pk or "–",
+                 default if default is not None else "–", "; ".join(links.get(col, [])) or "–")
+                for _, col, typ, mandatory, default, pk in
+                db.execute("SELECT * FROM pragma_table_info(?) ORDER BY cid", (name,))])
+            for kind, key in db.execute("SELECT type,name FROM sqlite_schema WHERE tbl_name=? "
+                                        "AND type!='table' AND sql IS NOT NULL ORDER BY type,name", (name,)):
+                label = {"index": "Indeks", "trigger": "Utløser"}[kind]
+                body += f"\n- {label}: `{key}`\n"
+    return body
 
 
 def render(req, old, schema):
@@ -119,7 +163,7 @@ def render(req, old, schema):
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
     content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
-                "produktbevis i AP1.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
+                "produktbevis i AP2.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
                 "tilfelle, ikke en kjørt test. Se [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
         content += f"## {module}\n\n"
@@ -137,7 +181,8 @@ def render(req, old, schema):
     content += ("Alle nøkler er påkrevd, også ved tillatt null. Ukjente felt avvises. Tall er ikke tekst. "
                 "Hver kontrakt arver retning fra overskriften. Velg navngitt definisjon under `$defs`, "
                 "ikke hele roten. Tabellen viser feltene, mens betingede krav i skjemaet og "
-                "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md).\n\n")
+                "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md) · "
+                "[lagring og vedlikehold](D14.md).\n\n")
     for name, model in schema["$defs"].items():
         content += f"## {name}\n\n**{model['x-producer']} → {', '.join(model['x-consumers'])}**. {model['description']}\n\n"
         content += table(["Felt", "Type/grense", "Betydning"], [
@@ -160,6 +205,7 @@ def render(req, old, schema):
             (f"[{x['id']}]({url}#L{x['line']})", x["title"], x["valg"], ", ".join(x["til"]) or "–", x["grunn"])
             for x in rows if x["doc"] == index])
     pages["revisjon"] = content
+    pages["D14a"] = storage_page()
     return {DOC / (name + ".md"): body for name, body in pages.items()}
 
 

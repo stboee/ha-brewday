@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "HA Brewday · D06 · forslag 1",
+  "title": "HA Brewday · D06 · AP2-1",
   "description": "Velg eksplisitt rot med #/$defs/<navn> ved validering. Ingen generisk melding godtas.",
   "not": {},
   "$defs": {
@@ -100,7 +100,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1440,
-          "description": "Plan i hele minutter, null tillatt."
+          "description": "Plan i hele minutter. 0 er tillatt, ikke JSON-null."
         },
         "items": {
           "type": "array",
@@ -519,10 +519,9 @@
             "create",
             "save",
             "duplicate",
-            "delete",
             "import"
           ],
-          "description": "Opprett, lagre, kopier, slett eller importer validert kandidat."
+          "description": "Lagre eller opprett. All sletting følger Vedlikehold."
         },
         "request_id": {
           "type": "string",
@@ -618,7 +617,6 @@
             "properties": {
               "operation": {
                 "enum": [
-                  "delete",
                   "duplicate"
                 ]
               }
@@ -691,7 +689,6 @@
               "operation": {
                 "enum": [
                   "save",
-                  "delete",
                   "duplicate"
                 ]
               }
@@ -742,12 +739,22 @@
           "minimum": 1,
           "maximum": 2147483647,
           "description": "Forventet lagret revisjon, kontrolleres på nytt."
+        },
+        "draft_choice": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "saved",
+            "discarded"
+          ],
+          "description": "Ingen kladd, vellykket lagring eller uttrykkelig forkast. Avbryt sender ingen Start."
         }
       },
       "required": [
         "request_id",
         "template_id",
-        "template_revision"
+        "template_revision",
+        "draft_choice"
       ]
     },
     "Kommando": {
@@ -784,7 +791,6 @@
             "next",
             "back",
             "confirm",
-            "confirm_early",
             "note",
             "end",
             "emergency_end"
@@ -828,7 +834,7 @@
               "type": "null"
             }
           ],
-          "description": "Kun for kommentar eller bekreftelse."
+          "description": "Ved confirm: forventet neste manuelle punkt fra Visning, ikke fritt valg. Ved note: valgt kommentarmål."
         },
         "note": {
           "anyOf": [
@@ -845,7 +851,7 @@
         },
         "confirmed": {
           "type": "boolean",
-          "description": "Bekreft konsekvens; gir aldri autorisasjon alene."
+          "description": "Konsekvensdialog for bl.a. tilbake og slutt. Alltid false ved punktbekreftelse."
         }
       },
       "required": [
@@ -870,7 +876,6 @@
                   "next",
                   "back",
                   "confirm",
-                  "confirm_early",
                   "note",
                   "end"
                 ]
@@ -929,8 +934,7 @@
             "properties": {
               "action": {
                 "enum": [
-                  "confirm",
-                  "confirm_early"
+                  "confirm"
                 ]
               }
             },
@@ -947,6 +951,9 @@
               },
               "note": {
                 "type": "null"
+              },
+              "confirmed": {
+                "const": false
               }
             }
           }
@@ -985,7 +992,6 @@
               "action": {
                 "enum": [
                   "back",
-                  "confirm_early",
                   "end",
                   "emergency_end"
                 ]
@@ -1025,10 +1031,10 @@
           "enum": [
             "applied",
             "rejected",
-            "duplicate",
+            "ignored",
             "failed"
           ],
-          "description": "Duplikat peker til opprinnelig effekt og revisjon. Ikke iverksett handling på nytt."
+          "description": "Opprinnelig utfall. ignored betyr Ignorert dobbelttrykk."
         },
         "resource_id": {
           "anyOf": [
@@ -1065,6 +1071,10 @@
             }
           ],
           "description": "Null ved vellykket effekt, påkrevd ved avvist eller feilet."
+        },
+        "replayed": {
+          "type": "boolean",
+          "description": "True når det opprinnelige resultatet returneres ved identisk ny sending."
         }
       },
       "required": [
@@ -1072,7 +1082,8 @@
         "result",
         "resource_id",
         "revision",
-        "error"
+        "error",
+        "replayed"
       ],
       "allOf": [
         {
@@ -1080,7 +1091,8 @@
             "properties": {
               "result": {
                 "enum": [
-                  "applied"
+                  "applied",
+                  "ignored"
                 ]
               }
             },
@@ -1223,7 +1235,9 @@
       "x-consumers": [
         "Gjenlesing",
         "Rapport",
-        "Drift"
+        "Drift",
+        "Eksport",
+        "Import"
       ],
       "properties": {
         "schema_version": {
@@ -1428,6 +1442,11 @@
                     "not": {
                       "type": "null"
                     }
+                  },
+                  "template_name": {
+                    "not": {
+                      "type": "null"
+                    }
                   }
                 }
               }
@@ -1483,6 +1502,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1552,6 +1574,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "template_name": {
+                    "type": "null"
                   }
                 }
               },
@@ -1618,6 +1643,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "template_name": {
+                    "type": "null"
                   }
                 }
               }
@@ -1673,6 +1701,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1731,6 +1762,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1807,6 +1841,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -1886,6 +1923,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "template_name": {
+                    "type": "null"
                   }
                 }
               },
@@ -1963,6 +2003,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2044,6 +2087,9 @@
                     "not": {
                       "type": "null"
                     }
+                  },
+                  "template_name": {
+                    "type": "null"
                   }
                 }
               },
@@ -2116,6 +2162,9 @@
                   },
                   "version": {
                     "type": "null"
+                  },
+                  "template_name": {
+                    "type": "null"
                   }
                 }
               }
@@ -2171,6 +2220,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2229,6 +2281,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2289,6 +2344,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2355,6 +2413,9 @@
                     "type": "null"
                   },
                   "version": {
+                    "type": "null"
+                  },
+                  "template_name": {
                     "type": "null"
                   }
                 }
@@ -2443,7 +2504,7 @@
               "enum": [
                 "applied",
                 "rejected",
-                "duplicate",
+                "ignored",
                 "failed"
               ]
             },
@@ -2451,7 +2512,7 @@
               "type": "null"
             }
           ],
-          "description": "Utfallet ved operator_action."
+          "description": "Ved faktisk brukertrykk. ignored betyr sperret dobbelttrykk. Ny sending gir ikke ny rad."
         },
         "command": {
           "anyOf": [
@@ -2464,7 +2525,6 @@
                 "next",
                 "back",
                 "confirm",
-                "confirm_early",
                 "note",
                 "end",
                 "emergency_end",
@@ -2526,6 +2586,19 @@
             }
           ],
           "description": "Kjørende integrasjonsversjon ved start og gjenoppretting."
+        },
+        "template_name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Visningsnavnet ved start, uavhengig av biblioteket."
         }
       },
       "required": [
@@ -2539,7 +2612,8 @@
         "reason",
         "delayed",
         "timezone",
-        "version"
+        "version",
+        "template_name"
       ]
     },
     "Gjenoppretting": {
@@ -2809,7 +2883,6 @@
               "next",
               "back",
               "confirm",
-              "confirm_early",
               "note",
               "end",
               "emergency_end",
@@ -2817,6 +2890,19 @@
             ]
           },
           "description": "Tillatte handlinger, aldri en erstatning for kontroll ved mottak."
+        },
+        "confirm_point_id": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Første åpne manuelle punkt i forsøket. Null uten mål. Sjekk også allowed."
         }
       },
       "required": [
@@ -2833,7 +2919,30 @@
         "points",
         "timers",
         "last_note",
-        "allowed"
+        "allowed",
+        "confirm_point_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "allowed": {
+                "contains": {
+                  "const": "confirm"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confirm_point_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "Tidslinje": {
@@ -3005,7 +3114,9 @@
       "x-producer": "Rapportmotor",
       "x-consumers": [
         "Panel",
-        "Arkiv"
+        "Arkiv",
+        "Lager",
+        "Eksport"
       ],
       "properties": {
         "report_id": {
@@ -3337,6 +3448,2034 @@
         "phase_id",
         "next_due_ms",
         "confirmation_due"
+      ]
+    },
+    "Rapportvalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Rapportvalg",
+      "description": "Manuell bestilling. Automatisk sluttrapport bestilles internt.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Ny nøkkel per brukerhandling, samme nøkkel ved ny sending."
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil sesjons-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet revisjon."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "ordinary",
+            "historical"
+          ],
+          "description": "Pågående brygg eller ny gjengivelse av lukket journal."
+        }
+      },
+      "required": [
+        "request_id",
+        "session_id",
+        "revision",
+        "type"
+      ]
+    },
+    "Sluttvisning": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Sluttvisning",
+      "description": "Etter varig avslutning. Samme sesjon også etter feil.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil sesjons-ID."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet revisjon."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "ended",
+            "unfinished"
+          ],
+          "description": "Hvordan brygget ble avsluttet."
+        },
+        "report_state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "ready",
+            "failed",
+            "removed",
+            "absent"
+          ],
+          "description": "Automatisk sluttbestilling, inkludert bevisst slettet eller ikke bestilt ved import."
+        },
+        "report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rapport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun ferdig rapport."
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Feil"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Feil når genereringen har feilet."
+        }
+      },
+      "required": [
+        "session_id",
+        "revision",
+        "status",
+        "report_state",
+        "report",
+        "error"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "report_state": {
+                "enum": [
+                  "ready"
+                ]
+              }
+            },
+            "required": [
+              "report_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "report": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "report_state": {
+                "enum": [
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "report_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "report": {
+                "type": "null"
+              },
+              "error": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "report_state": {
+                "enum": [
+                  "pending",
+                  "removed",
+                  "absent"
+                ]
+              }
+            },
+            "required": [
+              "report_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "report": {
+                "type": "null"
+              },
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Templaterevisjon": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Templaterevisjon",
+      "description": "Navn og innhold lagres sammen; ved gjenoppretting opprettes ny revisjon.",
+      "x-producer": "Bibliotek",
+      "x-consumers": [
+        "Lager",
+        "Panel",
+        "Eksport",
+        "Import"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil biblioteknøkkel."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Positiv revisjon per template."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Bibliotekets visningsnavn."
+        },
+        "saved_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix-tid i millisekunder."
+        },
+        "plan": {
+          "$ref": "#/$defs/Template",
+          "description": "Hele den validerte planen."
+        }
+      },
+      "required": [
+        "template_id",
+        "revision",
+        "name",
+        "saved_ms",
+        "plan"
+      ]
+    },
+    "Sesjonspakke": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Sesjonspakke",
+      "description": "Kun lukket historikk. Første hendelse bærer planen. Kontroller rekkefølge og terminal hendelse i tillegg.",
+      "x-producer": "Eksport",
+      "x-consumers": [
+        "Import"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil sesjons-ID."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "ended",
+            "unfinished"
+          ],
+          "description": "Må samsvare med siste hendelse."
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hendelse"
+          },
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/Hendelse"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "started"
+                    },
+                    "seq": {
+                      "const": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Alle hendelser i sekvensorden. Først started, sist finished, aborted eller interrupted i samsvar med status. Ingen handling utføres under import."
+        }
+      },
+      "required": [
+        "session_id",
+        "status",
+        "events"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "events": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "finished"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ended"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "events": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "aborted"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unfinished"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "events": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "interrupted"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Innstillinger": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Innstillinger",
+      "description": "Bare bryggepreferanser. Ingen HA-konfigurasjon.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Lager",
+        "Panel",
+        "Import",
+        "Eksport"
+      ],
+      "properties": {
+        "default_keep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forslag til antall ved manuell rapportopprydding, standard 100. Ingen automatikk."
+        }
+      },
+      "required": [
+        "default_keep"
+      ]
+    },
+    "Driftsmelding": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Driftsmelding",
+      "description": "Skjermet driftslogg uten hemmeligheter.",
+      "x-producer": "Drift",
+      "x-consumers": [
+        "Panel",
+        "Lager",
+        "Eksport"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Unik meldingsnøkkel."
+        },
+        "at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix-tid i millisekunder."
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "description": "Alvorlighet."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Ansvarlig modul."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Lesbar driftsinformasjon."
+        },
+        "resolved_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Rettet tidspunkt, ellers null."
+        }
+      },
+      "required": [
+        "message_id",
+        "at_ms",
+        "level",
+        "source",
+        "message",
+        "resolved_ms"
+      ]
+    },
+    "Utveksling": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Utveksling",
+      "description": "JSON for bibliotek med revisjoner, avsluttede sesjoner eller innstillinger. Én kategori per pakke. Kontroller også eksakt filsum ved mottak.",
+      "x-producer": "Eksport",
+      "x-consumers": [
+        "Import"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ],
+          "description": "Versjon for denne overføringen."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "templates",
+            "sessions",
+            "settings"
+          ],
+          "description": "Pakkeinnhold."
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Templaterevisjon"
+          },
+          "description": "Valgte revisjoner eller tom liste."
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Sesjonspakke"
+          },
+          "description": "Valgte sesjoner eller tom liste."
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Innstillinger"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Bare ved settings."
+        }
+      },
+      "required": [
+        "format",
+        "group",
+        "templates",
+        "sessions",
+        "settings"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "templates": {
+                "minItems": 1
+              },
+              "sessions": {
+                "maxItems": 0
+              },
+              "settings": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "sessions"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "templates": {
+                "maxItems": 0
+              },
+              "sessions": {
+                "minItems": 1
+              },
+              "settings": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "settings"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "templates": {
+                "maxItems": 0
+              },
+              "sessions": {
+                "maxItems": 0
+              },
+              "settings": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Kopimanifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Kopimanifest",
+      "description": "Beskriver én ferdig kontrollert databasekopi, ikke en delvis eksport.",
+      "x-producer": "Lager",
+      "x-consumers": [
+        "Drift",
+        "Panel",
+        "Import"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ],
+          "description": "Versjon for denne overføringen."
+        },
+        "backup_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Kopi-ID."
+        },
+        "created_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix-tid i millisekunder."
+        },
+        "data_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "SQLite user_version."
+        },
+        "integration_version": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Påkrevd kodekontroll ved tilbakeføring."
+        },
+        "active_session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Varsle hvis kopien inneholder aktivt brygg."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Antall byte i databasekopien."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256, små heksadesimale tegn."
+        }
+      },
+      "required": [
+        "format",
+        "backup_id",
+        "created_ms",
+        "data_version",
+        "integration_version",
+        "active_session_id",
+        "size_bytes",
+        "digest"
+      ]
+    },
+    "Overføring": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Overføring",
+      "description": "Autorisert eksport. Ett objekt, eksplisitt utvalg eller alt etter kategori. Ingen stier.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Eksport"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Ny nøkkel per brukerhandling, samme nøkkel ved ny sending."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "templates",
+            "sessions",
+            "reports",
+            "journal",
+            "settings",
+            "messages",
+            "backup"
+          ],
+          "description": "Hva som skal lastes ned."
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          },
+          "uniqueItems": true,
+          "description": "Valgte objekt-ID-er. Tom liste bare ved angitt samlet operasjon."
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "json",
+            "xlsx",
+            "html",
+            "jsonl",
+            "sqlite"
+          ],
+          "description": "Innholdsformat. Flere HTML-rapporter pakkes samlet."
+        }
+      },
+      "required": [
+        "request_id",
+        "group",
+        "ids",
+        "format"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "json",
+                  "xlsx"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "sessions",
+                  "settings",
+                  "messages"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "json"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "reports"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "html"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "journal"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "jsonl"
+              },
+              "ids": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "const": "sqlite"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup",
+                  "settings",
+                  "messages"
+                ]
+              }
+            },
+            "required": [
+              "group"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "xlsx"
+                ]
+              }
+            },
+            "required": [
+              "format"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Vedlikehold": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Vedlikehold",
+      "description": "Kontroll og forhåndsvisning er uten endring av brukerdata. Gjennomføring krever gyldig, bundet plan. Ingen fri SQL.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Drift"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Ny nøkkel per brukerhandling, samme nøkkel ved ny sending."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "check",
+            "repair",
+            "delete",
+            "prune",
+            "reset",
+            "import",
+            "verify_backup",
+            "restore",
+            "revert"
+          ],
+          "description": "Kontroll, sikker reparasjon, sletting, behold X, nullstilling, import, kopikontroll, full tilbakeføring eller ny templaterevisjon."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "templates",
+            "sessions",
+            "reports",
+            "messages",
+            "settings",
+            "backup",
+            "system"
+          ],
+          "description": "Nøyaktig én gruppe. system er hele bryggelageret."
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,100}$"
+          },
+          "uniqueItems": true,
+          "description": "Valgte objekt-ID-er. Tom liste bare ved angitt samlet operasjon."
+        },
+        "keep": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "X kun for prune."
+        },
+        "source_revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Revisjonen som skal hentes tilbake ved revert."
+        },
+        "upload_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Privat, tidsavgrenset og operatørbundet opplasting."
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "preview",
+            "apply"
+          ],
+          "description": "Hent konsekvenser eller utfør vist plan."
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Utstedt av tjeneren ved forhåndsvisning."
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "Særskilt bekreftelse ved gjennomføring."
+        }
+      },
+      "required": [
+        "request_id",
+        "action",
+        "group",
+        "ids",
+        "keep",
+        "source_revision",
+        "upload_id",
+        "stage",
+        "plan_id",
+        "confirmed"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "repair"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "delete"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "reports"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "prune"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "reports"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "reset"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "reports",
+                  "messages",
+                  "settings",
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "import"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "settings"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "verify_backup"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "restore"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "revert"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "verify_backup"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stage": {
+                "const": "preview"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "preview"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmed": {
+                "const": false
+              },
+              "plan_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "apply"
+                ]
+              }
+            },
+            "required": [
+              "stage"
+            ]
+          },
+          "then": {
+            "properties": {
+              "confirmed": {
+                "const": true
+              },
+              "plan_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "delete"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "revert"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "source_revision": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "repair",
+                  "reset",
+                  "prune",
+                  "import",
+                  "verify_backup",
+                  "restore"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "prune"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "keep": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "repair",
+                  "reset",
+                  "delete",
+                  "import",
+                  "verify_backup",
+                  "restore",
+                  "revert"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "keep": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "repair",
+                  "reset",
+                  "delete",
+                  "import",
+                  "verify_backup",
+                  "restore",
+                  "prune"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source_revision": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "import",
+                  "verify_backup",
+                  "restore"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "upload_id": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "repair",
+                  "reset",
+                  "delete",
+                  "prune",
+                  "revert"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "upload_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Funn": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Funn",
+      "description": "Et tiltak kan være manuelt selv når andre kan utføres automatisk.",
+      "x-producer": "Drift",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Stabil funn- eller tiltakskode."
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Berørt objekt, null ved generell kontroll."
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "proposed",
+            "repaired",
+            "manual",
+            "blocked",
+            "failed",
+            "unchanged",
+            "applied"
+          ],
+          "description": "Resultat for dette objektet."
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Beskriv årsak, konsekvens eller nødvendig handling."
+        }
+      },
+      "required": [
+        "code",
+        "target",
+        "state",
+        "detail"
+      ]
+    },
+    "Tiltaksplan": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Tiltaksplan",
+      "description": "Resultat før og etter. Svar bærer kvittering ved gjennomføring. Ny kontroll gir nye funn.",
+      "x-producer": "Drift",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Ny nøkkel per brukerhandling, samme nøkkel ved ny sending."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "check",
+            "repair",
+            "delete",
+            "prune",
+            "reset",
+            "import",
+            "verify_backup",
+            "restore",
+            "revert"
+          ],
+          "description": "Kontroll, sikker reparasjon, sletting, behold X, nullstilling, import, kopikontroll, full tilbakeføring eller ny templaterevisjon."
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "templates",
+            "sessions",
+            "reports",
+            "messages",
+            "settings",
+            "backup",
+            "system"
+          ],
+          "description": "Nøyaktig én gruppe. system er hele bryggelageret."
+        },
+        "plan_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kun når hele planen kan godkjennes."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Antall berørte objekt, også følgeobjekt."
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Logisk omfang, null hvis ukjent."
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Funn"
+          },
+          "description": "Berørte objekt, tiltak og avvik."
+        }
+      },
+      "required": [
+        "request_id",
+        "action",
+        "group",
+        "plan_id",
+        "count",
+        "size_bytes",
+        "findings"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "repair"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "delete"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "reports"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "prune"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "reports"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "reset"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "reports",
+                  "messages",
+                  "settings",
+                  "system"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "import"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates",
+                  "sessions",
+                  "settings"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "verify_backup"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "restore"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "backup"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "revert"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "group": {
+                "enum": [
+                  "templates"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "check",
+                  "verify_backup"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "plan_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Lagerstatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Lagerstatus",
+      "description": "Leses sammen med Kontroll, Arkiv og Visning. Utilgjengelig lager gir Feil, ikke tomme summer.",
+      "x-producer": "Lager",
+      "x-consumers": [
+        "Drift",
+        "Panel"
+      ],
+      "properties": {
+        "active_session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Aktiv sesjon, ellers null."
+        },
+        "last_seq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sist lagret sekvens for aktiv sesjon."
+        },
+        "last_restore": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hendelse"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Siste state_restored i denne sesjonen."
+        },
+        "database_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Fysisk størrelse på hovedfilen."
+        },
+        "last_backup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kopimanifest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sist verifiserte egen kopi. Null hvis ingen kopi er kontrollert."
+        }
+      },
+      "required": [
+        "active_session_id",
+        "last_seq",
+        "last_restore",
+        "database_bytes",
+        "last_backup"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "active_session_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "last_seq": {
+                "type": "null"
+              },
+              "last_restore": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "last_seq": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "last_restore": {
+              "if": {
+                "type": "object"
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "const": "state_restored"
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     }
   }

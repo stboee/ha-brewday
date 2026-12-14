@@ -4,7 +4,7 @@ HA Brewday is a planned Home Assistant integration for planning, running and doc
 
 **Status: requirements and design review.** No integration or HACS release is available yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
-Start with the [Norwegian document map](docs/README.md), [decisions for review](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [project status](docs/D13.md) for reproducible design checks.
+Start with the [Norwegian document map](docs/README.md), [product decisions](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [project status](docs/D13.md) for reproducible design checks.
 
 ## Planned workflow
 
@@ -12,6 +12,10 @@ Start with the [Norwegian document map](docs/README.md), [decisions for review](
 - **Run a brew day.** Follow phases, timed steps and timers on a phone, tablet or desktop. Confirm manual steps and record notes as you go.
 - **Resume after a restart.** Recover the active session and its history. Elapsed time continues during downtime unless the session was paused. A restart must never count as a manual confirmation.
 - **Review the brew.** Generate a report from the session history, independently of later changes to the template.
+
+## Storage and maintenance design
+
+The planned integration owns a single private SQLite database for templates, session events and reports. Excel, JSON, JSONL and HTML are exchange formats. See the [maintenance and recovery design](docs/D14.md), [generated table reference](docs/D14a.md) and [proposed user workflow](docs/D09.md). The SQL file is for isolated design checks only.
 
 ## Design goals
 

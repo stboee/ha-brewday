@@ -1,16 +1,16 @@
 # HA Brewday · dokumentkart
 
-**Arbeidspakke 1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**Arbeidspakke 2 · AP2-1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
-Begynn med [de konkrete valgene i D01](D01.md), deretter [funn i gammel motor](funn.md) og [sesjonsforløp](D05.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
+Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [sesjonsforløp](D05.md) og [lagring og vedlikehold](D14.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
 
 | ID | Dokument / ansvar | Status og grunnlag |
 |---|---|---|
 | D00 | Dette kartet · felles | Styrer leserekkefølge og kildeansvar |
-| D01 | [Mål og beslutninger](D01.md) · produkteier | Vedtatte rammer og åpne forslag |
+| D01 | [Mål og beslutninger](D01.md) · produkteier | Valg A1–A4, avgrensning og gjenstående gjennomgang |
 | D02 | [Funksjonelle krav](D02.md) · operatør og motor | Avledet forslag fra [krav og prøver](../spec/requirements.yaml) |
 | D03 | [Tekniske krav](D03.md) · lager, HA og leveranse | Samme kilde som D02 |
-| D04 | [Systemarkitektur](D04.md) · hele integrasjonen | Foreslått ansvarsdeling, risiko og alternativer |
+| D04 | [Systemarkitektur](D04.md) · hele integrasjonen | Valgt lager, foreslått ansvarsdeling og risiko |
 | D05 | [Detaljdesign](D05.md) · sesjon og lager | Avgrenset til kritisk forløp; les sammen med D06 |
 | D06 | [Datamodell og modulkontrakter](D06.md) · alle moduler | Avledet fra [JSON Schema](../spec/contracts.schema.json) |
 | D07 | [Template, Excel og tid](D07.md) · bibliotek og motor | Formatforslag, bruker D06 |
@@ -20,6 +20,8 @@ Begynn med [de konkrete valgene i D01](D01.md), deretter [funn i gammel motor](f
 | D11 | Installasjon og vedlikehold · HA | Utsettes til prøvd installasjon; rammer i D08 |
 | D12 | Brukerveiledning · operatør | Utsettes til brukerflyt kan demonstreres |
 | D13 | [Status og overlevering](D13.md) · prosjekt | Faktisk leveranse og neste beslutningspunkt |
+| D14 | [Lagring, vedlikehold og gjenoppretting](D14.md) · lager og drift | Detaljdesign med regler for import, backup, reparasjon og sletting |
+| D14a | [Tabeller og nøkler](D14a.md) · lager | Genereres fra [SQLite-skjemaet](../spec/storage.sql) |
 
 **Sporbarhet:** [342 opprinnelige krav med vurdering](revisjon.md) fra [kilderegister](../spec/crosswalk.yaml). [Kontroll mot faktisk løsning](funn.md). Kilder fra gammelt prosjekt er historisk grunnlag, ikke bindende for integrasjonen. Eksterne lenker til kilder krever nett. Lokale tabeller kan leses uten nett.
 

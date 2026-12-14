@@ -1,4 +1,4 @@
-// AP1 observations only. Execute only with trusted, pinned upstream sources.
+// Reference observations only. Execute only with trusted, pinned upstream sources.
 "use strict";
 const {readFileSync} = require("node:fs");
 const {join} = require("node:path");
@@ -22,6 +22,16 @@ const {setupTemplate, startReference, commandPipeline, flow, runFunction} =
   vm.runInNewContext(helpers + "\n({setupTemplate,startReference,commandPipeline,flow,runFunction})",
     {vm,byId,template,Buffer,URL,console,setTimeout,clearTimeout});
 setupTemplate();
+const clicks = new Map();
+const normalize = byId.get("bb0e083a30bb30ea").func;
+for (const [ms, button, duplicate] of [[0, "Bekreft fasepunkt", false], [65, "Bekreft fasepunkt", true],
+    [88, "Lagre kommentar", false], [1999, "Bekreft fasepunkt", true], [2000, "Bekreft fasepunkt", false]]) {
+  const msg = vm.runInNewContext("(function(){"+normalize+"})()", {
+    msg: {dashboard_button:button}, flow:clicks, Date:{now:()=>50000+ms}
+  });
+  assert.equal(msg.button_duplicate, duplicate);
+}
+console.log("Samme knapp: 65 og 1999 ms ignorert, 2000 ms godtatt. Annen knapp ved 88 ms godtatt.");
 const edit = commandPipeline(runFunction("d17phasecfg00002", {phase_id:"01",property:"duration_min",payload:"42"}));
 assert.equal(edit.brew.state.template_dirty, true);
 assert.equal(edit.brew.state.template.phases[0].duration_min, 42);

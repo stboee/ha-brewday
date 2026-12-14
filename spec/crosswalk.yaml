@@ -803,10 +803,11 @@ rader:
     title: To trykk på samme dashboardknapp innen 2000 ms skal behandles som dobbelttrykk. Det andre trykket skal ignoreres
       og logges som `button_ignored`.
     doc: 1
-    valg: R
+    valg: V
     til:
-      - K02
-    grunn: To sekunder skiller verken retry fra nytt trykk eller klienter fra hverandre.
+      - K05
+      - K03
+    grunn: Samme knapp sperres i 2 000 ms, også med ny ID. Nytt trykk logges som ignorert. Transportgjentakelse har eget vern K02.
   - id: NR-FAS-001
     line: 242
     title: Kommando fra `button.brygging_neste_fase` skal kunne fullføre aktiv fase selv om planlagt tid eller bekreftelser
@@ -907,11 +908,11 @@ rader:
     title: Kommando fra `button.brygging_bekreft_fasepunkt` skal bare godtas ved aktiv brygging når runtime har et aktuelt
       bekreftelsespunkt.
     doc: 1
-    valg: A
+    valg: V
     til:
       - P03
       - S10
-    grunn: Tidlig bekreftelse og pause krever avklaring; se HA-PKT-001.
+    grunn: Neste manuelle punkt, ikke fritt valg. Pause behandles i S10.
   - id: NR-PKT-006
     line: 259
     title: Kommentar fra `text.brygging_fasepunktkommentar` og mål fra `select.brygging_fasepunkt_for_kommentar` skal
@@ -1294,11 +1295,12 @@ rader:
     title: Produksjonsgrensesnittet skal ikke tilby generell sletting av sesjonsjournaler. `sensor.brygging_sesjonsarkiv`
       skal klassifisere og summere journalene, mens oppbevaring og eventuell sletting håndteres som en separat driftsoppgave.
     doc: 1
-    valg: V
+    valg: R
     til:
       - R07
       - R08
-    grunn: Vern om historikk.
+      - M04
+    grunn: Ingen enkeltsletting i journal. Bare administrator kan fjerne hele avsluttede sesjoner.
   - id: NR-LOG-008
     line: 356
     title: Bare reelle Home Assistant-knappetrykk skal registreres som dashboardknapper. Automatiske oppstarts-, systemkontroll-
@@ -1632,10 +1634,10 @@ rader:
     title: Kommando fra `button.brygging_behold_siste_100_rapporter` skal slette alle arkivrapporter unntatt de 100
       nyeste og deretter oppdatere `sensor.brygging_rapportarkiv`.
     doc: 1
-    valg: A
+    valg: R
     til:
       - R07
-    grunn: Behold manuell opprydding med forhåndsvisning? Ingen automatisk sletting.
+    grunn: Manuelt valg av X med 100 som standard; aldri automatisk sletting.
   - id: NR-RAP-018
     line: 459
     title: Alle tabellheadere i rapporten skal bruke en tydelig grå bakgrunn, `#bfbfbf`, med tilstrekkelig kontrast
@@ -2003,10 +2005,11 @@ rader:
     title: Fasepunktkortet skal vise `button.brygging_bekreft_fasepunkt` under aktiv brygging. Node-RED skal avvise
       trykket kontrollert når `sensor.brygging_neste_fasepunkt` ikke angir et bekreftbart, forfalt punkt.
     doc: 2
-    valg: A
+    valg: R
     til:
       - P03
-    grunn: Krav om forfalt punkt motsier fungerende tidlig bekreftelse; foreslår egen handling.
+      - U05
+    grunn: Én knapp som i motoren. Tidlig bekreftelse uten dialog, også når neste aktivitet er automatisk.
   - id: HA-PKT-002
     line: 186
     title: Neste fasepunkt skal vises fra state og attributtene `phasepoint_name` og `requires_confirmation` på `sensor.brygging_neste_fasepunkt`.
@@ -2380,10 +2383,11 @@ rader:
     title: '`button.brygging_behold_siste_100_rapporter` skal kreve bekreftelse som sier at eldre rapporter slettes
       permanent og bare de 100 nyeste beholdes.'
     doc: 2
-    valg: A
+    valg: R
     til:
       - R07
-    grunn: Krever eget valg om sletting. Bevar forhåndsvisning og konsekvensdialog.
+      - J10
+    grunn: Vis konsekvens for valgt antall og bekreft konkret utvalg.
   - id: HA-SYS-008
     line: 290
     title: Loggarkivet skal lese `total_count`, `total_size`, `active_count`, `completed_count`, `ended_count`, `unfinished_count`
@@ -2392,8 +2396,8 @@ rader:
     valg: R
     til:
       - R08
-      - R07
-    grunn: Antall, størrelse og klassifisering bevares. Ingen journalsletting.
+      - M10
+    grunn: Antall, størrelse og klassifisering bevares. Rapportopprydding rører ikke journal.
   - id: HA-SYS-009
     line: 291
     title: Teknisk-visningen skal ikke tilby generell sletting av sesjonsjournaler. Den skal vise klassifisering og
@@ -2402,8 +2406,9 @@ rader:
     valg: R
     til:
       - R08
-      - R07
-    grunn: Antall, størrelse og klassifisering bevares. Ingen journalsletting.
+      - M04
+      - M09
+    grunn: Ingen generell journalsletting ved reparasjon. Vernet administrasjon av hele avsluttede sesjoner er et nytt krav.
   - id: HA-RED-001
     line: 297
     title: Første kort skal hete «Velg fase».

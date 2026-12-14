@@ -1,4 +1,4 @@
-versjon: AP1-1
+versjon: AP2-1
 status: forslag
 krav:
   - id: S01
@@ -106,16 +106,16 @@ krav:
   - id: S08
     modul: Sesjon
     trinn: 5
-    krav: Ny bryggedag åpner startbildet uten å slette gammel sesjon. Sluttrapport bestilles ved avslutning; rapportfeil
-      skal kunne prøves igjen.
+    krav: "Ved varig slutt arkiveres brygget og sluttrapport bestilles automatisk. Tilby Vis rapport, Generer rapport / Prøv igjen og Ny bryggedag. Ny betyr startbilde, ikke start eller teknisk nullstilling."
     kontrakter:
       - Rapport
+      - Rapportvalg
+      - Sluttvisning
     test:
       id: V-S08
       metode: automatisk + målmiljø
-      handling: Simuler rapportfeil ved avslutning, start ny sesjon, gjenopprett den gamle rapporten når inaktiv.
-      aksept: Historikk beholdt, tydelig rapportfeil, separat ny ID og ny rapport fra riktig gammel ID. Aktiv sesjon
-        kan ikke nullstilles.
+      handling: "Fullfør eller avbryt. Bryt før sluttlagring, etter lagring før HTML og under rapportskriving. Prøv igjen fra oppsummering og senere fra historikk."
+      aksept: "Ulagret slutt holder sperren. Lagret slutt tåler omstart uten ny slutthendelse. Én automatisk rapport per slutt, ingen død lenke. Feil sperrer ikke ny bryggedag. Ny ID først ved Start."
     implementasjon: null
     bevis: []
   - id: S09
@@ -177,17 +177,16 @@ krav:
   - id: P03
     modul: Motor
     trinn: 1
-    krav: Et manuelt punkt skal vente på målrettet bekreftelse eller eksplisitt hopp. Tidlig bekreftelse krever egen
-      konsekvensdialog.
+    krav: "Én knapp bekrefter første åpne manuelle punkt i aktivt forsøk i planrekkefølge, også før forfall, uten dialog. Ikke velg fritt. Vis hva knappen gjelder og registrer virkelig tid mot uendret plan."
     kontrakter:
       - Kommando
       - Hendelse
+      - Visning
     test:
       id: V-P03
-      metode: automatisk
-      handling: Prøv vanlig bekreftelse 120 s tidlig, avbryt dialog, test særskilt tidlig bekreftelse og ordinær ved
-        forfall i annet forsøk.
-      aksept: Ingen lydløs kvittering. Eksplisitt tidlig gir −120 s; vanlig ved forfall gir 0 s. Feil punkt-ID avvises.
+      metode: automatisk + målmiljø
+      handling: "Legg et automatisk punkt før to manuelle A og B. Prøv å velge B først. I separat forsøk bekreftes A 120 s tidlig. Gjenta med gammelt mål etter sperretid, test ved forfall og uten flere mål."
+      aksept: "Bare A bekreftes med avvik −120 s uten dialog. B og automatikk beholder frister. Ingen valg av senere punkt, ingen ny effekt fra foreldet mål. Ved forfall 0 s, uten mål er knappen utilgjengelig."
     implementasjon: null
     bevis: []
   - id: P04
@@ -266,16 +265,15 @@ krav:
   - id: T04
     modul: Timer
     trinn: 3
-    krav: Timer-ID er stabil. Bare aktiverte timere med tekst og gyldige aktive referanser kan kjøres. Identiske navn
-      varsles.
+    krav: "Ingen fast timergrense i ny modell. Stabil ID ved sortering. Bare aktiverte timere med tekst og gyldige aktive referanser kan kjøres. Like navn varsles."
     kontrakter:
       - Timer
+      - Måling
     test:
       id: V-T04
-      metode: automatisk
-      handling: Bytt rekkefølge, deaktiver en referert fase og prøv en ukjent referanse. Prøv 16 timere og to like tekster.
-      aksept: Brudd avvises med feltsti. 16 gyldige godtas, duplisert tekst varsles og deaktivert timer er utelatt i
-        prosess og rapport.
+      metode: automatisk + målmiljø
+      handling: "Prøv 0, 4, 15, 16 og 40 timere, to like navn, ukjent og deaktivert referanse. Sorter og rediger i stor editor, les på mobil."
+      aksept: "Alle gyldige antall kan lagres og åpnes uten tap. Bare aktive vises i prosess og rapport. ID og ankere uendret. Alle rader kan nås. Navneduplikat varsles, ugyldig aktiv referanse avvises."
     implementasjon: null
     bevis: []
   - id: B01
@@ -295,18 +293,16 @@ krav:
   - id: B02
     modul: Bibliotek
     trinn: 1
-    krav: Ulagret utkast sperrer start og bytte til det er lagret eller forkastet eksplisitt. Ny tilkobling bevarer utkastet.
-      Biblioteket er skrivebeskyttet under aktiv sesjon.
+    krav: "Ulagret utkast før start gir Lagre og start, Forkast og start med lagret versjon eller Avbryt. Ingen stille forkasting ved bytte eller ny tilkobling. Biblioteket er skrivebeskyttet under aktiv sesjon."
     kontrakter:
       - Bibliotek
       - Start
+      - Svar
     test:
       id: V-B02
-      metode: automatisk
-      handling: Endre 150 til 42 uten å lagre. Prøv start og bytte, koble til på nytt, velg lagre og start. Test også
-        forkast.
-      aksept: Ingen start eller bytte før valget er bekreftet. Lagre gir 42 og forkast gir 150. Ingen permanent redigering under
-        aktiv sesjon.
+      metode: automatisk + målmiljø
+      handling: "Endre 150 til 42 før start. Prøv alle valg fra samme utgangspunkt, bytte, frakobling, skrivefeil og konflikt med annen klient."
+      aksept: "Lagre gir ny kontrollert revisjon med 42, forkast gir 150. Avbryt bevarer utkast uten start. Feil eller konflikt gir ingen start eller tapt utkast. Ingen skriver til aktiv plan."
     implementasjon: null
     bevis: []
   - id: B03
@@ -515,8 +511,7 @@ krav:
   - id: U05
     modul: Panel
     trinn: 4
-    krav: Vis alle aktive punkt med navn, type, beskrivelse, forventning, tidspunkt, avvik, status og bekreftelsesbehov.
-      Vis også timere, siste kommentar og valgt mål.
+    krav: "Vis alle aktive punkt med navn, type, beskrivelse, forventning, tidspunkt, avvik, status og bekreftelsesbehov. Skill neste aktivitet, mål for felles bekreftelsesknapp og valgt kommentarmål. Vis timere og siste kommentar."
     kontrakter:
       - Visning
       - Punktstatus
@@ -564,10 +559,10 @@ krav:
   - id: R01
     modul: Rapport
     trinn: 5
-    krav: Rapport kan genereres fra aktiv eller avsluttet sesjon. Historisk regenerering krever inaktiv prosess og gyldig
-      arkivvalg, og endrer aldri originaljournalen.
+    krav: "Generer rapport fra aktiv eller avsluttet sesjon. Historisk regenerering krever inaktiv prosess og gyldig arkivvalg. Endre aldri originaljournalen ved historisk lesing."
     kontrakter:
       - Rapport
+      - Rapportvalg
     test:
       id: V-R01
       metode: automatisk
@@ -655,15 +650,16 @@ krav:
   - id: R07
     modul: Rapport
     trinn: 5
-    krav: Opprydding av rapporter krever forhåndsvisning og bekreftelse. Journaler kan ikke slettes i ordinært panel.
+    krav: "Forhåndsvis og bekreft sletting av valgte rapporter eller Behold siste X (standard 100). Aldri slett journal eller sesjon med rapportopprydding. Ingen automatisk sletting."
     kontrakter:
       - Rapport
+      - Vedlikehold
+      - Tiltaksplan
     test:
       id: V-R07
       metode: automatisk
-      handling: 'Med 103 rapporter: avbryt og bekreft Behold siste 100. Sammenlign journalsummer før og etter.'
-      aksept: Avbryt bevarer alt. Kun tre eldste rapporter fjernes etter bekreftelse. Journaler urørt og regenerering
-        mulig.
+      handling: "Med 103 ordinære og historiske rapporter totalt, avbryt og bekreft Behold siste 100. Gjenta med annet X, enkeltvalg, samtidig endring og ny systemkontroll."
+      aksept: "Kun tre eldste slettes ved X=100. Antall og størrelse vises. Avbrutt eller foreldet valg endrer ingenting. Journaler urørt. Bevisst fjernet rapport gjenskapes kun på bestilling."
     implementasjon: null
     bevis: []
   - id: R08
@@ -753,7 +749,7 @@ krav:
     test:
       id: V-J02
       metode: automatisk
-      handling: Bytt markør, fjern hurtigkopi, prøv ukjent versjon, sekvenshull, duplikat og blandet sesjon.
+      handling: Endre avledet sesjonsstatus, fjern midlertidig visning, prøv ukjent versjon, sekvenshull, duplikat og blandet sesjon.
       aksept: Én entydig gyldig sesjon kan gjenfinnes. Uavklart grunnlag gir blokkert feil med bevart kilde, aldri stille
         ny start.
     implementasjon: null
@@ -790,8 +786,7 @@ krav:
   - id: J05
     modul: Lager
     trinn: 2
-    krav: Journalen er append-only med strengt sammenhengende sekvens og versjonerte data. Avgrens lesing uten tap.
-      Ikke lagre tick uten overgang.
+    krav: "Journalen utvides bare med nye hendelser i sammenhengende sekvens. Ingen redigering eller enkeltsletting. Administrativ sletting gjelder bare hele avsluttede sesjoner. Avgrens lesing uten tap, ingen tick uten overgang."
     kontrakter:
       - Hendelse
     test:
@@ -820,8 +815,7 @@ krav:
   - id: J07
     modul: Lager
     trinn: 2
-    krav: Aktivt område må bestå skrive-, lese- og ryddeprøve. Kontroll av kapasitet skal kunne advare eller sperre
-      start.
+    krav: "Prøv reell skriving, lesing og opprydding i eget SQLite-område. Kapasitetskontroll kan advare eller sperre start. Teknisk kontroll av eksisterende data skal være skrivefri."
     kontrakter:
       - Kontroll
     test:
@@ -830,6 +824,52 @@ krav:
       handling: Simuler 249 og 49 MiB ledig samt 95 og 99 % brukt, lesefeil og manglende opprydding.
       aksept: Under 250 MiB eller minst 95 % advarer. Under 50 MiB, minst 99 % eller mislykket prøve sperrer start.
         Ingen sletting av brukerfiler.
+    implementasjon: null
+    bevis: []
+  - id: J08
+    modul: Lager
+    trinn: 1
+    krav: "Én privat lokal SQLite-database er eneste interne lager for bryggedata, bibliotek, rapportinnhold og drift. Ingen sidejournal, offentlig kopi eller avhengighet av HA Recorder."
+    kontrakter:
+      - Hendelse
+      - Templaterevisjon
+      - Rapport
+      - Innstillinger
+    test:
+      id: V-J08
+      metode: automatisk
+      handling: "Lagre template, start, bekreft og avslutt. Fjern alle utvekslingsfiler fra testmiljøet, åpne en konsistent kopi uten opprinnelig installasjon."
+      aksept: "Hele historikken, plan, innstillinger og rapport kan leses fra kopien. Fremmednøkler er aktive, ingen ekstra autoritativ fil. Ingen delvis registrering ved avbrutt transaksjon."
+    implementasjon: null
+    bevis: []
+  - id: J09
+    modul: Lager
+    trinn: 2
+    krav: "Valider fysisk integritet, relasjoner og journalens innhold hver for seg. Gjenbygg kun entydig avledede data. Ikke erstatt uleselig lager med tomt."
+    kontrakter:
+      - Funn
+      - Tiltaksplan
+      - Kontroll
+    test:
+      id: V-J09
+      metode: automatisk
+      handling: "Injiser hver for seg en feil avledet revisjon i sesjonsoversikten, sekvenshull, ukjent skjema, løs kobling og to åpne journaler i isolerte kopier."
+      aksept: "Bare oversikten kan gjenbygges, fra gyldig journal. Resten gir synlige funn, bevarte kilder og sperre mot usikker start eller reparasjon."
+    implementasjon: null
+    bevis: []
+  - id: J10
+    modul: Lager
+    trinn: 2
+    krav: "Masseendring binder godkjent forhåndsvisning til operatør, innhold, omfang, versjon og lager. Sjekk på nytt under skrivelås. Ingen delvis sletting eller import."
+    kontrakter:
+      - Vedlikehold
+      - Tiltaksplan
+      - Svar
+    test:
+      id: V-J10
+      metode: automatisk
+      handling: "Endre utvalg, legg til en rapport eller start en sesjon etter visning. Bytt operatør, gjenta og bryt midt i import av to sesjoner."
+      aksept: "Utdatert eller endret plan krever ny kontroll. Ingen fremmed gjennomføring. Ved avbrudd finnes alt eller ingenting. Gjenforsøk gir ikke ekstra effekt."
     implementasjon: null
     bevis: []
   - id: K01
@@ -850,17 +890,15 @@ krav:
   - id: K02
     modul: Grense
     trinn: 1
-    krav: Identisk kommando-ID og innhold har én effekt også ved tapt svar. Steng for eldre revisjoner og konkurrerende
-      oppdateringer.
+    krav: "Samme operatør, kommando-ID og innhold har én effekt, også ved tapt svar. Avvis annen bruk av nøkkel, eldre revisjoner og konkurrerende endringer."
     kontrakter:
       - Kommando
       - Svar
     test:
       id: V-K02
       metode: automatisk
-      handling: Gjenta samme ID etter omstart; send endret innhold med brukt ID og to nye Neste fra samme revisjon.
-      aksept: Første resultat gjenfinnes, kollisjon avvises og bare én Neste flytter fasen. Neste gyldige handling med
-        ny revisjon fungerer uten 2 s venting.
+      handling: "Gjenta samme ID etter omstart og med endret innhold. Send Neste fra to klienter med samme revisjon. Prøv en gammel revisjon etter sperretiden."
+      aksept: "Opprinnelig resultat kan gjenfinnes, kollisjon avvises. Maksimalt én overgang. Gammel revisjon avvises også etter 2 s. Ny ID omgår ikke K05."
     implementasjon: null
     bevis: []
   - id: K03
@@ -891,6 +929,21 @@ krav:
       handling: Endre ett enum, fjern en mottaker og legg til ukjent felt i kontraktstest.
       aksept: Ugyldige data avvises hos mottaker. Manglende kontrakt, ubrukte felt og foreldet referansetabell stanser
         bygg. Statisk funn etterprøves dynamisk.
+    implementasjon: null
+    bevis: []
+  - id: K05
+    modul: Grense
+    trinn: 1
+    krav: "Samme betjeningsknapp i bryggingen har 2 000 ms sperre i motoren, også med nytt mål, ny ID, ny revisjon eller annen klient. Andre knapper forblir tilgjengelige. Ignorert trykk logges uten å forlenge sperren."
+    kontrakter:
+      - Kommando
+      - Svar
+      - Data
+    test:
+      id: V-K05
+      metode: automatisk + målmiljø
+      handling: "Bekreft A ved 0 ms. Prøv B med ny ID og gjeldende revisjon etter 65, 1 999 og 2 000 ms. Lagre notat ved 88 ms. Gjenta med Neste og en annen klient."
+      aksept: "Ved 65 og 1 999 ms vises Ignorert dobbelttrykk. Ingen ekstra bekreftelse eller hopp. Notat tillatt. Ved 2 000 ms er gyldig B tillatt. Retry er ikke et nytt brukertrykk."
     implementasjon: null
     bevis: []
   - id: A01
@@ -980,10 +1033,10 @@ krav:
   - id: A07
     modul: HA
     trinn: 2
-    krav: Sikkerhetskopi og tilbakeføring omfatter data og kompatibel kode. Ingen migrering av aktiv sesjon uten sikker
-      plan.
+    krav: "Sikkerhetskopi og tilbakeføring krever kompatibel kode og validerte data. Migrering krever inaktivt lager og prøvd tilbakeføring."
     kontrakter:
       - Hendelse
+      - Kopimanifest
     test:
       id: V-A07
       metode: automatisk
@@ -1059,5 +1112,160 @@ krav:
       handling: Kontroller tag, pakke, manifest, syntaks, HACS og HA-validering. Endre en byte i pakket kopi.
       aksept: Riktig versjon og SHA-256 for alle filer unntatt manifestet selv. Endret kopi avvises. Ingen livepåstand
         fra bygg alene.
+    implementasjon: null
+    bevis: []
+  - id: M01
+    modul: Dataadministrasjon
+    trinn: 3
+    krav: "Vis bibliotekets revisjoner. Gjenopprett som ny revisjon. Eksporter én, flere eller alle med revisjoner. Slett valgte templater etter konsekvenskontroll."
+    kontrakter:
+      - Templaterevisjon
+      - Overføring
+      - Vedlikehold
+      - Utveksling
+    test:
+      id: V-M01
+      metode: automatisk + målmiljø
+      handling: "Gjenopprett revisjon 1 etter 3, eksporter og importer i tom testbase. Slett deretter kildetemplaten og åpne en eldre sesjon."
+      aksept: "Ny revisjon 4 har innhold fra 1. Alle valgte revisjoner bevares. Sletting påvirker ikke frossen plan, journal eller rapport."
+    implementasjon: null
+    bevis: []
+  - id: M02
+    modul: Dataadministrasjon
+    trinn: 3
+    krav: "Sorter og åpne sesjoner. Eksporter én, flere eller alle avsluttede sesjoner med frosset plan og full journal. Tilby også lesbar JSONL per journal."
+    kontrakter:
+      - Arkiv
+      - Sesjonspakke
+      - Utveksling
+      - Overføring
+    test:
+      id: V-M02
+      metode: automatisk + målmiljø
+      handling: "Eksporter fullført, avbrutt og ufullført fra ulike templater. Importer til tomt bibliotek og regenerer rapport. Sammenlign JSONL med alle hendelser."
+      aksept: "Samme ID, sekvenser, kommentarer, forsøk, avvik og tidsmålinger uten originaltemplate. Aktiv eller uavklart sesjon kan ikke importeres som avsluttet."
+    implementasjon: null
+    bevis: []
+  - id: M03
+    modul: Dataadministrasjon
+    trinn: 3
+    krav: "Valider komplett import før lagring. Vis konflikt og behold lokalt innhold ved motstridende ID. Gjentatt identisk import skal ikke opprette ekstra kopier."
+    kontrakter:
+      - Utveksling
+      - Vedlikehold
+      - Feil
+    test:
+      id: V-M03
+      metode: automatisk + målmiljø
+      handling: "Prøv delvis ugyldig pakke, ukjent versjon, gjentatt import, endret innhold med samme ID, feil sjekksum og manglende slutt."
+      aksept: "Ingen skriving ved feil, ingen overskriving eller aktivering. Identiske objekter markeres allerede importert. Tydelig objekt og årsak."
+    implementasjon: null
+    bevis: []
+  - id: M04
+    modul: Dataadministrasjon
+    trinn: 5
+    krav: "Administrator kan slette valgte avsluttede sesjoner med tilhørende rapporter. Vis hva som forsvinner. Ingen sletting av aktiv, ukjent eller delvis sesjon."
+    kontrakter:
+      - Arkiv
+      - Vedlikehold
+      - Tiltaksplan
+    test:
+      id: V-M04
+      metode: automatisk + målmiljø
+      handling: "Velg en ferdig og en uavklart sesjon sammen. Avbryt og bekreft deretter kun den ferdige med to rapporter. Prøv mens et annet brygg pågår."
+      aksept: "Ugyldig utvalg avvises samlet. Kun bekreftet sesjon, dens historikk og to viste rapporter fjernes. Bibliotek og andre brygg forblir uendret."
+    implementasjon: null
+    bevis: []
+  - id: M05
+    modul: Dataadministrasjon
+    trinn: 5
+    krav: "Eksporter valgte eller alle rapporter som HTML, driftsmeldinger som JSON og bryggeinnstillinger som JSON. Vis antall og logisk størrelse. Tillat kontrollert import av innstillinger."
+    kontrakter:
+      - Overføring
+      - Rapport
+      - Driftsmelding
+      - Innstillinger
+    test:
+      id: V-M05
+      metode: automatisk + målmiljø
+      handling: "Eksporter to like rapportnavn, driftsmeldinger og innstillinger. Prøv import med gyldige, ukjente og HA-spesifikke felt."
+      aksept: "Unike filer, kontrollerbare summer, ingen persondetaljer eller hemmeligheter. Bare validerte bryggeinnstillinger erstattes. HA-oppsett er urørt."
+    implementasjon: null
+    bevis: []
+  - id: M06
+    modul: Dataadministrasjon
+    trinn: 2
+    krav: "Teknisk tilbyr nedlasting og kontroll av konsistent, versjonsmerket sikkerhetskopi. Vis sist verifiserte kopi, tidspunkt og resultat, ikke bare bestilling."
+    kontrakter:
+      - Kopimanifest
+      - Overføring
+      - Kontroll
+    test:
+      id: V-M06
+      metode: automatisk + målmiljø
+      handling: "Ta kopi under syntetisk brygging. Verifiser i isolert miljø. Skad kopi eller bytt versjon. Simuler manglende plass."
+      aksept: "Gyldig kopi gjenspeiler ett konsistent tidspunkt. Ugyldig kopi avvises med årsak. Feil ved ny kopi endrer ikke sist vellykkede tidspunkt."
+    implementasjon: null
+    bevis: []
+  - id: M07
+    modul: Dataadministrasjon
+    trinn: 2
+    krav: "Gjenoppretting erstatter hele bryggelageret etter isolert prøve og uttrykkelig godkjenning. Vern gjeldende lager, avvis ukjent versjon og uavklart eller aktiv lokal sesjon."
+    kontrakter:
+      - Kopimanifest
+      - Vedlikehold
+      - Tiltaksplan
+    test:
+      id: V-M07
+      metode: automatisk + målmiljø
+      handling: "Prøv feil versjon, aktiv lokal sesjon, avbrudd under tilbakeføring og verifisert kopi med aktiv prøvesesjon i tom testinstallasjon."
+      aksept: "Nåværende data kan tilbakeføres. Kun kontrollert lager tas i bruk. Ingen sammenslåing. Eventuell aktiv sesjon i kopien vises før godkjenning og følger vanlige regler for gjenopptak."
+    implementasjon: null
+    bevis: []
+  - id: M08
+    modul: Dataadministrasjon
+    trinn: 2
+    krav: "Teknisk skiller Kontroller systemet fra Rydd og reparer. Vis funn og tiltak før og etter. Tilby samlet reparasjon av sikre avvik, aldri generell sletting."
+    kontrakter:
+      - Vedlikehold
+      - Tiltaksplan
+      - Funn
+    test:
+      id: V-M08
+      metode: automatisk + målmiljø
+      handling: "Kontroller journalbrudd, entydig feil i avledet oversikt, avbrutt arbeidskopi og mislykket sluttrapport i separate prøver. Kjør reparasjon to ganger."
+      aksept: "Kontroll endrer ikke grunnlaget. Ingen gjetting eller sletting av brukerdata. Rapport viser endret, uendret og gjenstående. Gjentakelse gir ingen nye effekter."
+    implementasjon: null
+    bevis: []
+  - id: M09
+    modul: Dataadministrasjon
+    trinn: 5
+    krav: "Nullstill valgte datagrupper eller hele bryggelageret som egen administratorhandling med sikkerhetskopitilbud, konsekvensliste og særskilt bekreftelse. Kun ved entydig inaktiv drift."
+    kontrakter:
+      - Vedlikehold
+      - Tiltaksplan
+      - Svar
+    test:
+      id: V-M09
+      metode: automatisk + målmiljø
+      handling: "Prøv reset via reparasjon, fra feil bruker, under pause, med avbrutt dialog og ved gyldig bekreftelse på testkopi."
+      aksept: "Kun siste tilfelle gjennomføres. Korrekte grupper fjernes eller tilbakestilles. HA-konfigurasjon, eksterne kopier og gammel løsning berøres ikke."
+    implementasjon: null
+    bevis: []
+  - id: M10
+    modul: Dataadministrasjon
+    trinn: 4
+    krav: "Teknisk viser versjoner, driftsmeldinger, lagringsbruk, siste kvitterte sekvens, aktiv sesjon, fase, forsøk og gjenoppretting. Skill aktiv feil fra historisk og vis konkret tiltak."
+    kontrakter:
+      - Kontroll
+      - Driftsmelding
+      - Arkiv
+      - Gjenoppretting
+      - Lagerstatus
+    test:
+      id: V-M10
+      metode: automatisk + målmiljø
+      handling: "Etter omstart i Innmesk, åpne Teknisk fra to klienter. Kontroller også under pause, uten sesjon og ved utilgjengelig lager."
+      aksept: "Begge viser samme lagrede grunnlag og korrekt status. Ingen fiktiv nullverdi ved feil. Kontroll og historikk kan leses uten endringer."
     implementasjon: null
     bevis: []

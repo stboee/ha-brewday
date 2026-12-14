@@ -63,12 +63,85 @@ class Design(unittest.TestCase):
         for edit in (dict(source="system"), dict(action="confirm_early"), dict(point_id=None),
                      dict(action="note"), dict(action="erase"), dict(revision="1")):
             self.contract("Kommando", {**c, **edit}, False)
-        self.contract("Kommando", dict(c, action="confirm_early", confirmed=True))
+        self.contract("Kommando", dict(c, action="confirm_early", confirmed=True), False)
+        self.contract("Kommando", dict(c, confirmed=True), False)
+
+    def test_start_choices(self):
+        data = dict(request_id="q1", template_id="t1", template_revision=1)
+        self.contract("Start", data, False)
+        for choice in ("clean", "saved", "discarded", "cancel", "dirty"):
+            self.contract("Start", dict(data, draft_choice=choice), choice not in ("cancel", "dirty"))
+
+    def test_dynamic_timers(self):
+        phase = dict(id=1, order_id=1, enabled=True, title="Kok", duration_min=60, items=[])
+        start = dict(event="brew_start_actual", phase_id=None, point_id=None, offset_min=0)
+        timers = [dict(id=i, order_id=i, enabled=True, text="T" + str(i), mode="count_up",
+                       pause_behavior="follow_pause", start=start, end=dict(start, event="brew_end_actual"))
+                  for i in range(1, 41)]
+        for n in (0, 4, 15, 16, 40):
+            self.contract("Template", dict(schema_version="2.0", note="", phases=[phase], timers=timers[:n]))
+
+    def test_preview_before_change(self):
+        p = dict(request_id="m1", action="delete", group="sessions", stage="preview", keep=None,
+                 plan_id=None, confirmed=False, source_revision=None, upload_id=None, ids=["s1"])
+        self.contract("Vedlikehold", p)
+        self.contract("Vedlikehold", dict(p, stage="apply", plan_id="p1", confirmed=True))
+        for edit in [dict(ids=[]), dict(ids=["s1", "s1"]), dict(stage="apply"), dict(confirmed=True),
+                     dict(stage="apply", confirmed=True), dict(group="system"), dict(keep=3),
+                     dict(action="repair"), dict(action="reset")]:
+            self.contract("Vedlikehold", dict(p, **edit), False)
+        p.update(group="system", action="repair", ids=[])
+        self.contract("Vedlikehold", p)
+        self.contract("Vedlikehold", dict(p, action="check", stage="apply", plan_id="p1", confirmed=True), False)
+        p.update(group="reports", action="prune", keep=100)
+        self.contract("Vedlikehold", p)
+        self.contract("Vedlikehold", dict(p, keep=0), False)
+        p.update(group="backup", action="restore", keep=None)
+        self.contract("Vedlikehold", p, False)
+        self.contract("Vedlikehold", dict(p, upload_id="u1"))
+
+    def test_export_selection(self):
+        p = dict(request_id="x1", group="templates", ids=["t1"], format="xlsx")
+        self.contract("Overføring", p)
+        for edit in [dict(ids=[]), dict(ids=["t1", "t2"]), dict(group="sessions"), dict(format="sql")]:
+            self.contract("Overføring", dict(p, **edit), False)
+        self.contract("Overføring", dict(p, group="backup", ids=[], format="sqlite"))
+        self.contract("Overføring", dict(p, group="backup", ids=[], format="json"), False)
+
+    def test_export_groups(self):
+        p = dict(format="1.0", group="settings", templates=[], sessions=[], settings=dict(default_keep=100))
+        self.contract("Utveksling", p)
+        for edit in [dict(settings=None), dict(settings=dict(default_keep=0)), dict(group="sessions"),
+                     dict(group="sessions", settings=None), dict(format="1.1"), dict(path="local")]:
+            self.contract("Utveksling", dict(p, **edit), False)
+
+    def test_session_roundtrip_shape(self):
+        phase = dict(id=1, order_id=1, title="Kok", enabled=True, duration_min=60, items=[])
+        plan = dict(schema_version="2.0", note="Øl", phases=[phase], timers=[])
+        empty = dict.fromkeys(self.schema["$defs"]["Data"]["required"])
+        start = dict(empty, plan=plan, template_id="t1", template_name="IPL", template_revision=2,
+                     timezone="Europe/Oslo", version="test")
+        row = dict(schema_version="1.0", session_id="s1", revision=1, seq=1, kind="started",
+                   at_ms=1800000000000, source="system", request_id=None, phase_id=None, attempt=None,
+                   point_id=None, due_ms=None, payload=start)
+        end = dict(row, revision=2, seq=2, kind="finished", payload=empty)
+        pack = dict(session_id="s1", status="completed", events=[row, end])
+        self.contract("Utveksling", dict(format="1.0", group="sessions", templates=[], sessions=[pack],
+                                         settings=None))
+        for edit in [dict(status="running"), dict(status="ended"), dict(events=[end, row]),
+                     dict(events=[dict(row, payload=dict(start, template_name=None)), end])]:
+            self.contract("Sesjonspakke", dict(pack, **edit), False)
+
+    def test_report_status(self):
+        p = dict(session_id="s1", revision=2, status="ended", report_state="removed", report=None, error=None)
+        self.contract("Sluttvisning", p)
+        for edit in [dict(report_state="ready"), dict(report_state="failed"), dict(status="running")]:
+            self.contract("Sluttvisning", dict(p, **edit), False)
 
     def test_restore(self):
         x = dict(boot_id="b1", source="journal", status="running", elapsed_ms=263000,
                  phase_duration_ms=600000, relation="next", delta_ms=-337000)
-        d = dict(plan=None, template_id=None, template_revision=None, note=None, restored=x, outcome=None,
+        d = dict(plan=None, template_id=None, template_name=None, template_revision=None, note=None, restored=x, outcome=None,
                  command=None, reason=None, delayed=None, timezone=None, version="test")
         event = dict(schema_version="1.0", session_id="s1", seq=7, revision=5, kind="state_restored",
                      at_ms=1800000263000, source="system", request_id=None, phase_id=2, attempt=1,
@@ -79,7 +152,7 @@ class Design(unittest.TestCase):
         self.contract("Gjenoppretting", dict(x, relation="none"), False)
 
     def test_response(self):
-        r = dict(request_id="abc", result="rejected", resource_id=None, revision=None, error=None)
+        r = dict(request_id="abc", result="rejected", replayed=False, resource_id=None, revision=None, error=None)
         self.contract("Svar", r, False)
         self.contract("Svar", dict(r, error=dict(code="invalid", message="Kontroller felt", path="title",
                                                 sheet="Faser", row=2, column="C")))
