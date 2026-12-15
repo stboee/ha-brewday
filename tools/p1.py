@@ -12,7 +12,9 @@ def verify(cfg, req, schema):
     check(cfg["version"] == req["versjon"], "versjon")
     check((cfg["domain"], cfg["api"], cfg["role"]) == ("bryggedagsassistent", 1, "admin"), "tilgang")
     check(cfg["max_json_bytes"] == 5 * 1024**2, "importgrense")
-    check(set(cfg["target"]) == {"core", "hacs"} and all(cfg["target"].values()), "målmiljø")
+    target = cfg["target"]
+    check(set(target) == {"core", "installation", "distribution"} and target["core"]
+          and target["installation"] == "Container" and target["distribution"] == "marketplace", "målmiljø")
     models = schema["$defs"]
     actions = set(cfg["actions"])
     check(actions == {"pause", "resume", "confirm", "next", "note", "end"}, "handlinger")
@@ -89,7 +91,7 @@ def p1_page(cfg, req, schema, page, table):
         for name, keys, first, later in cfg["slices"]])
     domain, api = cfg["domain"], cfg["api"]
     body += (f"\n## {len(cfg['routes'])} operasjoner · API {api}\n\n"
-             f"Prøvemål: HA Core {cfg['target']['core']} og HACS {cfg['target']['hacs']}. "
+             f"Prøvemål: HA {cfg['target']['installation']} {cfg['target']['core']} med innebygd Marketplace. "
              f"Panel → HA-adapter → modul, svar tilbake til panelet. Alle krever HA-{cfg['role']}. "
              "Feil: Feil eller det avtalte svarets feilfelt, se D08. - betyr uten nyttelast, [] betyr liste. "
              "Kladd returneres uendret som ekko. Hver tilkobling starter med hello.\n\n")

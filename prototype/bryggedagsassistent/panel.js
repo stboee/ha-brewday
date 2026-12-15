@@ -1,5 +1,5 @@
 // P1a: only a view of the server clock and journal. No client-side brewing events.
-const VERSION = "2026.12.15a1";
+const VERSION = "2026.12.15a2";
 const PREFIX = "bryggedagsassistent/v1/";
 const labels = {
   running:"Pågår", waiting_event:"Venter på punkt", waiting_confirmation:"Bekreft faseslutt",
@@ -49,6 +49,7 @@ class BrewdayPanel extends HTMLElement {
     this.onLost = () => {
       this.online = false;
       this.epoch++;
+      this.finishFirst?.();
       this.statusText = "Frakoblet – handlinger er sperret.";
       this.render();
     };
@@ -82,6 +83,8 @@ class BrewdayPanel extends HTMLElement {
     this.online = false;
   }
   cleanup() {
+    this.finishFirst?.();
+    this.finishFirst = null;
     this.conn?.removeEventListener?.("disconnected",this.onLost);
     this.conn?.removeEventListener?.("ready",this.onReady);
     if (this.unsubscribe) Promise.resolve(this.unsubscribe()).catch(() => {});
@@ -112,6 +115,7 @@ class BrewdayPanel extends HTMLElement {
       if (this.epoch !== epoch) return;
       let ready;
       const first = new Promise(resolve=>{ready=resolve;});
+      this.finishFirst = ready;
       const off = await this.conn.subscribeMessage(msg => {
         ready();
         if (epoch !== this.epoch) return;
@@ -150,10 +154,11 @@ class BrewdayPanel extends HTMLElement {
           return;
         }
         this.render();
-      },{type:PREFIX+"subscribe"});
+      },{type:PREFIX+"subscribe"},{resubscribe:false});
       if (epoch !== this.epoch) { off(); return; }
       this.unsubscribe = off;
       await first;
+      if (this.finishFirst === ready) this.finishFirst = null;
       if (!this.seq || this.epoch!==epoch) return;
       if (this.model?.control?.gate?.activity!=="uncertain") {
         try { this.plans = await this.call("plans"); }
@@ -162,7 +167,14 @@ class BrewdayPanel extends HTMLElement {
       if (this.pending) {
         const result = await this.call("receipt",{request_id:this.pending}).catch(() => null);
         this.statusText = result ? "Tidligere trykk: "+label(result.result) : "Uavklart svar. Kontroller historikken.";
-        if (result) this.pending = null;
+        if (result) {
+          this.pending = null;
+          if (this.pendingOp==="publish" && result.result==="applied") {
+            await this.select({template_id:result.resource_id,revision:result.revision});
+            this.previewData=this.importFile=null;
+          }
+          if (this.pendingAction==="note" && result.result==="applied") this.note="";
+        }
       } else this.statusText = "";
       if (this.dirty && !this.model?.active && this.openPlan) {
         try { await this.mark(true); }
@@ -194,16 +206,26 @@ class BrewdayPanel extends HTMLElement {
     return b;
   }
   async write(operation, data) {
-    const request_id = crypto.randomUUID();
+    if (!this.online || this.pending) throw new Error("Uavklart svar. Kontroller historikken før nytt trykk.");
+    // getRandomValues is also available on a local HTTP dashboard.
+    const request_id = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte=>byte.toString(16).padStart(2,"0")).join("");
     this.pending = request_id;
+    this.pendingOp = operation;
+    this.pendingAction = data.action;
     let response;
     try {
       response = await this._hass.callWS({type:PREFIX+operation,payload:{...data,request_id}});
     } catch {
       this.online = false;
       this.render();
-      await this.connect();
+      if (this.conn?.connected!==false && this._hass) await this.connect();
       throw new Error(this.statusText || "Svar mangler. Kontroller historikken.");
+    }
+    if (response.code==="storage" || response.code==="unavailable") {
+      this.online = false;
+      await this.connect();
+      throw new Error(this.statusText || "Uavklart svar. Kontroller historikken.");
     }
     this.pending = null;
     if (response.code) throw new Error(response.message);
@@ -235,7 +257,9 @@ class BrewdayPanel extends HTMLElement {
   }
   async mark(dirty) {
     const p = this.openPlan;
-    await this.call("draft",{template_id:p.template_id,base_revision:p.revision,dirty});
+    const echo=await this.call("draft",{template_id:p.template_id,base_revision:p.revision,dirty});
+    if (echo.template_id!==p.template_id || echo.base_revision!==p.revision || echo.dirty!==dirty)
+      throw new Error("Kladd ble ikke bekreftet for riktig revisjon.");
     this.dirty = dirty;
   }
   async save() {
@@ -470,6 +494,8 @@ class BrewdayPanel extends HTMLElement {
       main.append(retry);
     } else {
       const state=this.model;
+      if (this.pending)
+        this.button(main,"Kontroller kvittering på nytt",()=>this.connect());
       for (const m of state.messages) main.append(el("p",m.source+" · "+
         (m.resolved_ms===null?"":"Tidligere: ")+m.message,m.resolved_ms===null?"warn":""));
       if (state.control.gate.activity==="uncertain" ||

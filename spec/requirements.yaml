@@ -1015,7 +1015,7 @@ krav:
       aksept: Ugyldige data avvises hos mottaker. Manglende kontrakt, ubrukte felt og foreldet referansetabell stanser
         bygg. Statisk funn etterprøves dynamisk.
     implementasjon: prototype/bryggedagsassistent/contracts.py
-    bevis: [test_operation_matrix]
+    bevis: [test_operation_matrix, test_route_effects]
   - id: K05
     modul: Grense
     trinn: 1
@@ -1047,7 +1047,7 @@ krav:
   - id: A01
     modul: HA
     trinn: 1
-    krav: Én integrasjon med panel, konfigurasjon fra HA og installasjon og oppdatering gjennom HACS. Ingen installer,
+    krav: Én integrasjon med panel, konfigurasjon fra HA og installasjon og oppdatering gjennom Home Assistant Marketplace. Ingen installer,
       Node-RED, databasevert eller ekstra kort.
     kontrakter:
       - Visning
@@ -1058,7 +1058,7 @@ krav:
       aksept: Én konfigurasjon og ett panel, riktig versjon, ingen manuelle ressurssteg eller gjenværende abonnement.
         Data overlever oppdatering.
     implementasjon: prototype/bryggedagsassistent/__init__.py
-    bevis: [test_lifecycle]
+    bevis: [test_lifecycle, test_config_flow]
   - id: A02
     modul: HA
     trinn: 1
@@ -1142,8 +1142,8 @@ krav:
       metode: automatisk + målmiljø
       handling: "Gjenskap siste inaktive kopi med kompatibel kode etter simulert migreringsfeil. Prøv nyere ukjent skjema. Test vanlig omstart separat."
       aksept: "Originalen er urørt ved feil. Ukjent versjon sperres. Ordinær omstart gjenopptar aktiv journal."
-    implementasjon: null
-    bevis: []
+    implementasjon: prototype/bryggedagsassistent/storage.py
+    bevis: [test_inactive_return, test_restore_running]
   - id: A08
     modul: HA
     trinn: 1
@@ -1162,7 +1162,7 @@ krav:
     modul: Leveranse
     trinn: 1
     krav: Hver komplett release har versjonert dokumentasjon, dokumentkart, modulansvar, status og lokal lesesti fra
-      README. HACS-pakke og prosjektleveranse skilles.
+      README. Marketplace-pakke og prosjektleveranse skilles.
     kontrakter: []
     test:
       id: V-L01
@@ -1202,17 +1202,20 @@ krav:
   - id: L04
     modul: Leveranse
     trinn: 1
-    krav: Sporbar utgivelse med datobasert tag, kildecommit, separate schemaversjoner, avhengigheter, kontrollsummer
-      og verifikasjon fra ren utpakking.
+    krav: Hver utgivelse, også forhåndsutgaver, har en unik datobasert tagg vÅÅÅÅ.MM.DD med eventuell
+      positiv dagsrevisjon .N, beskrivende navn og eget avsnitt i CHANGELOG.md som brukes som utgivelsesnotat.
+      Spor kildecommit, skjemaversjoner, avhengigheter, kontrollsummer og verifikasjon fra ren utpakking.
+      Ingen tagg eller release før pakken er klar til installasjon.
     kontrakter: []
     test:
       id: V-L04
       metode: pakkekontroll
-      handling: Kontroller tag, pakke, manifest, syntaks, HACS og HA-validering. Endre en byte i pakket kopi.
-      aksept: Riktig versjon og SHA-256 for alle filer unntatt manifestet selv. Endret kopi avvises. Ingen livepåstand
-        fra bygg alene.
-    implementasjon: null
-    bevis: []
+      handling: Kontroller dato, dagsrevisjon, panel, manifest, tagg og endringslogg. Prøv ugyldig dato,
+        duplikat, feil notat, manglende avsnitt og endret byte. Valider mot Marketplace og HA.
+      aksept: Samme versjon etter fjerning av v-prefiks. Identiske notater, nyere versjonsnummer og riktig SHA-256
+        for alle filer unntatt manifestet selv. Avvik stopper utgivelsen. Ingen livepåstand fra bygg alene.
+    implementasjon: tools/release_check.py
+    bevis: [test_release_rules, test_release_mismatch]
   - id: M01
     modul: Dataadministrasjon
     trinn: 3
@@ -1573,8 +1576,8 @@ krav:
       metode: automatisk + målmiljø
       handling: "Fjern regel og mottaker i hver sin testkopi. La deretter en mottaker ignorere tidsavvik selv om katalogen er komplett. Prøv omstart før frist, på frist og uten punkt."
       aksept: "Bygg stopper ved katalogfeil. Dynamisk prøve oppdager ignorert felt. Panel og rapport skiller −337 000 ms, 0 og null. Ingen oppdiktet frist eller dobbeltlagring."
-    implementasjon: null
-    bevis: []
+    implementasjon: prototype/bryggedagsassistent/engine.py
+    bevis: [test_restore_zero_and_absent, test_restore_running, panel_trial]
   - id: J17
     modul: Lager
     trinn: 1

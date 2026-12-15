@@ -9,7 +9,7 @@ from design import ROOT, DOC, check_links, read_sources, render, validate
 
 TARGET = DOC / "plan-og-kontroller.html"
 PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Arbeidsplan",
-         "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og HACS",
+         "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og Marketplace",
          "docs/D08a.md": "P1-grenser", "docs/akseptanse.md": "Prøver", "docs/D13.md": "Bevis",
          "docs/D17.md": "Systemkontroll", "docs/D17a.md": "Nullverdier", "docs/D14e.md": "Feltflyt"}
 STYLE = """

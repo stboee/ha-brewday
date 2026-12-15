@@ -1,9 +1,6 @@
 """Thin HA transport. No raw files on the public panel path."""
 from aiohttp import web
-try:
-    import probatio as schema
-except ImportError:
-    import voluptuous as schema
+import probatio as schema
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 
@@ -70,30 +67,77 @@ def route(path, name, incoming, state):
         if not worker:
             connection.send_error(mid, "unavailable", "Tjenesten er ikke aktiv.")
             return
-        client = connection
+        # Store one opaque identity per handshake. HA invokes the registered
+        # callbacks at disconnect, even if subscribe has not yet been called.
+        key = (DOMAIN, "hello")
+        if name == "hello":
+            prior = connection.subscriptions.get(key)
+            if prior:
+                prior.release()
+                prior()
+
+            def release():
+                # Only called explicitly on replacement or unload. HA itself
+                # deletes keys when invoking its normal disconnect callbacks.
+                if connection.subscriptions.get(key) is detach:
+                    connection.subscriptions.pop(key)
+                    if detach.active is not None:
+                        connection.subscriptions.pop(detach.active, None)
+                state["bindings"].discard(detach)
+
+            def detach():
+                state["bindings"].discard(detach)
+                worker.clients.pop(detach, None)
+                if not worker.closed:
+                    hass.async_create_task(worker.disconnect(detach))
+            detach.active = None
+            detach.release = release
+            state.setdefault("bindings", set()).add(detach)
+            connection.subscriptions[key] = detach
+        client = connection.subscriptions.get(key)
+        if client is None:
+            connection.send_error(mid, "version", "Start med et nytt håndtrykk.")
+            return
+        actor = connection.user.id
+        subscription = worker.clients.get(client)
+
         def allowed():
-            return (connection.user.is_admin and not getattr(connection, "closed", False)
-                    and (name != "subscribe" or mid in connection.subscriptions))
+            if (connection.subscriptions.get(key) is not client or not connection.user
+                    or connection.user.id != actor or not connection.user.is_admin):
+                return False
+            if name == "subscribe":
+                return connection.subscriptions.get(mid) is stop
+            if name == "hello":
+                return True
+            # ActiveConnection has no public 'closed' flag. HA removes the callback
+            # on unsubscribe, token revocation and disconnect. Bind to this stream.
+            return (subscription is not None and worker.clients.get(client) is subscription
+                    and subscription[0]())
 
         if name == "subscribe":
-            if client in worker.clients:
+            if client.active is not None:
                 connection.send_error(mid, "conflict", "Avslutt det gamle abonnementet først.")
                 return
             def stop():
-                if worker.clients.get(client, (None, None))[1] is send:
-                    hass.async_create_task(worker.disconnect(client))
+                if connection.subscriptions.get(key) is client and client.active == mid:
+                    client.active = None
+                    # Invalidate the stream now; cleanup runs in the ordered queue.
+                    worker.clients.pop(client, None)
+                    if not worker.closed:
+                        hass.async_create_task(worker.disconnect(client))
+            client.active = mid
             connection.subscriptions[mid] = stop
             connection.send_result(mid)
             def send(data):
                 if mid in connection.subscriptions:
                     connection.send_message(websocket_api.event_message(mid, data))
-            result = await worker.request(client, connection.user.id, allowed, name, send=send)
+            result = await worker.request(client, actor, allowed, name, send=send)
             if "code" in result:
                 send(result)
             return
-        if name not in ("hello", "inspect") and client not in worker.clients:
+        if name != "hello" and subscription is None:
             connection.send_error(mid, "unavailable", "Vent på en aktiv tilkobling.")
             return
-        result = await worker.request(client, connection.user.id, allowed, name, msg.get("payload"))
+        result = await worker.request(client, actor, allowed, name, msg.get("payload"))
         connection.send_result(mid, result)
     return handle

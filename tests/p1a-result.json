@@ -1,13 +1,95 @@
 {
   "scope": "P1a",
+  "route_probes": {
+    "hello": [
+      "panel_version",
+      "compatible",
+      "Feil versjon → avvist, riktig → godkjent"
+    ],
+    "subscribe": [
+      "–",
+      "stream_seq",
+      "Første bilde 1, neste 2, nytt abonnement 1"
+    ],
+    "inspect": [
+      "–",
+      "gate.activity",
+      "idle før start, active etterpå"
+    ],
+    "plans": [
+      "–",
+      "0.name",
+      "Tom liste → IPL"
+    ],
+    "plan": [
+      "revision",
+      "plan.phases.0.duration_min",
+      "Ukjent revisjon avvises, lagret revisjon gir 42"
+    ],
+    "import": [
+      "phases.0.duration_min",
+      "candidate.phases.0.duration_min",
+      "150 → 42 uten lagring"
+    ],
+    "draft": [
+      "dirty",
+      "dirty",
+      "true sperrer start, false frigir"
+    ],
+    "publish": [
+      "candidate",
+      "revision",
+      "Revisjon 1 med endret varighet leses tilbake"
+    ],
+    "start": [
+      "template_revision",
+      "receipt.result",
+      "Kladd sperrer, rent grunnlag starter"
+    ],
+    "command": [
+      "note",
+      "result",
+      "Godtatt kommentar finnes i journalen"
+    ],
+    "receipt": [
+      "request_id",
+      "replayed",
+      "Fremmed aktør avvises, egen kvittering gjenfinnes"
+    ],
+    "archive": [
+      "–",
+      "0.category",
+      "active → ended"
+    ],
+    "history": [
+      "session_id",
+      "-1.payload.note",
+      "Ukjent sesjon avvises, riktig sesjon viser notatet"
+    ],
+    "close_status": [
+      "session_id",
+      "report_state",
+      "Konflikt før slutt, pending etterpå"
+    ]
+  },
+  "target_not_run": {
+    "core": "2026.12.2",
+    "installation": "Container",
+    "distribution": "marketplace"
+  },
   "design_base": "854b15e3753fdce0329a10e0e1cb30f967584c37",
   "python_passed": [
+    "test_adapter.Adapter.test_config_flow",
     "test_adapter.Adapter.test_lifecycle",
+    "test_fields.RouteEffects.test_route_effects",
+    "test_release.Release.test_release_mismatch",
+    "test_release.Release.test_release_rules",
     "test_runtime.Integrity.test_authorization",
     "test_runtime.Integrity.test_checks_and_lease",
     "test_runtime.Integrity.test_connection_and_draft",
     "test_runtime.Integrity.test_corrupt",
     "test_runtime.Integrity.test_failed_transactions",
+    "test_runtime.Integrity.test_inactive_return",
     "test_runtime.Integrity.test_journal_gap",
     "test_runtime.Integrity.test_lost_commit",
     "test_runtime.Integrity.test_missing_lager",
@@ -22,6 +104,7 @@
     "test_runtime.Journal.test_ipl_completion",
     "test_runtime.Journal.test_restore_paused",
     "test_runtime.Journal.test_restore_running",
+    "test_runtime.Journal.test_restore_zero_and_absent",
     "test_runtime.Journal.test_retry_and_buttons",
     "test_runtime.Journal.test_tick_once",
     "test_runtime.Journal.test_timer_pair",
@@ -39,8 +122,10 @@
     "Panel → Python → SQLite → panel: pause 463 s OK"
   ],
   "temporary_archive": {
-    "version": "2026.12.15a1",
-    "sha256": "07ef76e30dad6226a504967140607e223ac28a47b639eed0cc263a6d7a11dde9",
+    "version": "2026.12.15a2",
+    "asset": "bryggedagsassistent.zip",
+    "layout": "domain-root",
+    "sha256": "b8691208637722543f410b0b797eb7f0e78c4453a082c28ffe6c38f422aaf8f5",
     "files": [
       "__init__.py",
       "checks.py",
@@ -53,7 +138,7 @@
       "runtime.json",
       "service.py",
       "storage.py",
-      "strings.json",
+      "translations/en.json",
       "translations/nb.json",
       "transport.py",
       "worker.py"
@@ -61,36 +146,42 @@
     "extracted_start": "ok"
   },
   "sha256": {
-    "prototype/bryggedagsassistent/__init__.py": "d8237278852628cbb09c2f9bb124a4e693cfc3beb692205b963e87102ec2f426",
+    "CHANGELOG.md": "62df6a6df1a11262c41654c6e9b836a818bfd397bff3b7891aebe5d3faa79a38",
+    "prototype/bryggedagsassistent/__init__.py": "2ea02da4f97cd8d1b6b57967b390e51e53b7db828d33113440858cc6705c773d",
     "prototype/bryggedagsassistent/checks.py": "afa0034000b6c006bd92470bda90042085fdab6d58eb886d3342d3765b2d1cd4",
     "prototype/bryggedagsassistent/config_flow.py": "7c9cd30bb64ff646e220dc6e58c4054f8dffe480794611bb2efca15c00410f70",
-    "prototype/bryggedagsassistent/contracts.py": "2e018176e5b53fba236ca919162c04ccc2b7058261e7f3ae2ce4e762054d5f6f",
+    "prototype/bryggedagsassistent/contracts.py": "e67cf223bb57b600bac371ad96a958917cfed7cce42e90e0d9e87125bf81f145",
     "prototype/bryggedagsassistent/engine.py": "79c081ab8fcd7d7d041e34a07291e59356b2f55e022d3728b640f262ddfcdd09",
-    "prototype/bryggedagsassistent/manifest.json": "95c8abac2f312058755b2c7dbeb17f61cb896c3df67ae45517bb9e515d7c2ca7",
-    "prototype/bryggedagsassistent/panel.js": "149af46e24326c728b1b4e542449acf9e45d0e02fa6c05f255086352ba1e5681",
+    "prototype/bryggedagsassistent/manifest.json": "7b5aa18d56a0e0e52ad343c2c24e822c396403267d623bacac5fd97aafd93817",
+    "prototype/bryggedagsassistent/panel.js": "6f0deed72051d4408b64ab80f080d204b85fcbfd554b79ea8a892a535df1fdec",
     "prototype/bryggedagsassistent/plans.py": "d958a96c4ce1ea0bb4dc78ab922c496ebfc89ddd98f537e8e24acdf4692c269f",
     "prototype/bryggedagsassistent/service.py": "07a54b6571b9904df81df722fa8724f7d0ff8c23f14eda1c5e82e9d11ec4f635",
     "prototype/bryggedagsassistent/sources.py": "d2c3c1277afc5de0d512e2e2f76c3748a476350eeaae08a1bc1ff8190ba3858d",
     "prototype/bryggedagsassistent/storage.py": "d41748cfadddb89b6b2d9e436c23b509d9ea3a0902951aaddd5d8e955cc4f144",
     "prototype/bryggedagsassistent/strings.json": "38cd56caa54ed06da8f68ef89e6e36e3f0b2933d9e544ae80fed8ce0775fee77",
+    "prototype/bryggedagsassistent/translations/en.json": "38cd56caa54ed06da8f68ef89e6e36e3f0b2933d9e544ae80fed8ce0775fee77",
     "prototype/bryggedagsassistent/translations/nb.json": "c4488a8880e5bd10ab9aff473d0c1c9623c81705d5b2f7b2882b523d432726f2",
-    "prototype/bryggedagsassistent/transport.py": "1abd0fa17b1f10fd084186b1679c5bea8a60da9ed7776ec0894fd13c732e9c8d",
+    "prototype/bryggedagsassistent/transport.py": "cf71c5a66f2afc92fb10b86572356cf36a18527b945960438500acb0b37f769e",
     "prototype/bryggedagsassistent/worker.py": "0eb3cb3d9926458fb1a94af7fc5b8fe9ad12cb44895ab3a337c382723c1109cd",
     "spec/contracts.schema.json": "085391152b7dd944488557d05cd7eb846dde074041598ec62fa2f2924ca93f5d",
     "spec/controls.yaml": "7b2ed9992d07828eefa4c9ea15cb060b0888928f67914b1e6088c21172dabfeb",
-    "spec/p1.yaml": "527724eabbf696a3bc3137368d1dd0c5e5069d4d11d15f256d06e09542d8658f",
-    "spec/requirements.yaml": "7cc1d866905f3aa94d27faf570e007e821f027844ec96a2070da2ef12d3338c9",
+    "spec/p1.yaml": "dbee5bb7e4f0a36ee2e17b0a1b04839cdbb64b56e93184f7444a93d3651ffa57",
+    "spec/requirements.yaml": "f2925d7572e8331a6e447f5c926c62f7476f9dd8172d63355d654012c6538b51",
     "spec/storage.sql": "25004c69e41ad24c1e3b652eceb37f0a3faf6611a9f8723ee6d533100c79b77f",
-    "tests/browser_trial.py": "4e8c53b29ef7bec6b369e48736412e3bb232332a3bf23839227992db6f0eb2a2",
+    "tests/browser_trial.py": "e603aaeed0dd590e077f88c686e38371ce881e7ae88aba1e3a598ab5c0b1bd0d",
     "tests/ipl-1.0.json": "33e73c83d35f2f188434992a81a6d73f3f31c40b1ac6850fbda464f07c0c66b5",
     "tests/panel_backend.py": "b7ec93ffd2ed2c987b45944ae3f135a1ee5bb73a41be0bd361807951f709afe3",
-    "tests/panel_trial.mjs": "0a0eb48eb8b98612ce9d36323b023c63a7af08fdadadf344e4de11dddff094cd",
-    "tests/test_adapter.py": "9356d6831420481f255308adec493e0d51a765a686d4abebc0171ed03a9a2e42",
-    "tests/test_runtime.py": "fdb5d90b3c9c262c9ab891a0bbdc86c93c10f38532665aed5a2096b2c4c3419f",
+    "tests/panel_trial.mjs": "f843a63166c0821ed5ec3b289c2f60e6756be2e14e996ce649af63d307c9d587",
+    "tests/test_adapter.py": "0ee08a30828decd3313402d6c47c5ac03332795b3139e36fbae7159545c43a68",
+    "tests/test_fields.py": "709200790540ceb60efccfe76345e7533388f1769ef6bc24cc8f892e22c1a24c",
+    "tests/test_release.py": "d4ffc16eb56c67cfbb2b7b89b9a0a56a7f2b4d3b6600f2f082253d398ebb6f73",
+    "tests/test_runtime.py": "9188298f639b07d6c60ab857dee2f334ed1d86aa7528257285ddf0446a970a30",
     "tools/controls.py": "8474d2732071252a1f5bb9406a757184870ee54064ae713897fd30db7319c597",
-    "tools/design.py": "7c7e71227bb127d691de07512712037ad6ddbe76813b6ed90df802f99d2b2e18",
+    "tools/design.py": "2dbe6e86494e664c14d3b2d64d36de94a4be53eb6165239af3c9a67e77e07239",
+    "tools/p1.py": "d7e544316e928db039708215e4aa9b5f6d6fe4242ff4a7cb40d8b1e4bc0b8bf6",
+    "tools/release_check.py": "1717e4d95e6ce90b8045cefc86f941ce859358f1f29da87a34ee40cc65620c13",
     "tools/requirements.txt": "687a58152a4c50dd71a1485af3041b0eab51e913a7889fd5647e9d5daaa8d12c",
-    "tools/trial.py": "70f21a535a0a42307b7a6ea96ba575ca45d6d530ff93721529755381f82406a3"
+    "tools/trial.py": "1bef6ac6f9d98ff74ba664f8c1e2eac613de96714db667f6f2256bcb09d9ae54"
   },
   "environment": {
     "python": "3.12.16",
@@ -110,7 +201,7 @@
   "not_covered": [
     "browser layout",
     "HA Core",
-    "HACS",
+    "Marketplace",
     "real brew",
     "release"
   ]

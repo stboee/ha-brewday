@@ -6,12 +6,12 @@
 
 | Port | Forløp | Nødvendig bevis |
 |---|---|---|
-| P1 – gjennomgående forsøk | HACS og oppdatering, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere | J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket. |
+| P1 – gjennomgående forsøk | Installasjon og oppdatering via Marketplace, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere | J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket. |
 | P2 – robusthet | A → B → A, samtidig bekreftelse, forfall i nedetid, timerpar, sen og tapt kvittering, feil ved lagring, sikker reparasjon, avbrutt tilbakeføring og korrupsjon på kopier | Logg med revisjon, sekvens, riktig forsøk, avvist dobbelteffekt og data før/etter. Dokumentert gjenoppretting av backup. |
 | P3 – bibliotek | Excel → integrasjon → JSON → ny import, også feil ark, ukjent referanse, 40 timere og samlet flytting av historikk | Sammenlign hele normaliserte modellen. Dokumenter ark, rad, felt og at biblioteket er uendret ved feil. |
 | P4 – betjening | Gjennomfør kjerneflyt på telefon, nettbrett og PC, test stor editor, Teknisk og gammel klient | Operatørens observasjoner og skjermbilder i begge tema, verifiser at én klient aldri svarer på feil forsøk. |
 | P5 – rapport | Gjentatte forsøk, pause, tidsskifte, avbrudd, restart, historikk, rapportfeil og administrativ sletting på testkopier | Sammenlign tabeller, tidsregel og innhold med hendelsene. En annen journal må ikke endres. |
-| Før produksjonsvalg | Ren utpakking, HACS-installasjon og oppdatering, tilbakeføring, langtidsprøve og hel bryggedag | Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning. |
+| Før produksjonsvalg | Ren utpakking, installasjon og oppdatering via Marketplace, tilbakeføring, langtidsprøve og hel bryggedag | Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning. |
 
 ## P1a · isolert, syntetisk gjennomgang
 
@@ -28,7 +28,7 @@ For kjørte delprøver og åpne punkter, se [D13](D13.md). Bruk [D08a](D08a.md) 
 
 **Feltbruk:** Følg minst ett normalt og ett avvist tilfelle per P1-operasjon. Knytt produsent, feltsti, mottaker, kodepunkt og prøve til samme versjon. Varier ett felt og påvis endret kontroll, lagret verdi eller visning. Eksempel: endre attempt uten å endre phase_id; mottakeren skal avvise før ny punkteffekt. «Registrert, men ikke observert» er åpent. Fullfør samme oppfølging for senere moduler når de bygges.
 
-**P1b:** Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør [D08](D08.md) på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.
+**P1b:** Prøvemål: HA Container 2026.12.2 med Marketplace. Kontroller at valgt forhåndsutgave, aktiv integrasjon og panel har samme versjon. Aldri installer fra main. Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør [D08](D08.md) på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.
 
 **Kontroll av tidsprøve:** Sett en testklokke 463 s før forfall, les journalens siste kvitterte sekvens og noter kommentaren. Avanser 126 s uten motor. Ved ny oppstart forventes 337 s til samme punkt, lik sesjons-ID, forsøk, kommentar og én ny gjenoppretting, ingen systemknapp. Gjenta med pause, etter forfall og med to samtidige klienttilkoblinger. I reell HA brukes faktisk målt intervall og hele tidsstempler med ±1 s visningsavrunding, ikke en antatt omstartslengde.
 

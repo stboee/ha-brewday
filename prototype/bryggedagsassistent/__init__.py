@@ -38,7 +38,10 @@ async def async_setup_entry(hass, entry):
 
 async def async_unload_entry(hass, entry):
     from homeassistant.components import frontend
-    worker = hass.data[DOMAIN].pop("worker")
+    state = hass.data[DOMAIN]
+    worker = state.pop("worker")
+    for binding in tuple(state.get("bindings", ())):
+        binding.release()
     frontend.async_remove_panel(hass, DOMAIN)
     await worker.shutdown()
     return True

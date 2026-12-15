@@ -73,7 +73,8 @@ def validate(req, old, schema):
         if code is None:
             require(not cases, key)
         else:
-            require(rule["trinn"] == 1 and code.startswith("prototype/bryggedagsassistent/")
+            require(rule["trinn"] == 1 and (code.startswith("prototype/bryggedagsassistent/")
+                    or (key == "L04" and code == "tools/release_check.py"))
                     and code in record["sha256"] and cases and set(cases) <= proofs, key)
     require({"H04", "K07", "J17", "L05"} <= ids, "AP4b: manglende kontrollkrav")
     require(not any(x["valg"] == "A" for x in rows), "AP4b: uavklart kilderad")
@@ -188,6 +189,9 @@ def render(req, old, schema):
                 req_names[r["id"]] = name
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
+    result = json.loads(REPORT.read_bytes())
+    test_files = {case.rsplit(".", 1)[1]: case.split(".")[0] + ".py" for case in result["python_passed"]}
+    test_files["panel_trial"] = "panel_trial.mjs"
     traced = sum(bool(rule["bevis"]) for rule in rules)
     content += (f"{len(rules)} krav og like mange planlagte hovedprøver. **Ingen produktakseptanse.** "
                 f"{traced} krav har minst én delprøve i P1a. En delprøve viser bare det konkrete "
@@ -205,8 +209,7 @@ def render(req, old, schema):
             if r["bevis"]:
                 links = []
                 for name in r["bevis"]:
-                    path = {"panel_trial": "panel_trial.mjs", "test_lifecycle": "test_adapter.py"}.get(
-                        name, "test_runtime.py")
+                    path = test_files[name]
                     links.append(f"[{name}](../tests/{path})")
                 proof = f"[P1a · delprøve](../{r['implementasjon']}): " + ", ".join(links)
             group.append((f"[{key}]({req_names[key]}.md) · {orig}", test["id"] + " · " + test["metode"],
@@ -241,14 +244,26 @@ def render(req, old, schema):
             (f"[{x['id']}]({url}#L{x['line']})", x["title"], x["valg"], ", ".join(x["til"]) or "–", x["grunn"])
             for x in rows if x["doc"] == index])
     pages["revisjon"] = content
-    pages["D08a"] = p1_page(yaml.safe_load((SPEC / "p1.yaml").read_text(encoding="utf8")),
-                             req, schema, page, table)
+    p1 = yaml.safe_load((SPEC / "p1.yaml").read_text(encoding="utf8"))
+    pages["D08a"] = p1_page(p1, req, schema, page, table)
+    probes = result["route_probes"]
+    require("test_route_effects" in test_files and set(probes) == {r[0] for r in p1["routes"]},
+            "Ingen feltprøve eller avvik mellom prøver og P1-operasjoner")
+    pages["D08a"] += (
+        "\n## Observerte svar i P1a\n\n"
+        "[Feltprøven](../tests/test_fields.py) sender gyldige meldinger til "
+        "[tjenesten](../prototype/bryggedagsassistent/service.py) og leser feltene nedenfor. "
+        "Tall i stien er listeindekser fra 0, −1 betyr siste element. "
+        "Dette er stikkprøver, ikke bevis for samtlige felt, HA-transport eller visning. "
+        "[Kjøring](../tests/p1a-result.json) · [Begrensninger](D13.md)\n\n")
+    pages["D08a"] += table(["Operasjon", "Valgt inndatafelt", "Prøvd svarfelt", "Observasjon"],
+                            [(op, *probes[op]) for op, *_ in p1["routes"]])
     pages.update(storage_pages(req, schema))
     return {DOC / (name + ".md"): body for name, body in pages.items()}
 
 
 def check_links():
-    for file in [ROOT / "README.md", ROOT / "OVERLEVERING.md", *DOC.glob("*.md")]:
+    for file in [ROOT / "CHANGELOG.md", ROOT / "README.md", ROOT / "OVERLEVERING.md", *DOC.glob("*.md")]:
         for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf8")):
             if not target.startswith("https://"):
                 path = (file.parent / target.split("#")[0]).resolve()

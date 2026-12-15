@@ -23,7 +23,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <a href="#part1">Arbeidsplan</a>
 <a href="#part2">Valg</a>
 <a href="#part3">Sesjon</a>
-<a href="#part4">HA og HACS</a>
+<a href="#part4">HA og Marketplace</a>
 <a href="#part5">P1-grenser</a>
 <a href="#part6">Prøver</a>
 <a href="#part7">Bevis</a>
@@ -38,7 +38,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Les <a href="https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md">https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md</a> og følg leserekkefølgen der. Kontroller gjeldende main. Oppsummer hvor vi står, hva som er besluttet, hva som fortsatt er forslag, og hva vi bør gjøre først. Forklar omstartseksemplet. Si fra om kilder du ikke fikk lest. Vent med endringer til jeg ber deg starte.</p>
 </blockquote>
 <h2 id="part0-hvor-står-vi">Hvor står vi?</h2>
-<p><strong>Nå: trinn 5 av 12. P1a er prøvd isolert.</strong> <a href="#part7">D13</a> viser hva som faktisk er kjørt og hva som gjenstår. <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/engine.py">Motor</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/storage.py">lager</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/panel.js">panel</a> hører sammen. Ingen installasjon, omstart av HA eller release. Den gamle løsningen forblir separat.</p>
+<p><strong>Nå: trinn 5 av 12. P1a er prøvd isolert (2026.12.15a2).</strong> <a href="#part7">D13</a> viser hva som faktisk er kjørt og hva som gjenstår. <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/engine.py">Motor</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/storage.py">lager</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/panel.js">panel</a> hører sammen. Ingen installasjon, omstart av HA eller release. Den gamle løsningen forblir separat.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -71,7 +71,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="odd">
 <td><strong>5</strong></td>
 <td><strong>P1 – motor og panel sammen</strong></td>
-<td><strong>I arbeid.</strong> P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Nettleser og faktiske HA-grensesnitt er åpne. P1b er ikke godkjent.</td>
+<td><strong>I arbeid.</strong> P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Alle 14 operasjoner har en feltprøve. Nettleser og faktisk HA er åpne. P1b er ikke godkjent.</td>
 </tr>
 <tr class="even">
 <td>6</td>
@@ -96,7 +96,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="even">
 <td>10</td>
 <td>Samlet verifikasjon og stabilisering</td>
-<td>Gjenstår. Prøv ren installasjon, HACS-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik.</td>
+<td>Gjenstår. Prøv ren installasjon, Marketplace-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik.</td>
 </tr>
 <tr class="odd">
 <td>11</td>
@@ -116,8 +116,9 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li><strong>AP4a-1:</strong> <a href="#part1">Kildeansvar og arbeidsplan</a>, <a href="#part10">feltkoblinger</a>, <a href="#part9">regler for null</a>, <a href="#part8">kontrollkatalog</a> og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. <a href="#part7">D13</a> viser faktisk testomfang.</li>
 <li><strong>AP4b-1:</strong> <a href="#part5">P1-utvalg og meldinger</a>, <a href="#part4">testmiljø og retur</a>, <a href="#part3">to klienter og feil</a>, <a href="#part1">startkontroll og kostnad</a>. Dette er forslag, ikke produktbevis.</li>
 <li><strong>P1a:</strong> Eieren godkjente kildekode og testbevis direkte på main, uten release. <a href="https://github.com/stboee/ha-brewday/blob/main/tests/p1a-result.json">Kjøringen</a> gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">delprøver per krav</a> og <a href="#part2">avtalt omfang</a>. Sluttrapport er bestilt, ikke generert.</li>
-<li><strong>Neste forslag – lukk restene i P1a:</strong> Kjør <a href="https://github.com/stboee/ha-brewday/blob/main/tests/browser_trial.py">nettleserprøven</a> i et miljø med Chromium. Kontroller mobil- og PC-visning, brudd i abonnement og feltbruk mot <a href="#part6">prøveplanen</a>. Verifiser HA-adapter og avtal versjonspar og retrett på kopi før P1b.</li>
-<li><strong>Stopp før P1b:</strong> Innhent egen beslutning før installasjon, oppdatering eller omstart i eierens HA. Ingen installasjonskandidat, Excel-arbeidsbok eller HACS-release foreligger.</li>
+<li><strong>Målmiljø:</strong> Eieren oppgir Home Assistant Container 2026.12.2 i Docker med HA Marketplace. Prøvearkivet er pakket ut og startet isolert. Signaturer er lest mot angitte kilderevisjoner i <a href="#part4">D08</a>. Dette beviser ikke kjøring i HA. Retur av inaktiv SQLite-kopi med samme kode er prøvd, ikke komplett A → B → A.</li>
+<li><strong>Neste forslag – lukk restene i P1a:</strong> Kjør <a href="https://github.com/stboee/ha-brewday/blob/main/tests/browser_trial.py">nettleserprøven</a> med Chromium på 390 og 1 280 px. Følg <a href="#part7">D13</a> for fokus, omstart, tapt svar og gjenstående adapterkontroll. <a href="#part5">D08a</a> viser stikkprøver, ikke dekning av alle datafelt. Klargjør deretter installasjonskandidat og prøv retur av både kode og data isolert.</li>
+<li><strong>Stopp før P1b:</strong> Ingen tagg eller release før installasjonsklar pakke og egen godkjenning. Før hver utgivelse: datotagg, beskrivelse og <a href="https://github.com/stboee/ha-brewday/blob/main/CHANGELOG.md">endringslogg</a> etter L04. Be om eget klarsignal før installasjon, oppdatering og omstart hos eieren. Ingen installasjonskandidat eller Excel-arbeidsbok foreligger.</li>
 </ul>
 <p>Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.</p>
 <h2 id="part0-første-lesing">Første lesing</h2>
@@ -177,7 +178,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, et krav og et skjema: vis konkret avvik og konsekvens. Avklar det som endrer funksjonen før du retter kilden og tilhørende prøve.</p>
 <h2 id="part0-rammer-som-må-bevares">Rammer som må bevares</h2>
 <ul>
-<li>Én HA-integrasjon med panel i samme HACS-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.</li>
+<li>Én HA-integrasjon med panel i samme Marketplace-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.</li>
 <li>Én aktiv brygging. Lås publisert templaterevisjon ved start. Ved ulagret kladd: «Lagre og start», «Forkast og start med lagret versjon» eller «Avbryt». Nummerert identitet er ikke utførelsesrekkefølge. Behold import av JSON-template 1.0, ikke migrering av gamle sesjoner.</li>
 <li>Én knapp for neste manuelle punkt, også før tiden, uten ekstra dialog. Skill mellom fysisk dobbelttrykk innen 2 000 ms og ny sending av samme forespørsel. Se K02, K03 og K05. Brygging må fungere på mobil, nettbrett og PC. Editor kan kreve stor skjerm.</li>
 <li>Én privat, normalisert SQLite-database. Ikke gjem strukturer i tekstfelt. Bevar journalen, revisjonene av prosedyrer og private bilder knyttet til riktig kommentar. Arkiver ved slutt. Ny HTML-rapport er en egen utgave, ikke en overskriving.</li>
@@ -277,7 +278,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td><a href="#part3">D05</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> og K01</td>
 </tr>
 <tr class="even">
-<td>HA og HACS</td>
+<td>HA og Marketplace</td>
 <td>Skill betjening fra senere funksjoner. Kontroller pakke, bruker, tilkobling, kvittering og faktisk eierskap til start.</td>
 <td><a href="#part4">D08</a>, <a href="#part5">D08a</a></td>
 </tr>
@@ -312,7 +313,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <h2 id="part2-avklarte-rammer-fra-prosjekteier">Avklarte rammer fra prosjekteier</h2>
 <ul>
 <li>Eget repository. Node-RED-produktet forblir tilgjengelig og urørt. Funksjoner, ikke historisk kode, er referansen. Ingen konvertering av gamle sesjoner; behold historiske rapporter der de er.</li>
-<li>HACS og HA-konfigurasjon, panel i samme leveranse. Ingen separat installer, Node-RED eller andre obligatoriske tillegg under drift. Bruk eksisterende HA med separat dataområde, aldri kontrollerte feil under reell brygging.</li>
+<li>HA Marketplace og HA-konfigurasjon, panel i samme leveranse. Ingen separat installer, Node-RED eller andre obligatoriske tillegg under drift. Bruk eksisterende HA med separat dataområde, aldri kontrollerte feil under reell brygging.</li>
 <li>Excel primært for større omarbeiding, import av JSON 1.0, redigering også i HA. Stor skjerm tillatt for redigering. Brygging skal fungere på telefon, nettbrett og PC.</li>
 <li>Bevar nummererte identiteter, tidsbestemt punktrekkefølge og gjenopptak etter omstart. Nedetid teller med mindre operatøren har satt prosessen på pause.</li>
 <li>Maskinlesbar kilde med norske lesetabeller, forståelige eksempler og sporbar akseptanse. Komplett dokumentasjon inngår i prosjektleveransen.</li>
@@ -396,7 +397,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tbody>
 <tr class="odd">
 <td><a href="#part5">Én sammenhengende prøve</a> med motor, lager og et enkelt panel. To samtidige administratorforbindelser. Ingen automatisk tilgang for ordinær HA-bruker.</td>
-<td>P1b: egen tillatelse til installasjon og eventuell utgivelse, faktisk versjonspar og retrettprøve etter <a href="#part4">D08</a>. P4: øvrige roller og skjermoppsett.</td>
+<td>P1b: egen tillatelse til installasjon og eventuell utgivelse, bekreftet målmiljø og retrettprøve etter <a href="#part4">D08</a>. P4: øvrige roller og skjermoppsett.</td>
 </tr>
 <tr class="even">
 <td><a href="#part3">D05</a>: Kladd knyttes til forbindelse og template. Under pause: notat, fortsett og bekreftet slutt. Fortsett før punktbekreftelse. Ingen dialog ved tidlig bekreftelse.</td>
@@ -413,6 +414,10 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <p>Et ja til P1a betyr <strong>isolert bygging og prøving</strong>. Det er ikke godkjenning av P1b, en release eller produksjonsbruk.</p>
+<h2 id="part2-distribusjon-og-versjonering--15122026">Distribusjon og versjonering · 15.12.2026</h2>
+<p>Eieren oppgir <strong>Home Assistant Core 2026.12.2 i Docker med HA Marketplace</strong>. Dette erstatter tidligere foreslått prøvemål. Vi planlegger ikke et separat HACS-oppsett. Faktisk installasjon er ikke inspisert. Se <a href="#part4">D08</a> for versjonsbundne kilder og installasjonsprøve.</p>
+<p><strong>Eierbeslutning:</strong> datobasert tagg og egen endringslogg for hver utgivelse. Avvent tagg og release til pakken kan installeres. Arbeid frem til da føres under «Ikke utgitt» i <a href="https://github.com/stboee/ha-brewday/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+<p><strong>Praktisk regel (L04):</strong> Bruk utgivelsesdato i Oslo, <code>vÅÅÅÅ.MM.DD</code>, deretter <code>.1</code>, <code>.2</code> osv. ved flere utgaver samme dag. Bruk samme versjon uten v i manifest, motor og panel. Overskrift i loggen: tagg, tankestrek og beskrivende navn. Bruk avsnittet uendret som GitHub-notat. Prøveutgaver merkes som forhåndsutgave i GitHub. Interne bygg som <code>2026.12.15a2</code> er ikke tagger. Før publisering kreves dokumentert installasjonsklar pakke og egen beslutning. Installasjon, omstart og oppdatering hos eieren krever separat klarsignal.</p>
 </section>
 <section id="part3"><h1 id="part3-d05--sesjon-lagring-og-gjenoppretting">D05 – Sesjon, lagring og gjenoppretting</h1>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · AP4b-1 · kritisk detaljdesign · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">SQLite og vedlikehold</a></p>
@@ -626,9 +631,9 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Plan: registrerte WebSocket-kommandoer med domeneprefiks for interaktiv trafikk. Egen adgangskontroll for filoverføring og rapporter; ikke server privat data fra offentlig webkatalog. Ingen klient skal sende en absolutt filsti. Hendelsesbasert oppdatering og ny full revisjon etter brudd. Nettleseren kan animere nedtelling fra motorens tid, men kan aldri utløse hendelser lokalt.</p>
 <p><strong>Fem foreslåtte verdier</strong> i D06 Sensor: aktiv, status, fasenummer, neste frist og ventende bekreftelse. Aktiv og ventende er boolske. Et kjent idle gir false og null for manglende fase eller tidspunkt. Uleselig grunnlag gir utilgjengelig, ikke grønt lys. Entitetsnavn kan endres av brukeren; stabil intern unik ID må ikke avhenge av navnet. Vurder faktisk automasjonsbehov før alle opprettes.</p>
 <p><strong>For funksjoner etter P1 må følgende lukkes før bygging:</strong> autorisasjon per bruker og leser, panelregistrering og avregistrering, handshake med API-versjon, nøyaktige oppslag, filstrøm og grenseverdier, abonnementsavslutning og regler for utilgjengelighet. Se også <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14 om operatørbinding, plan og gjenkontroll</a>. Første forslag er administrator for endringer og privat innhold frem til en eksplisitt tilgangsmodell er prøvd. Ingen rettigheter gis av knappesynlighet.</p>
-<p><strong>Utprøving på samme HA:</strong> Ta verifiserbar kopi av konfigurasjon og data uten aktiv brygging. Noter eksisterende entiteter og lagringsstier. Bruk utelukkende syntetiske sesjoner, eget domene og privat lager utenfor custom_components, www og gammel Node-RED-katalog. Test deaktivere → gjenoppta → fjerne og kontrollere gammel løsning. Ikke test diskfull, korrupsjon eller prosessdrap på verten. Før første oppdatering må tilbakeføring av både kode og konsistent databasekopi være demonstrert. Ikke anta at HACS sperrer oppdatering under brygging.</p>
+<p><strong>Utprøving på samme HA:</strong> Ta verifiserbar kopi av konfigurasjon og data uten aktiv brygging. Noter eksisterende entiteter og lagringsstier. Bruk utelukkende syntetiske sesjoner, eget domene og privat lager utenfor custom_components, www og gammel Node-RED-katalog. Test deaktivere → gjenoppta → fjerne og kontrollere gammel løsning. Ikke test diskfull, korrupsjon eller prosessdrap på verten. Før første oppdatering må tilbakeføring av både kode og konsistent databasekopi være demonstrert. Ikke anta at Marketplace sperrer oppdatering under brygging.</p>
 <h2 id="part4-p1a--tilkobling-og-feil">P1a · tilkobling og feil</h2>
-<p>Krav til prøven følger under. <a href="#part7">D13</a> viser hva som faktisk ble prøvd. HA var simulert. Kildekode på main er ikke en HACS-pakke.</p>
+<p>Krav til prøven følger under. <a href="#part7">D13</a> viser hva som faktisk ble prøvd. HA var simulert. Kildekode på main er ikke en installasjonspakke.</p>
 <ol type="1">
 <li>Last ett konfigurasjonsoppsett. Registrer kun panelmodulen som statisk ressurs, med versjon i URL. Bruk panel_custom.async_register_panel med module_url og require_admin. Registrer WebSocket-typene én gang per HA-prosess. Slå opp aktivt oppsett ved hvert kall. Ved deaktivering: stans nye kall og tidskilder, fullfør eller avstem pågående transaksjon, fjern panel og abonnement, lukk lager. Gjenværende rutere skal svare unavailable. Ny lasting må ikke duplisere registreringer. Fjerning av oppsett skal ikke slette privat lager.</li>
 <li>Panelet bruker HAs autentiserte forbindelse. Tjeneren kontrollerer HA-administrator ved <strong>hvert</strong> kall og før utsending av private oppdateringer. Ved tapt tilgang: stans strømmen og tøm privat visning. Ingen data til ordinære brukere i P1. Innlesing og skriverett kan deles senere. Bekreft aktør fra HA, aldri fra meldingen.</li>
@@ -639,7 +644,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li>Ved tapt svar: nytt håndtrykk, eget receipt-oppslag og ny lesing som i <a href="#part3">D05</a>. Ved treff returneres Svar med replayed=true. Ukjent eller fremmed nøkkel gir samme nøytrale conflict uten data. Uavklart lagring gir unavailable. Skill vedvarende ID-kontroll fra fysisk dobbelttrykk. Ingen knappetrykk ved reconnect.</li>
 </ol>
 <h2 id="part4-p1b--installasjon-og-retrett-på-eierens-ha">P1b · installasjon og retrett på eierens HA</h2>
-<p>Prøvemål, <strong>ikke</strong> verifisert minimum eller påstand om installert versjon: <a href="https://www.home-assistant.io/changelogs/core-2026.11/">HA Core 2026.11.2</a> og <a href="https://github.com/hacs/integration/releases/tag/2.0.5">HACS 2.0.5</a>. Les faktiske versjoner, installasjonstype og ledig plass først. Ved avvik: oppdater prøvemål og gjenta P1a for den aktuelle kombinasjonen. Ikke nedgrader HA eller opprett ny HA-instans for å passe planen.</p>
+<p>Eierens oppgitte prøvemål: <strong>Home Assistant Core 2026.12.2 i Docker (Container) med HA Marketplace</strong>. Ikke et verifisert minimum. Ingen separat HACS-installasjon. Kontroller faktisk versjon, lagringsområde og ledig plass før prøven. Ved endring: oppdater <a href="https://github.com/stboee/ha-brewday/blob/main/spec/p1.yaml">prøvemålet</a> og gjenta relevante P1a-prøver. Ikke nedgrader HA eller opprett ny HA-instans for å passe planen.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -656,13 +661,13 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 <tr class="even">
 <td>Pakke</td>
-<td>Ett custom_components/bryggedagsassistent med panel, config_flow, oversettelser, brand/icon.png og manifest.json med domain, name, version, config_flow, codeowners, issue_tracker og documentation. hacs.json i roten, name og hide_default_branch=true.</td>
-<td>Valider utpakket innhold og samsvar mellom tagg, manifest og panel. Full dokumentpakke separat fra installert modul. Ingen privat database i pakken.</td>
+<td>Planlagt kildeplassering <code>custom_components/bryggedagsassistent/</code>. Manifest med domain, name, version, config_flow, codeowners, issue_tracker og documentation. Panel, config_flow, brand/icon.png, runtime.json og ferdige oversettelser i translations/en.json og nb.json. I repositoryroten: hacs.json med name, hide_default_branch=true, zip_release=true og filename=bryggedagsassistent.zip.</td>
+<td>Selve ZIP-filen har manifest.json direkte i roten, ikke en ekstra mappe. Verifiser ren utpakking, innhold, summer, versjoner, <a href="#part2">datotagg og endringslogg</a>. Komplett dokumentpakke holdes adskilt. Ingen database i pakken.</td>
 </tr>
 <tr class="odd">
 <td>A → B</td>
-<td>Etter separat godkjenning av publisering: to identifiserbare prøveutgivelser. Legg til offentlig repo som egendefinert integrasjon i HACS, installer A, avtal omstart, legg til ett oppsett. Kjør syntetisk forløp. Avslutt før oppdatering.</td>
-<td>Ingen dobbeltregistrering. Kontroller A-kopi med lukket inaktivt lager. Oppdater til B, avtal omstart og sammenlign historikk, revisjoner og kontroll. Gammelt panel skal sperres.</td>
+<td>Etter separat godkjenning av publisering: to identifiserbare prøveutgivelser. Legg til offentlig repo som egendefinert integrasjon i Marketplace. Aktiver visning av forhåndsutgaver, velg uttrykkelig taggen for A, avtal omstart, legg til ett oppsett. Kjør syntetisk forløp. Avslutt før oppdatering.</td>
+<td>Ingen dobbeltregistrering. Kontroller A-kopi med lukket inaktivt lager. Velg uttrykkelig taggen for B (aldri main), avtal omstart og sammenlign historikk, revisjoner og kontroll. Gammelt panel skal sperres.</td>
 </tr>
 <tr class="even">
 <td>Retur til A</td>
@@ -671,12 +676,13 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<p>Her testes retur av et kjent, lukket prøvelager. Dette er ikke bevis for den komplette brukerfunksjonen for tilbakeføring i P2. Ingen oppdatering, publisering eller omstart er utført i AP4b.</p>
+<p>Stopp hvis eksakt utgave og tilhørende ZIP ikke kan velges. Prøven krever retur av både programkode og et kjent, lukket prøvelager. Dette er ikke bevis for den komplette brukerfunksjonen for tilbakeføring i P2. Ingen oppdatering, publisering eller omstart er utført i P1a.</p>
 <h3 id="part4-teknisk-grunnlag-kontrollert-15122026">Teknisk grunnlag, kontrollert 15.12.2026</h3>
+<p>Dette er <strong>kildeinspeksjon</strong>, ikke en kjøring i HA. Følgende gjelder <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/const.py">Core 2026.12.2</a>, <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/frontend/manifest.json">frontend 20261125.5</a> og <a href="https://github.com/home-assistant/frontend/blob/da96e343e71a4b6eebcff664a3e6b1eedcc91d48/package.json">WebSocket-klient 9.9.0</a>.</p>
 <ul>
-<li><a href="https://www.hacs.xyz/docs/publish/start/">HACS-pakkeregler</a>, <a href="https://www.hacs.xyz/docs/faq/custom_repositories/">egendefinert repository</a> og <a href="https://contributors.home-assistant.io/frontend/extending/websocket-api/">WebSocket-kommandoer og tilgang</a>.</li>
-<li><a href="https://www.hacs.xyz/docs/publish/integration/">HACS-struktur</a>: samle kjørbar integrasjon og panel under én integrasjonsmappe. Dokumentasjon og testverktøy holdes utenfor den installerte koden.</li>
-<li><a href="https://contributors.home-assistant.io/core/integrations/config-flow/">Konfigurasjonsflyt</a>, <a href="https://contributors.home-assistant.io/frontend/custom-ui/panel/">panel</a> og <a href="https://contributors.home-assistant.io/core/internals/websocket-api/">WebSocket</a> er utgangspunkt for prototypen. Disse lenkene er ikke bevis for at en bestemt versjonskombinasjon fungerer.</li>
+<li><a href="https://contributors.home-assistant.io/marketplace/guides/integrations/">Marketplace: integrasjon</a> og <a href="https://contributors.home-assistant.io/marketplace/guides/releases/">utgivelser</a>. Se Core om <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/marketplace/repositories/integration.py">integrasjonsmappe</a> og <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/marketplace/repositories/base.py">versjonsvalg og utpakking</a>. En tagg alene leverer ikke ZIP-filen. Når det ikke finnes stabil utgave, må en unngå at standardgrenen velges i stedet for tenkt prøveutgave.</li>
+<li><a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/config_entries.py">ConfigFlow</a>, <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/panel_custom/__init__.py">panelregistrering</a>, <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/frontend/__init__.py">avregistrering</a> og <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/http/server.py">HTTP</a>. Kontrollerte inn- og utlasting, statisk panelsti og privat <a href="https://github.com/home-assistant/frontend/blob/da96e343e71a4b6eebcff664a3e6b1eedcc91d48/src/util/fetch-with-auth.ts">opplasting med HA-autentisering</a>. Prøv fremdeles disse grensesnittene i faktisk HA.</li>
+<li><a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/websocket_api/decorators.py">Dekoratører</a> og <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/homeassistant/components/websocket_api/connection.py">tilkobling</a>: bruk skjema med probatio og registrerte abonnementer for opprydding, ikke et antatt closed-flagg. <a href="https://github.com/home-assistant/home-assistant-js-websocket/blob/b2d9c8b9ce6bbd87f29a9f94cae8abe7e4204d11/lib/connection.ts">Klienten</a> støtter å slå av automatisk gjenabonnering. Panelet tar nytt håndtrykk før nytt abonnement og avstemmer tapt svar med opprinnelig request_id uten å sende samme handling på nytt.</li>
 <li><a href="https://contributors.home-assistant.io/core/internals/blocking-operations/">Blokkerende operasjoner</a>: legg hele lagringsoperasjonen og tung behandling utenfor HA-hovedsløyfen. Bruk kontrollert kø og én skriveeier.</li>
 </ul>
 </section>
@@ -739,7 +745,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <h2 id="part5-14-operasjoner--api-1">14 operasjoner · API 1</h2>
-<p>Prøvemål: HA Core 2026.11.2 og HACS 2.0.5. Panel → HA-adapter → modul, svar tilbake til panelet. Alle krever HA-admin. Feil: Feil eller det avtalte svarets feilfelt, se D08. - betyr uten nyttelast, [] betyr liste. Kladd returneres uendret som ekko. Hver tilkobling starter med hello.</p>
+<p>Prøvemål: HA Container 2026.12.2 med innebygd Marketplace. Panel → HA-adapter → modul, svar tilbake til panelet. Alle krever HA-admin. Feil: Feil eller det avtalte svarets feilfelt, se D08. - betyr uten nyttelast, [] betyr liste. Kladd returneres uendret som ekko. Hver tilkobling starter med hello.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -867,6 +873,104 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <p>P1-handlinger: pause, resume, confirm, next, note, end. Maksimum ved import: 5242880 byte. read: les på nytt. reset: forkast tilkoblingsstatus og registrer på nytt. write: behold forespørsels-ID og avstem med receipt og ny lesing. Ikke gjenta automatisk. Ved avbrutt import må brukeren velge fil på nytt.</p>
+<h2 id="part5-observerte-svar-i-p1a">Observerte svar i P1a</h2>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_fields.py">Feltprøven</a> sender gyldige meldinger til <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/service.py">tjenesten</a> og leser feltene nedenfor. Tall i stien er listeindekser fra 0, −1 betyr siste element. Dette er stikkprøver, ikke bevis for samtlige felt, HA-transport eller visning. <a href="https://github.com/stboee/ha-brewday/blob/main/tests/p1a-result.json">Kjøring</a> · <a href="#part7">Begrensninger</a></p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Operasjon</th>
+<th>Valgt inndatafelt</th>
+<th>Prøvd svarfelt</th>
+<th>Observasjon</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>hello</td>
+<td>panel_version</td>
+<td>compatible</td>
+<td>Feil versjon → avvist, riktig → godkjent</td>
+</tr>
+<tr class="even">
+<td>subscribe</td>
+<td>–</td>
+<td>stream_seq</td>
+<td>Første bilde 1, neste 2, nytt abonnement 1</td>
+</tr>
+<tr class="odd">
+<td>inspect</td>
+<td>–</td>
+<td>gate.activity</td>
+<td>idle før start, active etterpå</td>
+</tr>
+<tr class="even">
+<td>plans</td>
+<td>–</td>
+<td>0.name</td>
+<td>Tom liste → IPL</td>
+</tr>
+<tr class="odd">
+<td>plan</td>
+<td>revision</td>
+<td>plan.phases.0.duration_min</td>
+<td>Ukjent revisjon avvises, lagret revisjon gir 42</td>
+</tr>
+<tr class="even">
+<td>import</td>
+<td>phases.0.duration_min</td>
+<td>candidate.phases.0.duration_min</td>
+<td>150 → 42 uten lagring</td>
+</tr>
+<tr class="odd">
+<td>draft</td>
+<td>dirty</td>
+<td>dirty</td>
+<td>true sperrer start, false frigir</td>
+</tr>
+<tr class="even">
+<td>publish</td>
+<td>candidate</td>
+<td>revision</td>
+<td>Revisjon 1 med endret varighet leses tilbake</td>
+</tr>
+<tr class="odd">
+<td>start</td>
+<td>template_revision</td>
+<td>receipt.result</td>
+<td>Kladd sperrer, rent grunnlag starter</td>
+</tr>
+<tr class="even">
+<td>command</td>
+<td>note</td>
+<td>result</td>
+<td>Godtatt kommentar finnes i journalen</td>
+</tr>
+<tr class="odd">
+<td>receipt</td>
+<td>request_id</td>
+<td>replayed</td>
+<td>Fremmed aktør avvises, egen kvittering gjenfinnes</td>
+</tr>
+<tr class="even">
+<td>archive</td>
+<td>–</td>
+<td>0.category</td>
+<td>active → ended</td>
+</tr>
+<tr class="odd">
+<td>history</td>
+<td>session_id</td>
+<td>-1.payload.note</td>
+<td>Ukjent sesjon avvises, riktig sesjon viser notatet</td>
+</tr>
+<tr class="even">
+<td>close_status</td>
+<td>session_id</td>
+<td>report_state</td>
+<td>Konflikt før slutt, pending etterpå</td>
+</tr>
+</tbody>
+</table></div>
 </section>
 <section id="part6"><h1 id="part6-hvordan-forslaget-skal-prøves">Hvordan forslaget skal prøves</h1>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">En prøverad per krav</a></p>
@@ -882,7 +986,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tbody>
 <tr class="odd">
 <td>P1 – gjennomgående forsøk</td>
-<td>HACS og oppdatering, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere</td>
+<td>Installasjon og oppdatering via Marketplace, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere</td>
 <td>J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket.</td>
 </tr>
 <tr class="even">
@@ -907,7 +1011,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 <tr class="even">
 <td>Før produksjonsvalg</td>
-<td>Ren utpakking, HACS-installasjon og oppdatering, tilbakeføring, langtidsprøve og hel bryggedag</td>
+<td>Ren utpakking, installasjon og oppdatering via Marketplace, tilbakeføring, langtidsprøve og hel bryggedag</td>
 <td>Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning.</td>
 </tr>
 </tbody>
@@ -956,7 +1060,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <p><strong>Feltbruk:</strong> Følg minst ett normalt og ett avvist tilfelle per P1-operasjon. Knytt produsent, feltsti, mottaker, kodepunkt og prøve til samme versjon. Varier ett felt og påvis endret kontroll, lagret verdi eller visning. Eksempel: endre attempt uten å endre phase_id; mottakeren skal avvise før ny punkteffekt. «Registrert, men ikke observert» er åpent. Fullfør samme oppfølging for senere moduler når de bygges.</p>
-<p><strong>P1b:</strong> Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør <a href="#part4">D08</a> på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.</p>
+<p><strong>P1b:</strong> Prøvemål: HA Container 2026.12.2 med Marketplace. Kontroller at valgt forhåndsutgave, aktiv integrasjon og panel har samme versjon. Aldri installer fra main. Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør <a href="#part4">D08</a> på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.</p>
 <p><strong>Kontroll av tidsprøve:</strong> Sett en testklokke 463 s før forfall, les journalens siste kvitterte sekvens og noter kommentaren. Avanser 126 s uten motor. Ved ny oppstart forventes 337 s til samme punkt, lik sesjons-ID, forsøk, kommentar og én ny gjenoppretting, ingen systemknapp. Gjenta med pause, etter forfall og med to samtidige klienttilkoblinger. I reell HA brukes faktisk målt intervall og hele tidsstempler med ±1 s visningsavrunding, ikke en antatt omstartslengde.</p>
 <p><strong>Vern ved administrasjon:</strong> Bruk to syntetiske avsluttede brygg med samme template og et tredje aktivt. Vis at aktive brygg sperrer endrende vedlikehold. Etter avslutning: sammenlign ID-er, revisjoner, antall og sjekksummer før og etter hvert tiltak. Slett en rapport, kjør reparasjon og bekreft at den ikke gjenoppstår. Skjul så templaten, prøv å slette den refererte revisjonen (skal avvises), regenerer fra historikk, og slett til slutt bare én sesjon. Bevar originalen.</p>
 <p><strong>Kopi og tilbakeføring (P2):</strong> Bruk en isolert kopi A fra mellom to brygg. Endre alle datagrupper til B. Gjenopprett A og sammenlign også slettede rader, rapportbyte og innstillinger. Ingen blanding med B. Prøv med og uten frivillig eksport. Sperr ved pause, venting, uklar status og aktiv kilde eller aktivt mål. La Start konkurrere med begge operasjoner. Bryt før og etter bytte på testvolum: bekreft komplett A eller verifisert retur til B, ellers sperre. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a>.</p>
@@ -967,7 +1071,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </section>
 <section id="part7"><h1 id="part7-d13--verifikasjonsgrunnlag-og-resultater">D13 – Verifikasjonsgrunnlag og resultater</h1>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · 15.12.2026 · P1a · <strong>isolert prøve, ikke produktakseptanse</strong></p>
-<p>P1a bygger direkte på <a href="https://github.com/stboee/ha-brewday/commit/854b15e3753fdce0329a10e0e1cb30f967584c37">AP4b-1 · 854b15e</a>. Kildekode og bevis på main, uten release. Ingen installasjon, HACS-publisering eller endring i gammel drift. <a href="#part2">D01</a> skiller produktbeslutninger fra forslag til gjennomgang. Start med <a href="#part0">plan og status</a>, <a href="#part1">D16</a> for kontrollgrunnlag, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09</a> for brukerflyten og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a> for dataadministrasjon. Ikke behandle eksempler, forslag til format 2.1 eller tabellgenerering som godkjente produksjonsgrensesnitt.</p>
+<p>Bygg <strong>2026.12.15a2</strong> viderefører <a href="https://github.com/stboee/ha-brewday/commit/c0e8f9226a630b7b7df8c60baf06115f75c58085">første isolerte prøve</a> med grunnlag i <a href="https://github.com/stboee/ha-brewday/commit/854b15e3753fdce0329a10e0e1cb30f967584c37">AP4b-1 · 854b15e</a>. Kildekode og bevis på main, uten release. Ingen installasjon, Marketplace-publisering eller endring i gammel drift. <a href="#part2">D01</a> skiller produktbeslutninger fra forslag til gjennomgang. Start med <a href="#part0">plan og status</a>, <a href="#part1">D16</a> for kontrollgrunnlag, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09</a> for brukerflyten og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a> for dataadministrasjon. Ikke behandle eksempler, forslag til format 2.1 eller tabellgenerering som godkjente produksjonsgrensesnitt.</p>
 <h2 id="part7-p1a--hva-ble-prøvd-15122026">P1a · hva ble prøvd 15.12.2026?</h2>
 <p><strong>Innmesk: 07:43 igjen → 126 sekunder uten motor → 05:37 igjen.</strong> I pausevarianten ble det fortsatt vist <strong>07:43</strong>. Vi lukket tjenesten, flyttet testklokken og åpnet den samme SQLite-filen på nytt. Begge forløp beholdt kommentaren. Journalen fikk én <code>state_restored</code> med fase, forsøk, punkt og tidsavvik. Samme oppstarts-ID og nye abonnementer ga ingen ekstra gjenoppretting. Dette var ikke en omstart av Home Assistant.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/tests/p1a-result.json">Maskinlesbart bevis</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">Krav og delprøver</a> · <a href="#part6">Prøveplan</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/tools/trial.py">Kjøreverktøy</a></p>
@@ -982,7 +1086,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tbody>
 <tr class="odd">
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_runtime.py">Motor og lager</a></td>
-<td>30 prøver bestått. IPL 1.0 → 2.1: 15 faser, 87 punkt, fire aktive timere; lagret og lest tilbake. Gikk gjennom alle 12 aktive faser med «Neste».</td>
+<td>32 prøver bestått. IPL 1.0 → 2.1: 15 faser, 87 punkt, fire aktive timere; lagret og lest tilbake. Gikk gjennom alle 12 aktive faser med «Neste».</td>
 <td>Fremskyndet løp, ikke et helt brygg i sanntid. Bare første forsøk per fase.</td>
 </tr>
 <tr class="even">
@@ -1002,34 +1106,57 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 <tr class="odd">
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_adapter.py">Adapter</a></td>
-<td>Én prøve bestått: oppsett, 13 WebSocket-registreringer, én HTTP-import, tilgangssjekker, abonnement, deaktivering og ny lasting. Ingen dobbel registrering.</td>
+<td>To prøver bestått: konfigurasjonsflyt, oppsett, 13 WebSocket-registreringer, én HTTP-import, tilgangssjekker, abonnement, deaktivering og ny lasting. Ingen dobbel registrering. Brudd under ventende start hindret oppstart; nytt håndtrykk og deaktivering fjernet gamle abonnementer.</td>
 <td>HA-moduler og autentisering er erstattet med testobjekter. De 14 operasjonenes ugyldige inndata er prøvd på tjenestegrensen.</td>
 </tr>
 <tr class="even">
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/panel_trial.mjs">Panel</a></td>
-<td>To forløp bestått med faktisk JavaScript → Python → SQLite → JavaScript. Varighet 150 → 42, avbryt og deretter forkast eller lagre. Kommentar under tidsoppdatering, omstart, tidlig bekreftelse, slutt og journal. Sekvensbrudd gir ny strøm; gammel melding ignoreres. Tap av administratorrolle skjuler visningen.</td>
+<td>To forløp bestått med faktisk JavaScript → Python → SQLite → JavaScript. Varighet 150 → 42, avbryt og deretter forkast eller lagre. Kommentar under tidsoppdatering, omstart, tidlig bekreftelse, slutt og journal. Sekvensbrudd gir ny strøm; gammel melding ignoreres. Tapt svar etter notat ga kvitteringsoppslag og kun ett notat. Tap av administratorrolle skjuler visningen.</td>
 <td>Simulert dokumenttre og HA-forbindelse. Ingen måling av layout, berøring, fokus i nettleser eller reell HA-autorisasjon.</td>
 </tr>
 <tr class="odd">
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_fields.py">Feltprøve</a></td>
+<td>Én sammenhengende prøve for alle 14 operasjoner. Endret varighet fra 150 til 42 min i importen, leste lagret revisjon og målte 42 min i aktiv fase. <a href="#part5">Valgte felt og forventning</a>.</td>
+<td>Tjenestegrense med gyldige meldinger og kontrasttilfeller. Ikke dynamisk dekning av alle 316 felt.</td>
+</tr>
+<tr class="even">
+<td>Tidsavvik</td>
+<td>Journalen skiller −337 000 ms, 0 og null. Panelet viser henholdsvis −05:37, 00:00 og –.</td>
+<td>Omstart på frist og uten punkt er egne motorprøver. For 0 og null endret vi bare kopien i panelprøven. Ingen ferdig rapport.</td>
+</tr>
+<tr class="odd">
+<td>Retur av inaktiv kopi</td>
+<td>Åpnet en lukket kopi og kontrollerte at opprinnelig journal var identisk. Et senere brygg var borte fra kopien og fortsatt bevart i den nyere filen.</td>
+<td>Isolert filprøve med samme kode og dataversjon. Ikke kodebytte, migrering, HA-restore eller ferdig brukerfunksjon.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_release.py">Versjonskontroll</a></td>
+<td>To prøver bestått: gyldige og ugyldige datoer, dagsrevisjon, rekkefølge, duplikat, avsnitt, notat og versjonsavvik.</td>
+<td>Syntetisk logg. Ingen Git-operasjoner eller kontroll av publisert utgivelse.</td>
+</tr>
+<tr class="odd">
 <td>Midlertidig arkiv</td>
-<td>Versjon 2026.12.15a1, dataversjon 3. Sjekket felles identitet og versjon. Import, lagring og start fra ren utpakking uten utviklingsleseren.</td>
-<td>Ikke en HACS- eller installasjonspakke. Arkivet slettes etter kjøringen.</td>
+<td>Versjon 2026.12.15a2, dataversjon 3. Flat ZIP-rot, en og nb, identiske utpakkede filer, import, lagring og start uten utviklingsleseren.</td>
+<td>Motoren ble startet, ikke HA. Ikke en installasjonskandidat. Arkivet slettes etter kjøringen.</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Sporbarhet:</strong> 31 Python-prøver og to panelprøver er forskjellige fra designprøvene nedenfor. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a> knytter 56 av de 67 planlagte P1-kravene til minst én konkret delprøve. Samme prøve kan belyse flere krav. De øvrige 11 har ingen registrert P1a-delprøve. Ingen av de 106 hovedprøvene er godkjent. Testbevis og kildefiler hører til samme Git-revisjon. <code>design_base</code> peker på startpunktet, ikke den testede kildekoden.</p>
+<p><strong>Sporbarhet:</strong> 37 Python-prøver og to panelprøver er forskjellige fra designprøvene nedenfor. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a> knytter 59 av de 67 planlagte P1-kravene til minst én konkret delprøve. Samme prøve kan belyse flere krav. De øvrige 8 har ingen registrert P1a-delprøve. Ingen av de 106 hovedprøvene er godkjent. Testbevis og kildefiler hører til samme Git-revisjon. <code>design_base</code> peker på startpunktet, ikke den testede kildekoden.</p>
 <h3 id="part7-reproduser-p1a-uten-ha">Reproduser P1a uten HA</h3>
 <p>Bruk et separat miljø med avhengighetene nedenfor og Node 24. Fra repositoryroten:</p>
 <div class="sourceCode" id="part7-cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="part7-cb1-1"><a href="#part7-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install <span class="at">-r</span> tools/requirements.txt</span>
-<span id="part7-cb1-2"><a href="#part7-cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> tools/trial.py</span></code></pre></div>
+<span id="part7-cb1-2"><a href="#part7-cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> tools/release_check.py</span>
+<span id="part7-cb1-3"><a href="#part7-cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-B</span> tools/trial.py</span></code></pre></div>
 <p>Kjøringen bruker midlertidige filer. <a href="https://github.com/stboee/ha-brewday/blob/main/tests/ipl-1.0.json">IPL-prøvefilen</a> er identisk med <a href="https://github.com/stboee/bryggeassistent/blob/6897c11cb46aab1ed59eacf024d7e4b4bf00764e/package/referansetemplate-2026-09-26-IPL-schema-1.0.json">historisk referansetemplate</a>, ikke en privat sesjon. <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/sources.py">Kildeleseren</a> leser P1, kontrakter, kontrollkatalog og SQL fra denne revisjonen. Bare prøvearkivet har innebygd <code>runtime.json</code>. <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/service.py">Tjenesten</a> bruker <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/engine.py">motor</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/checks.py">kontroller</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/prototype/bryggedagsassistent/storage.py">lager</a>. Ingen Node-RED-prosess er involvert.</p>
 <p>Uten skriveflagg sammenlignes testnavn, panelresultater, arkiv og kildeavtrykk med registrert kjøring. Ulik miljøversjon skrives ut. Etter avtalt endring av kode, kontrakter eller prøver: kjør <code>python3 -B tools/trial.py --write</code> og kontroller beviset <strong>før</strong> regenerering av D10 og HTML. Endret SHA-256 uten nytt bevis stopper dokumentkontrollen. Kontrollsummer er ikke en digital signatur.</p>
-<h3 id="part7-gjenstår-før-p1b">Gjenstår før P1b</h3>
+<h3 id="part7-utgivelseskontroll-og-gjenstående-prøver">Utgivelseskontroll og gjenstående prøver</h3>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/release_check.py">Kontrollen</a> leser <a href="https://github.com/stboee/ha-brewday/blob/main/CHANGELOG.md">endringsloggen</a>, manifestet, motoren og panelet. Den oppretter ingen tagg eller release. Til en fremtidig utgivelse brukes <code>python3 -B tools/release_check.py --tag TAGG --notes NOTATFIL</code> med faktisk tagg og planlagt notat. Første avsnitt etter «Ikke utgitt» må da være den aktuelle versjonen. Utkastet a2 skal ikke kunne godtas som utgivelse. Kontroll av eksterne tagger, fullstendig pakkemanifest, Marketplace-validering og faktisk publisert notat gjenstår.</p>
 <ol type="1">
-<li><strong>Nettleserprøve åpen.</strong> Chromium kunne ikke startes i prøvemiljøet. Med Playwright og tilgjengelig Chromium: <code>python3 -B tests/browser_trial.py</code> (eventuelt <code>--chromium /sti/til/chromium</code>). Kontroller 390 og 1 280 px, fokus, kommentar og faktisk knappetilstand. Dette er fremdeles en isolert prøve.</li>
-<li>Fullfør feltsporing for inn- og utdata per operasjon, særlig uavklarte svar, abonnement og tilgangsendring i HA. Kontroller reelle API-signaturer og konfigurasjonsflyt mot avtalt versjon. Arkivstørrelse i prototypen er serialiserte hendelser, ikke målt diskbruk. Ingen sensorer, faktisk backup/retur, Excel, mediebruk eller rapportgenerator prøvd i P1a.</li>
-<li>Vis retrett på kopi, avklar faktiske versjoner og innhent eget klarsignal til <a href="#part4">P1b</a>. Ingen feilinjeksjon på eierens vert.</li>
+<li><strong>Nettleserprøve åpen:</strong> Playwright fant ikke kjørbar Chromium i prøvemiljøet. På en testmaskin med Chromium og Playwright: <code>python3 -B tests/browser_trial.py</code> eller bruk <code>--chromium /sti/til/chromium</code>. Bruk en eksisterende mappe med <code>--screens /sti/til/mappe</code> for bilder. Prøven bruker egen SQLite og simulerer HA uten å kontakte eierens vert. Kontroller bredder 390 og 1 280 px, fokus, kommentar, omstart, knappetilstand og journal. Reell berøring og tilgjengelighet må vurderes separat.</li>
+<li><strong>Adapter:</strong> <a href="#part4">Sjekk av kildegrensesnitt i D08</a> er utført for eierens oppgitte HA Container 2026.12.2 med Marketplace. Python 3.12.16 med testobjekter er ikke <a href="https://github.com/home-assistant/core/blob/9bb855bb1b7c3ac0427c71e3f6a77af9b6a27dcd/pyproject.toml">kjøremiljøet til HA</a>. Prøv registrering, konfigurasjon, import, rettighetstap, tilkoblingsbrudd og ny innlasting i faktisk HA etter klarsignal. Ved ukjent kvittering må betjeningen forbli sperret til utfallet er avklart.</li>
+<li><strong>Før P1b:</strong> Fullfør isolert prøving og bygg en installasjonskandidat. Demonstrer retrett av kode og lukket datakopi sammen. Avtal publisering og egen målmiljøprøve etter <a href="#part4">D08</a>. Ingen feilinjeksjon på eierens vert. Reell A → B → A er en P1b-prøve.</li>
 </ol>
+<p>Arkivstørrelse i prototypen er serialiserte hendelser, ikke målt diskbruk. Sensorer, full backup-/returfunksjon, Excel, medier og rapportgenerator er ikke prøvd i P1a.</p>
 <h2 id="part7-designgrunnlag">Designgrunnlag</h2>
 <p><strong>AP4b-1</strong> bygger på <a href="https://github.com/stboee/ha-brewday/commit/89fa0cf1a6f09c1e45a78b867a2fce8e07556cbd">AP4a-1 · 89fa0cf</a>. <a href="#part5">D08a</a> angir hvilke deler av kravene som skal prøves først. <a href="#part1">D16</a> beskriver gjennomgangen. SQLite-skjemaet og dataversjon 3 er uendret.</p>
 <p><strong>Historisk grunnlag:</strong> <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">AP3.1 – prosedyrer og foto</a> bygger på <a href="https://github.com/stboee/ha-brewday/commit/2717238dba35d57b3ace56746c60ad9681497ce3">AP3-1</a>. Dataversjon 3, forslag til template-, journal-, pakke- og manifestformat 2.1. AP3s format 2.0 og databaseversjon 2 var utkast, ikke utgitte formater. Behold import av Node-RED-template 1.0 via adapter. Ingen migrering av gamle sesjoner.</p>
@@ -1046,7 +1173,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Første kommando sammenligner ID, kildedokument, linjenummer og ordlyd for 342 krav og kryssjekker gammel matrise. Andre bruker Node 24 og verifiserer de tre inngangsfilenes Git-objekter før isolerte motorprøver. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">forutsetninger og konkrete funn</a>. Ingen nettforbindelse kreves av selve kontrollene.</p>
 <h2 id="part7-hva-viser-designprøvene">Hva viser designprøvene?</h2>
 <p>AP4b-1: 342 kildekrav (107 videreføres, 182 revideres, 53 utgår, ingen uavklart klassifisering). 106 nye eller reviderte krav med hver sin planlagte hovedprøve, 55 meldingskontrakter med 316 felt og 26 SQLite-tabeller med 162 felt. I tillegg til synkroniseringskontrollen: 86 beståtte designprøver (24 kontrakt og sporbarhet, 29 isolert lagring og pakker, 18 for kontrollgrunnlaget, 15 for P1-designet). Ingen prøve på ekte data. <strong>Ingen av de 106 produktprøvene er godkjent for en ny integrasjon.</strong> Automatisk analyse kan ikke avgjøre om et krav er godt nok, om alle modulene faktisk bruker feltene eller om en bryggedag fungerer i målmiljøet.</p>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_p1.py">AP4b-prøvene</a> kontrollerer P1-utvalget (67 av 106 krav), 14 operasjoner, tilgangseksempler, kladd, lagring, pause, lukket sesjon, sammenhengen fase/forsøk, versjonsavvik, startreservasjon og oppslag etter simulert COMMIT eller ROLLBACK. Fem tidligere godtatte moteksempler avvises: bekreftelse i pause eller avsluttet visning, fase uten forsøk ved nødavslutning og grønn start med henholdsvis feil klientversjon eller fri port. Ingen av disse prøvene kaller HA eller HACS.</p>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_p1.py">AP4b-prøvene</a> kontrollerer P1-utvalget (67 av 106 krav), 14 operasjoner, tilgangseksempler, kladd, lagring, pause, lukket sesjon, sammenhengen fase/forsøk, versjonsavvik, startreservasjon og oppslag etter simulert COMMIT eller ROLLBACK. Fem tidligere godtatte moteksempler avvises: bekreftelse i pause eller avsluttet visning, fase uten forsøk ved nødavslutning og grønn start med henholdsvis feil klientversjon eller fri port. Ingen av disse prøvene kaller HA eller Marketplace.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_controls.py">Kontrollprøvene</a> undersøker blant annet manglende mottaker, ufullstendig kontrollsett, manglende forklaring ved null, feil tidsavvik, svekket sperre og endret SQL med uendret objektnavn. Overleveringen kontrolleres for rekkefølge, versjon, kravtall og henvisning til neste aktivitet. Kontrollverktøyet validerer syntetiske svar, det starter ingen HA-prober. 13 kontroller er <strong>definert</strong> (8 ved inspeksjon, 13 før ny start). 27 databasefelt og 90 meldingsfelt har regler for null. 140 kolonner er koblet til et meldingsfelt, 22 har dokumentert intern bruk. Dette er deklarerte koblinger. De tidligere 102 kravforslagene fra AP3.1 ligger fortsatt i grunnlaget.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_storage.py">Lagringsprøvene</a> bruker kun syntetiske data. Vi har tilbakeført en eldre kopi til en prøvedatabase og kontrollert at senere data ikke følger med. Kontrollene dekker også to sesjoner med én eksportert revisjon, og ulike tidspunkter som begge vises som 02:30 ved overgang til vintertid. Prøvene dekker også versjonslås, private bilder med kommentar, avbrutt lagring, enkel ZIP-kontroll i minnet og oppdelt lesing av syntetiske data. Dette prøver ikke ekte Excel-rundtur, bildevisning, kameratilgang, avspilling, store filer, faktisk filbytte, strømtap, HA-tilgang, HTML-nedlasting eller overgang fra en tidligere produktversjon. Se spesielt <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14b.md">D14b</a> om normalisering, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a> om sperrer og <a href="#part10">D14e</a> om hvem som skal bruke hvert felt.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/design.py">Designkontrollen</a> verifiserer nå filavtrykk, kodereferanser og delprøvenavn. Den kan ikke avgjøre om hver test er faglig tilstrekkelig. Systemtest, datamigreringstest og dokumentert tilbakeføring står igjen før produksjonsvalg.</p>

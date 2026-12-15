@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile, ZipInfo
 
+from release_check import check as check_versions
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "tests/p1a-result.json"
 CODE = ROOT / "prototype/bryggedagsassistent"
@@ -21,7 +23,8 @@ SOURCES = ["spec/" + f for f in ("contracts.schema.json", "controls.yaml", "p1.y
 
 
 def fingerprints():
-    paths = [ROOT / name for name in SOURCES + ["tools/trial.py", "tools/requirements.txt",
+    paths = [ROOT / name for name in SOURCES + ["tools/trial.py", "tools/requirements.txt", "CHANGELOG.md",
+                                                "tools/p1.py", "tools/release_check.py",
                                                 "tools/controls.py", "tools/design.py"]]
     for folder in (ROOT / "prototype", ROOT / "tests"):
         paths.extend(p for p in folder.rglob("*") if p.is_file() and p != REPORT and
@@ -67,19 +70,27 @@ def package():
             f'const VERSION = "{VERSION}";' not in (CODE / "panel.js").read_text("utf8")):
         raise ValueError("Ulik versjon eller identitet")
     with TemporaryDirectory() as work:
-        archive = Path(work) / "trial.zip"
+        archive = Path(work) / (DOMAIN + ".zip")
+        root = Path(work) / "custom_components"
         files = {p.relative_to(CODE).as_posix(): p.read_bytes() for p in CODE.glob("*.py")
                  if p.name != "sources.py"}
-        for name in ("manifest.json", "panel.js", "strings.json", "translations/nb.json"):
+        for name in ("manifest.json", "panel.js", "translations/en.json", "translations/nb.json"):
             files[name] = (CODE / name).read_bytes()
         files["runtime.json"] = encode(sources())
+        if json.loads(files["translations/en.json"]) != json.loads((CODE / "strings.json").read_bytes()):
+            raise ValueError("Ulik engelsk oversettelse")
         with ZipFile(archive, "w") as temp:
             for name, data in sorted(files.items()):
-                temp.writestr(ZipInfo(DOMAIN + "/" + name), data)
+                temp.writestr(ZipInfo(name), data)
         with ZipFile(archive) as temp:
-            temp.extractall(work)
-        command(sys.executable, "-I", "-B", "-c", SMOKE, work, ROOT / "tests/ipl-1.0.json")
-        return {"version": VERSION, "sha256": sha256(archive.read_bytes()).hexdigest(),
+            if temp.namelist() != sorted(files) or "manifest.json" not in temp.namelist():
+                raise ValueError("Marketplace krever flat arkivrot")
+            temp.extractall(root / DOMAIN)
+        for name, data in files.items():
+            if (root / DOMAIN / name).read_bytes() != data:
+                raise ValueError("Avvik ved utpakking: " + name)
+        command(sys.executable, "-I", "-B", "-c", SMOKE, root, ROOT / "tests/ipl-1.0.json")
+        return {"version": VERSION, "asset": archive.name, "layout": "domain-root", "sha256": sha256(archive.read_bytes()).hexdigest(),
                 "files": sorted(files), "extracted_start": "ok"}
 
 
@@ -94,6 +105,7 @@ class Results(unittest.TextTestResult):
 
 
 def run():
+    check_versions()
     before = fingerprints()
     suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
     result = unittest.TextTestRunner(resultclass=Results).run(suite)
@@ -106,13 +118,15 @@ def run():
     bundle = package()
     if before != fingerprints():
         raise SystemExit("Kildeendring under kjøring")
-    return {"scope": "P1a", "design_base": "854b15e3753fdce0329a10e0e1cb30f967584c37", "python_passed": sorted(result.passed), "panel_trial": panel,
+    from bryggedagsassistent.sources import sources
+    from test_fields import PROBES
+    return {"scope": "P1a", "route_probes": PROBES, "target_not_run": sources()["p1"]["target"], "design_base": "854b15e3753fdce0329a10e0e1cb30f967584c37", "python_passed": sorted(result.passed), "panel_trial": panel,
             "temporary_archive": bundle, "sha256": before,
             "environment": {"python": platform.python_version(), "sqlite": sqlite3.sqlite_version,
                             "node": command("node", "--version"),
                             **{k: version(k) for k in ("jsonschema", "PyYAML", "aiohttp")}},
             "simulated": ["HA", "DOM", "clock", "process downtime", "write failures"],
-            "not_covered": ["browser layout", "HA Core", "HACS", "real brew", "release"]}
+            "not_covered": ["browser layout", "HA Core", "Marketplace", "real brew", "release"]}
 
 
 if __name__ == "__main__":

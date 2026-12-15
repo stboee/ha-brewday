@@ -8,7 +8,7 @@
 
 ## Hvor står vi?
 
-**Nå: trinn 5 av 12. P1a er prøvd isolert.** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](prototype/bryggedagsassistent/engine.py), [lager](prototype/bryggedagsassistent/storage.py) og [panel](prototype/bryggedagsassistent/panel.js) hører sammen. Ingen installasjon, omstart av HA eller release. Den gamle løsningen forblir separat.
+**Nå: trinn 5 av 12. P1a er prøvd isolert (2026.12.15a2).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](prototype/bryggedagsassistent/engine.py), [lager](prototype/bryggedagsassistent/storage.py) og [panel](prototype/bryggedagsassistent/panel.js) hører sammen. Ingen installasjon, omstart av HA eller release. Den gamle løsningen forblir separat.
 
 | Trinn | Planlagt aktivitet | Status og hva som gjenstår |
 |---|---|---|
@@ -16,12 +16,12 @@
 | 2 | Kartlegge gammel løsning (AP1) | Gjort for [låst referanse](docs/funn.md). 342 gamle krav er [klassifisert](docs/revisjon.md). |
 | 3 | Revidere krav og akseptanse (AP2, deretter løpende) | Forslag foreligger. 106 krav med [planlagte prøver](docs/D10.md); ingen produktprøver godkjent. Gjennomgang gjenstår. |
 | 4 | Arkitektur, lager, dataflyt og driftskontroll | AP3–AP4b danner designgrunnlaget. P1a-avgrensning avtalt. Krav og design er fortsatt til gjennomgang. |
-| **5** | **P1 – motor og panel sammen** | **I arbeid.** P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Nettleser og faktiske HA-grensesnitt er åpne. P1b er ikke godkjent. |
+| **5** | **P1 – motor og panel sammen** | **I arbeid.** P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Alle 14 operasjoner har en feltprøve. Nettleser og faktisk HA er åpne. P1b er ikke godkjent. |
 | 6 | P2 – robusthet | Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring. |
 | 7 | P3 – bibliotek og redigering | Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg. |
 | 8 | P4 – betjening | Ikke startet. Prøv brygging, kamera og Teknisk på mobil, nettbrett og PC; editor på stor skjerm. |
 | 9 | P5 – rapport og historikk | Ikke startet. Sammenlign HTML og nedlastede byte med riktig journal, forsøk, tider og vedleggsrevisjoner. |
-| 10 | Samlet verifikasjon og stabilisering | Gjenstår. Prøv ren installasjon, HACS-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik. |
+| 10 | Samlet verifikasjon og stabilisering | Gjenstår. Prøv ren installasjon, Marketplace-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik. |
 | 11 | Kontrollert prøvebrygging | Gjenstår. Følg et helt brygg i målmiljøet med avtalt retrettmulighet. Ingen feilinjeksjon under reell brygging. |
 | 12 | Beslutte om HA skal overta | Ikke besluttet. Eieren vurderer bevis og restliste. Ingen automatisk overgang eller utfasing av Node-RED. |
 
@@ -31,8 +31,9 @@
 - **AP4a-1:** [Kildeansvar og arbeidsplan](docs/D16.md), [feltkoblinger](docs/D14e.md), [regler for null](docs/D17a.md), [kontrollkatalog](docs/D17.md) og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. [D13](docs/D13.md) viser faktisk testomfang.
 - **AP4b-1:** [P1-utvalg og meldinger](docs/D08a.md), [testmiljø og retur](docs/D08.md), [to klienter og feil](docs/D05.md), [startkontroll og kostnad](docs/D16.md). Dette er forslag, ikke produktbevis.
 - **P1a:** Eieren godkjente kildekode og testbevis direkte på main, uten release. [Kjøringen](tests/p1a-result.json) gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se [delprøver per krav](docs/D10.md) og [avtalt omfang](docs/D01.md). Sluttrapport er bestilt, ikke generert.
-- **Neste forslag – lukk restene i P1a:** Kjør [nettleserprøven](tests/browser_trial.py) i et miljø med Chromium. Kontroller mobil- og PC-visning, brudd i abonnement og feltbruk mot [prøveplanen](docs/akseptanse.md). Verifiser HA-adapter og avtal versjonspar og retrett på kopi før P1b.
-- **Stopp før P1b:** Innhent egen beslutning før installasjon, oppdatering eller omstart i eierens HA. Ingen installasjonskandidat, Excel-arbeidsbok eller HACS-release foreligger.
+- **Målmiljø:** Eieren oppgir Home Assistant Container 2026.12.2 i Docker med HA Marketplace. Prøvearkivet er pakket ut og startet isolert. Signaturer er lest mot angitte kilderevisjoner i [D08](docs/D08.md). Dette beviser ikke kjøring i HA. Retur av inaktiv SQLite-kopi med samme kode er prøvd, ikke komplett A → B → A.
+- **Neste forslag – lukk restene i P1a:** Kjør [nettleserprøven](tests/browser_trial.py) med Chromium på 390 og 1 280 px. Følg [D13](docs/D13.md) for fokus, omstart, tapt svar og gjenstående adapterkontroll. [D08a](docs/D08a.md) viser stikkprøver, ikke dekning av alle datafelt. Klargjør deretter installasjonskandidat og prøv retur av både kode og data isolert.
+- **Stopp før P1b:** Ingen tagg eller release før installasjonsklar pakke og egen godkjenning. Før hver utgivelse: datotagg, beskrivelse og [endringslogg](CHANGELOG.md) etter L04. Be om eget klarsignal før installasjon, oppdatering og omstart hos eieren. Ingen installasjonskandidat eller Excel-arbeidsbok foreligger.
 
 Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
 
@@ -59,7 +60,7 @@ Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, e
 
 ## Rammer som må bevares
 
-- Én HA-integrasjon med panel i samme HACS-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.
+- Én HA-integrasjon med panel i samme Marketplace-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.
 - Én aktiv brygging. Lås publisert templaterevisjon ved start. Ved ulagret kladd: «Lagre og start», «Forkast og start med lagret versjon» eller «Avbryt». Nummerert identitet er ikke utførelsesrekkefølge. Behold import av JSON-template 1.0, ikke migrering av gamle sesjoner.
 - Én knapp for neste manuelle punkt, også før tiden, uten ekstra dialog. Skill mellom fysisk dobbelttrykk innen 2 000 ms og ny sending av samme forespørsel. Se K02, K03 og K05. Brygging må fungere på mobil, nettbrett og PC. Editor kan kreve stor skjerm.
 - Én privat, normalisert SQLite-database. Ikke gjem strukturer i tekstfelt. Bevar journalen, revisjonene av prosedyrer og private bilder knyttet til riktig kommentar. Arkiver ved slutt. Ny HTML-rapport er en egen utgave, ikke en overskriving.

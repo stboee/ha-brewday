@@ -2,6 +2,7 @@
 import asyncio
 from contextlib import contextmanager
 import json
+import importlib
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -62,6 +63,36 @@ class Request(dict):
 
 
 class Adapter(unittest.IsolatedAsyncioTestCase):
+    async def test_config_flow(self):
+        class Flow:
+            def __init_subclass__(cls, *, domain):
+                cls.domain = domain
+
+            async def async_set_unique_id(self, uid):
+                self.unique = uid
+
+            def _abort_if_unique_id_configured(self):
+                if self.configured:
+                    raise RuntimeError("already_configured")
+
+            def async_show_form(self, *, step_id):
+                return step_id
+
+            def async_create_entry(self, *, title, data):
+                return title, data
+
+        with fake_ha():
+            sys.modules["homeassistant"].config_entries = SimpleNamespace(ConfigFlow=Flow)
+            flow = importlib.import_module(DOMAIN + ".config_flow").BrewdayFlow()
+            flow.configured = False
+            self.assertEqual(await flow.async_step_user(), "user")
+            self.assertEqual(flow.domain, DOMAIN)
+            self.assertEqual(flow.unique, DOMAIN)
+            self.assertEqual(await flow.async_step_user({}), ("Bryggedagsassistent", {"initialize": True}))
+            flow.configured = True
+            with self.assertRaisesRegex(RuntimeError, "already_configured"):
+                await flow.async_step_user({})
+
     async def test_lifecycle(self):
         with TemporaryDirectory() as tmp, fake_ha() as (components, routes):
             config = SimpleNamespace(path=lambda *args: str(Path(tmp, *args)), time_zone="Europe/Oslo")
@@ -112,6 +143,8 @@ class Adapter(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(hass.data[DOMAIN]["worker"].clients)
             finally:
                 self.assertTrue(await async_unload_entry(hass, entry))
+            self.assertFalse(conn.subscriptions)
+            self.assertFalse(hass.data[DOMAIN]["bindings"])
             self.assertEqual((await view.post(Request(IPL))).status, 503)
             await request("plans", 4)
             conn.send_error.assert_called_once()
@@ -122,6 +155,50 @@ class Adapter(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue((await request("hello", 5, CLIENT))["compatible"])
                 await request("subscribe", 6)
                 self.assertEqual((await request("plans", 7))[0]["name"], "IPL")
+                # Match HA's unsubscribe-all order: run each handler before deleting it.
+                worker = hass.data[DOMAIN]["worker"]
+                await request("draft", 8, dict(template_id=outcome["resource_id"], base_revision=1, dirty=True))
+                self.assertTrue(worker.service.drafts)
+                for key, callback in list(conn.subscriptions.items()):
+                    callback()
+                    del conn.subscriptions[key]
+                self.assertFalse(worker.clients)
+                self.assertFalse(hass.data[DOMAIN]["bindings"])
+                self.assertTrue((await request("hello", 9, CLIENT))["compatible"])
+                await request("subscribe", 10)
+                self.assertFalse(worker.service.drafts)
+                self.assertEqual(len(worker.clients), 1)
+                self.assertEqual(len(worker.service.clients), 1)
+                await request("subscribe", 11)
+                self.assertEqual(conn.send_error.call_args.args[1], "conflict")
+                # Withdrawal during command execution must prevent commit.
+                def cancel_before_commit(*args):
+                    conn.subscriptions.pop(10)()
+                gate = asyncio.Event()
+                unblock = asyncio.Event()
+                work = worker.work
+                async def delayed(fn, *args):
+                    if fn == worker.service.call:
+                        gate.set()
+                        await unblock.wait()
+                    return await work(fn, *args)
+                with patch.object(worker, "work", delayed):
+                    task = asyncio.create_task(request("start", 12, dict(template_id=outcome["resource_id"],
+                          template_revision=1, request_id="disconnected", draft_choice="clean")))
+                    await asyncio.wait_for(gate.wait(), 3)
+                    cancel_before_commit()
+                    unblock.set()
+                    await task
+                self.assertIsNone(worker.service.current)
+                self.assertFalse(worker.clients)
+                await request("hello", 13, CLIENT)
+                await request("subscribe", 14)
+                await request("hello", 15, CLIENT)
+                self.assertNotIn(14, conn.subscriptions)
+                await request("subscribe", 16)
+                self.assertEqual(len(hass.data[DOMAIN]["bindings"]), 1)
             finally:
                 await async_unload_entry(hass, entry)
+            self.assertFalse(conn.subscriptions)
+            self.assertFalse(hass.data[DOMAIN]["bindings"])
             self.assertEqual(components.frontend.async_remove_panel.call_count, 2)

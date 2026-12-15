@@ -2,7 +2,7 @@
 
 HA Brewday is a prototype Home Assistant integration for planning, running and documenting a brew day. The goal is to follow the brew from mash-in to the final report without a separate Node-RED runtime or a custom installer.
 
-**Status: P1a, an isolated prototype.** [Source](prototype/bryggedagsassistent/service.py) and [test evidence](tests/p1a-result.json) are on main for review. This is not an installable HACS release. No live Home Assistant testing yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
+**Status: P1a, an isolated prototype.** [Source](prototype/bryggedagsassistent/service.py) and [test evidence](tests/p1a-result.json) are on main for review. Do not install from main. The [changelog](CHANGELOG.md) only describes unreleased work. Target: Home Assistant Container 2026.12.2 with Marketplace. No live testing yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
 **New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [first trial scope and interfaces](docs/D08a.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
 
@@ -22,7 +22,7 @@ A single private SQLite database holds immutable template revisions, session eve
 
 ## Design goals
 
-The integration and its user interface will be distributed together through HACS. The prototype uses Python for the brewing engine and JavaScript for the interface. The initial interface and project documentation will be in Norwegian, with the interface prepared for translation.
+The integration and its user interface will be distributed together through Home Assistant Marketplace. The prototype uses Python for the brewing engine and JavaScript for the interface. The initial interface and project documentation will be in Norwegian, with the interface prepared for translation.
 
 Module contracts have a single machine-readable source for the code, tests and human-readable reference tables. The tables explain field meanings, units, allowed values and which modules produce and consume them.
 

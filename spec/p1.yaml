@@ -2,7 +2,7 @@ version: AP4b-1
 domain: bryggedagsassistent
 api: 1
 role: admin
-target: {core: "2026.11.2", hacs: "2.0.5"}
+target: {core: "2026.12.2", installation: Container, distribution: marketplace}
 max_json_bytes: 5242880
 actions: [pause, resume, confirm, next, note, end]
 # Operasjon, inn, ut, bruddregel, relevante krav, avgrensning

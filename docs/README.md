@@ -1,6 +1,6 @@
 # HA Brewday · dokumentkart
 
-**P1a · 15.12.2026 · [isolert prototype og resultater](D13.md).** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**P1a · 15.12.2026 · [isolert prototype og resultater](D13.md).** [Endringslogg](../CHANGELOG.md) · Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 
@@ -30,7 +30,7 @@ Dokument-ID er en stabil referanse, ikke leserekkefølge eller versjon. Bokstavv
 | D06 | [Datamodell og modulkontrakter](D06.md) · alle moduler | Avledet fra [JSON Schema](../spec/contracts.schema.json) |
 | D07 | [Template, Excel og tid](D07.md) · bibliotek og motor | Formatforslag, bruker D06 |
 | D08 | [HA-grensesnitt](D08.md) · adapter og publisering | Mål for prototype, bruker D04 og D06 |
-| D08a | [P1: omfang og meldinger](D08a.md) · adapter og prøve | Generert fra [P1-kilden](../spec/p1.yaml), prøvd mot D06 og D10 |
+| D08a | [P1: omfang og meldinger](D08a.md) · adapter og prøve | Generert fra [P1-kilden](../spec/p1.yaml), prøvd mot D06 og D10. Feltprøver fra [P1a](../tests/p1a-result.json) |
 | D09 | [Skjermbilder og rapportmodell](D09.md) · panel og rapport | Planlagt betjening, ikke ferdig grensesnitt |
 | D10 | [Krav → prøve → akseptanse](D10.md) · verifikasjon | Delprøver og åpne akseptansekriterier. [Prøveplan og beviskrav](akseptanse.md) |
 | D11 | Installasjon og vedlikehold · HA | Utsettes til prøvd installasjon; rammer i D08 |

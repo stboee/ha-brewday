@@ -30,7 +30,9 @@ async function trial(paused) {
   const completion=new Promise(resolve=>child.on("close",resolve));
   const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
   const panel=new Component();
-  let stream;
+  let stream, drop, lostId;
+  const calls=[];
+  const listeners=new Map();
   async function rpc(op,data=null) {
     child.stdin.write(JSON.stringify([op,data])+"\n");
     const result=await lines.next();
@@ -41,7 +43,14 @@ async function trial(paused) {
   panel._hass={
     callWS: async ({type,payload})=>{
       const op=type.split("/").pop();
+      calls.push(op);
       const result=await rpc(op,payload);
+      if (drop===op) {
+        drop=null;
+        lostId=payload.request_id;
+        throw new Error("Simulert tapt svar etter lagring");
+      }
+      if (op==="receipt") assert.equal(payload.request_id,lostId);
       if (stream && ["command","publish","start","inspect"].includes(op)) await refresh();
       return result;
     },
@@ -51,7 +60,14 @@ async function trial(paused) {
       const result=await rpc("import");
       return {ok:!result.code,json:async()=>result};
     },
-    connection:{subscribeMessage:async handler=>{
+    connection:{
+      addEventListener:(key,fn)=>listeners.set(key,fn),
+      removeEventListener:key=>listeners.delete(key),
+      subscribeMessage:async (handler,msg,opts)=>{
+      assert.equal(opts.resubscribe,false);
+      assert.equal(msg.type,"bryggedagsassistent/v1/subscribe");
+      assert(!stream);
+      calls.push("subscribe");
       stream=handler;
       stream(await rpc("subscribe"));
       return ()=>{stream=null;};
@@ -90,13 +106,22 @@ async function trial(paused) {
     await refresh();
     assert.equal(panel.root.querySelector("textarea"),field);
     assert.equal(panel.root.querySelector("textarea").value,field.value);
+    if (!paused) drop="command";
     await click("Lagre kommentar");
+    if (!paused) {
+      assert.equal(panel.pending,null);
+      assert.deepEqual(calls.slice(-5),["command","hello","subscribe","plans","receipt"]);
+      assert.equal(panel.model.active.last_note.payload.note,field.value);
+    }
     if (paused) {
       await click("Pause");
       assert(!find("Bekreft fasepunkt · Temperatur innmesk."));
     }
     await rpc("restart",126000);
-    await panel.connect();
+    listeners.get("disconnected")();
+    assert(!panel.online && !find("Avslutt"));
+    await listeners.get("ready")();
+    assert.deepEqual(calls.slice(-3),["hello","subscribe","plans"]);
     assert.equal(time(),paused?"07:43":"05:37");
     assert.equal(panel.model.active.last_note.payload.note,field.value);
     if (paused) await click("Fortsett");
@@ -107,7 +132,18 @@ async function trial(paused) {
     await click("Vis journal");
     assert(nodes().some(n=>n.textContent?.includes("Gjenopprettet")));
     assert.equal(panel.journal.filter(e=>e.kind==="state_restored").length,1);
+    assert.equal(panel.journal.filter(e=>e.kind==="noted").length,1);
     assert(!panel.root.querySelector("img"));
+    const restored=panel.journal.find(e=>e.kind==="state_restored").payload.restored;
+    const delta=restored.delta_ms;
+    assert.equal(delta,paused?-463000:-337000);
+    // Change only the local view, never the journal in SQLite.
+    for (const [v,shown] of [[0,"00:00"],[null,"–"],[delta,paused?"−07:43":"−05:37"]]) {
+      restored.delta_ms=v;
+      panel.render();
+      assert(nodes().some(n=>n.textContent?.includes("Gjenopprettet") &&
+        n.textContent.endsWith("avvik "+shown)));
+    }
     const oldStream=stream;
     const original=panel.connect.bind(panel);
     let resync;

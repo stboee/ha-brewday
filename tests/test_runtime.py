@@ -197,6 +197,27 @@ class Journal(Rig):
         self.open(boot="later")
         self.assertEqual(len([e for e in self.log() if e["kind"] == "state_restored"]), 2)
 
+    def test_restore_zero_and_absent(self):
+        phase = self.simple()
+        self.begin()
+        self.now = self.view()["points"][0]["due_ms"]
+        self.open()
+        event = self.log()[-1]
+        self.assertEqual(event["kind"], "state_restored")
+        self.assertEqual(event["payload"]["restored"]["delta_ms"], 0)
+        self.assertEqual(event["point_id"], 1)
+        self.cmd("end")
+        phase["items"] = []
+        self.begin()
+        self.now += 60000
+        self.open()
+        event = self.log()[-1]
+        self.assertEqual(event["kind"], "state_restored")
+        self.assertEqual(event["payload"]["restored"]["relation"], "none")
+        self.assertIsNone(event["payload"]["restored"]["delta_ms"])
+        self.assertIsNone(event["due_ms"])
+        self.assertIsNone(event["point_id"])
+
     def test_restore_paused(self):
         self.innmesk()
         self.cmd("pause")
@@ -370,6 +391,38 @@ class Integrity(Rig):
         self.assertTrue(result["control"]["allowed"])
         self.assertEqual(result["control"]["checks"][11]["level"], "warning")
         validate_report(self.call("inspect"), self.cfg, self.schema, 3, "inspect")
+
+    def test_inactive_return(self):
+        # An isolated drill, not an implementation of backup or live restore.
+        import shutil
+        from hashlib import sha256
+        self.simple()
+        self.begin()
+        self.assertEqual(self.cmd("end")["result"], "applied")
+        sid, original = self.sid, self.log()
+        self.assertEqual(self.call("inspect")["gate"], {"owner": "free", "activity": "idle"})
+        self.s.close()
+        stable = self.file.with_suffix(".snapshot")
+        shutil.copyfile(self.file, stable)
+        fingerprint = sha256(stable.read_bytes()).digest()
+        self.open()
+        self.begin()
+        self.cmd("end")
+        self.assertEqual(len(self.call("archive")), 2)
+        self.assertEqual(self.call("inspect")["gate"]["activity"], "idle")
+        self.s.close()
+        changed = self.file
+        self.file = changed.with_name("restored.sqlite")
+        shutil.copyfile(stable, self.file)
+        self.assertEqual(sha256(self.file.read_bytes()).digest(), fingerprint)
+        self.open()
+        self.assertEqual(self.call("inspect")["gate"]["activity"], "idle")
+        self.assertEqual(self.call("history", {"session_id": sid}), original)
+        self.assertEqual(self.call("history", {"session_id": self.sid})["code"], "conflict")
+        self.assertEqual(len(self.call("plans")), 1)
+        self.assertEqual(len(self.call("archive")), 1)
+        self.assertTrue(changed.exists())
+        self.assertEqual(sha256(stable.read_bytes()).digest(), fingerprint)
 
     def test_unchecked_rows(self):
         observed = {n: (True, "OK") for n in range(1, 14)}

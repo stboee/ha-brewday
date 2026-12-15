@@ -85,6 +85,7 @@ def run(browser, width, output):
             field = page.locator("textarea")
             field.fill("Innmesk <img src=x> 65,5 °C")
             page.evaluate("refresh()")
+            expect(field).to_be_focused()
             expect(field).to_have_value("Innmesk <img src=x> 65,5 °C")
             click("Lagre kommentar")
             assert page.locator("img").count() == 0
