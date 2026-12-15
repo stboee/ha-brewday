@@ -2,6 +2,8 @@
 
 **Arbeidspakke 3.1 · AP3.1-1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
+**Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
+
 Nytt i AP3.1: [D15 – prosedyrer, media og bilder fra bryggedagen](D15.md). Se [Excel-eksemplet](D07.md) og [datamodellen](D14b.md).
 
 Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [sesjonsforløp](D05.md) og [lagring og vedlikehold](D14.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
