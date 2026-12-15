@@ -1,0 +1,31 @@
+version: AP4b-1
+domain: bryggedagsassistent
+api: 1
+role: admin
+target: {core: "2026.11.2", hacs: "2.0.5"}
+max_json_bytes: 5242880
+actions: [pause, resume, confirm, next, note, end]
+# Operasjon, inn, ut, bruddregel, relevante krav, avgrensning
+routes:
+  - [hello, Klient, Håndtrykk, reset, "A04 A08", "Før alt annet. Avvik gir compatible=false. Ingen private data."]
+  - [subscribe, "-", Oppdatering, reset, "U07 H01 H02", "HA-abonnement. Fullbilde med driftsmeldinger før endringer. Ved hull: nytt abonnement. Ingen historiske kommandoer."]
+  - [inspect, "-", Kontroll, read, "H01 H04", "Bare lesesettet. Startsettet kjøres kun inne i start."]
+  - [plans, "-", "Planrad[]", read, "B01", "Synlige planer, siste lagrede revisjon per nøkkel."]
+  - [plan, Planvalg, Templaterevisjon, read, "B02 B04", "Eksakt revisjon, aldri automatisk erstatning med siste."]
+  - [import, JSON-1.0, Importutkast, read, "B09 A06", "Bare HTTP POST. Ingen publisering eller lagret opplasting."]
+  - [draft, Kladd, Kladd, reset, "B02", "Svar er bekreftet markør for denne forbindelsen, ikke en lagringskvittering."]
+  - [publish, Bibliotek, Svar, write, "B03 B09", "Kun save eller import, gyldig kandidat uten vedlegg. Ingen endring under brygging."]
+  - [start, Start, Startresultat, write, "S01 S02 B02", "Valgt lagret revisjon. Kun etter godkjent kontroll i samme reservasjon."]
+  - [command, Kommando, Svar, write, "K01 K05 S07", "Bare P1-handlinger, photos må være tom. Ingen tilbake, nødavslutning eller manuell rapportbestilling. Slutt bestiller automatisk."]
+  - [receipt, Kvitteringsvalg, Svar, read, "K02", "Søk egen varig kvittering. Ingen ny utførelse."]
+  - [archive, "-", "Arkiv[]", read, "U03 J02", "Klassifiser journalene. Ingen sletting."]
+  - [history, Sesjonsvalg, "Hendelse[]", read, "J02 J04", "Validert journal i sekvensorden for angitt sesjon, ingen replay med sideeffekt."]
+  - [close_status, Sesjonsvalg, Sluttvisning, read, "S08 J13", "Bare lukket sesjon. Ventende jobb er ikke en fil."]
+slices:
+  - ["Pakke og tilgang","A01 A02 A04 A05 A06 A07 A08","P1a: identifiser, avvis feil klient, prøv I/O. P1b med eier: installer, oppdater og gå tilbake.","P2–P5: migrering, Excel, mediefiler, rapporter og øvrige roller."]
+  - ["Import og kladd","B01 B02 B03 B04 B05 B06 B07 B08 B09","Les 1.0, kontroller hele 2.1-kandidaten, publiser, åpne og endre varighet. Prøv 150 → 42, avbryt, forkast og konflikt.","P3–P4: ny, duplisering, flytting, store planer, alle editorfelt og Excel."]
+  - ["Operatør","U01 U02 U03 U05 U07","Startbilde, aktiv fase med punkt, notat, slutt og ny åpning. To paneler viser samme revisjon.","P4–P5: full betjening, skjermmatrise, arkiv og nedlasting."]
+  - ["Tid og hendelser","S01 S02 S03 S04 S05 S07 S08 S10 P01 P02 P03 P04 T01 T02 T03 T04","Start, neste, kommentar, tidlig bekreftelse, pause, fortsett, avslutt og fullfør. Bevar alle IPL-ankre og mål pauseparet. Bestill sluttrapport én gang.","P2: alle ankre, retur, nødavslutning og tidsgrenser. P3: skalering. P5: rapport i pause og ferdig HTML."]
+  - ["Journal og feil","J01 J02 J03 J04 J05 J06 J07 J08 J09 J11 J12 J13 J14 J17 M11","Kontroller struktur, sekvens, kvittering, lås og sluttjobb. Omstart med og uten pause. Prøv skrivebrudd og konkurranse isolert.","P2: full feilmatrise, mediedata og faktisk kopi/retur. P5: kaskader ved sletting."]
+  - ["Kontroll og kommando","K01 K02 K03 K04 K05 K06 K07 H01 H02 H04","Sjekk gyldig mål og sperre, avvis ukjent operasjon. Dokumenter feltbruk, avvik og friskmelding per kilde. Prøv alle 13 kontroller.","P2–P5: samme prøver mot senere moduler og utvidet historikk."]
+  - ["Leveranse","L01 L02 L03 L04 L05","Knyt pakke, kilder, genererte sider, prøver og faktiske versjoner til samme revisjon.","P3: arbeidsbok. Endelig leveranse: kontroller hele dokumentpakken og sporbar utgivelse."]

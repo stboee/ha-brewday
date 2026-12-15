@@ -1,12 +1,13 @@
-versjon: AP4a-1
+versjon: AP4b-1
 status: forslag
 krav:
   - id: S01
     modul: Sesjon
     trinn: 1
-    krav: "Bare én aktiv bryggedag på tvers av klienter. Start krever gyldig, synlig revisjon, avklart journal, fersk beslutning og ledig driftslås."
+    krav: "Bare én aktiv bryggedag på tvers av klienter. Start krever gyldig, synlig revisjon, avklart journal, fersk beslutning og egen reservasjon av en ledig driftslås."
     kontrakter:
       - Start
+      - Startresultat
       - Kontroll
       - Driftsport
     test:
@@ -63,7 +64,7 @@ krav:
     bevis: []
   - id: S05
     modul: Sesjon
-    trinn: 2
+    trinn: 1
     krav: Neste fase kan velges tidlig. Bekreft konsekvensen ved uferdige punkter; de registreres hver for seg. Deaktiverte
       faser hoppes over.
     kontrakter:
@@ -106,7 +107,7 @@ krav:
     bevis: []
   - id: S08
     modul: Sesjon
-    trinn: 5
+    trinn: 1
     krav: "Ved varig slutt arkiveres brygget og sluttrapport bestilles automatisk. Tilby Vis rapport, Generer rapport / Prøv igjen og Ny bryggedag. Ny betyr startbilde, ikke start eller teknisk nullstilling."
     kontrakter:
       - Rapport
@@ -135,7 +136,7 @@ krav:
     bevis: []
   - id: S10
     modul: Sesjon
-    trinn: 2
+    trinn: 1
     krav: Under pause tillates notat, rapport, fortsett og bekreftet avslutning. Ordinære fasehopp og punktbekreftelse
       sperres.
     kontrakter:
@@ -221,7 +222,7 @@ krav:
     bevis: []
   - id: T01
     modul: Timer
-    trinn: 2
+    trinn: 1
     krav: Støtt opptelling og nedtelling med to tidsankre, fortegn og separate tilstander for ukjent start, ukjent slutt,
       aktiv, overtid og ferdig.
     kontrakter:
@@ -238,7 +239,7 @@ krav:
     bevis: []
   - id: T02
     modul: Timer
-    trinn: 2
+    trinn: 1
     krav: En måling som følger pause fryses bare i overlappende intervaller. En kontinuerlig måling følger veggklokken.
     kontrakter:
       - Timer
@@ -251,7 +252,7 @@ krav:
     bevis: []
   - id: T03
     modul: Timer
-    trinn: 2
+    trinn: 1
     krav: Løs ankre mot riktig faseforsøk. Skill planlagt, faktisk og effektiv tid, og skill nådd fra bekreftet.
     kontrakter:
       - Anker
@@ -265,7 +266,7 @@ krav:
     bevis: []
   - id: T04
     modul: Timer
-    trinn: 3
+    trinn: 1
     krav: "Ingen fast timergrense i ny modell. Stabil ID ved sortering. Bare aktiverte timere med tekst og gyldige aktive referanser kan kjøres. Like navn varsles."
     kontrakter:
       - Timer
@@ -279,12 +280,13 @@ krav:
     bevis: []
   - id: B01
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Biblioteket skal støtte ny, åpne, lagre, lagre som, duplisere, importere, eksportere og skjule.
       Bekreftet sletting gjelder kun ubrukt revisjon etter M01. Oversikten oppdateres etter vellykket endring.
     kontrakter:
       - Bibliotek
       - Vedlikehold
+      - Planrad
     test:
       id: V-B01
       metode: automatisk
@@ -300,6 +302,8 @@ krav:
       - Bibliotek
       - Start
       - Svar
+      - Kladd
+      - Planvalg
     test:
       id: V-B02
       metode: automatisk + målmiljø
@@ -309,7 +313,7 @@ krav:
     bevis: []
   - id: B03
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Bare en komplett og gyldig revisjon erstatter forrige. Oppdag foreldet revisjon og innholdsendring; behold
       forrige versjon.
     kontrakter:
@@ -342,7 +346,7 @@ krav:
     bevis: []
   - id: B05
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Ingen fast grense på 15. Numeriske fase-ID-er er permanente; unik faserekkefølge kan endres, aldri utledet
       av navn.
     kontrakter:
@@ -357,7 +361,7 @@ krav:
     bevis: []
   - id: B06
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Punkt har stabilt nummer innen fasen, type, tidsreferanse, offset og bekreftelsesvalg. Inaktive beholdes men
       kjøres ikke.
     kontrakter:
@@ -372,7 +376,7 @@ krav:
     bevis: []
   - id: B07
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Fasevarighet er hele minutter 0–1440, forskyvning er hele minutter −1440…1440. Varsle ved forfall utenfor
       fase, uten å flytte det.
     kontrakter:
@@ -389,7 +393,7 @@ krav:
     bevis: []
   - id: B08
     modul: Bibliotek
-    trinn: 3
+    trinn: 1
     krav: Notat, beskrivelse, forventet verdi og kommentar skal bevare norsk tekst, linjeskift og mer enn 255 tegn.
       Ressursgrenser skal være uttalte og aldri gi trunkering.
     kontrakter:
@@ -410,6 +414,8 @@ krav:
       i importsporet.
     kontrakter:
       - Template
+      - Importspor
+      - Importutkast
     test:
       id: V-B09
       metode: automatisk
@@ -481,7 +487,7 @@ krav:
     bevis: []
   - id: U03
     modul: Panel
-    trinn: 4
+    trinn: 1
     krav: Startbilde, aktiv prosess, sluttvisning og feilvisning viser gyldige handlinger, relevant template, sperregrunn
       og vei videre.
     kontrakter:
@@ -512,7 +518,7 @@ krav:
     bevis: []
   - id: U05
     modul: Panel
-    trinn: 4
+    trinn: 1
     krav: "Vis alle aktive punkt med navn, type, beskrivelse, forventning, tidspunkt, avvik, status og bekreftelsesbehov. Skill neste aktivitet, mål for felles bekreftelsesknapp og valgt kommentarmål. Vis timere og siste kommentar."
     kontrakter:
       - Visning
@@ -544,12 +550,13 @@ krav:
     bevis: []
   - id: U07
     modul: Panel
-    trinn: 4
+    trinn: 1
     krav: Alle klienter skal se siste bekreftede revisjon. Ved brudd vises frakoblet; ny tilkobling henter komplett
       status uten å sende gamle endringer.
     kontrakter:
       - Svar
       - Visning
+      - Oppdatering
     test:
       id: V-U07
       metode: automatisk + målmiljø
@@ -711,11 +718,13 @@ krav:
     bevis: []
   - id: H02
     modul: Drift
-    trinn: 2
+    trinn: 1
     krav: Vedvarende feil og advarsler skilles fra siste historiske feil per kilde. Rapportfeil påvirker ikke bryggemotoren.
     kontrakter:
       - Feil
       - Kontroll
+      - Driftsmelding
+      - Oppdatering
     test:
       id: V-H02
       metode: automatisk
@@ -759,6 +768,7 @@ krav:
     krav: "Les tilstand direkte fra validert journal ved oppstart. Ingen separat aktivmarkør kan overstyre en hendelse."
     kontrakter:
       - Hendelse
+      - Sesjonsvalg
     test:
       id: V-J02
       metode: automatisk + målmiljø
@@ -797,7 +807,7 @@ krav:
     bevis: []
   - id: J05
     modul: Lager
-    trinn: 2
+    trinn: 1
     krav: "Journalen utvides bare med nye hendelser i sammenhengende sekvens. Ingen redigering eller enkeltsletting. Administrativ sletting gjelder bare hele avsluttede sesjoner. Avgrens lesing uten tap, ingen tick uten overgang."
     kontrakter:
       - Hendelse
@@ -810,7 +820,7 @@ krav:
     bevis: []
   - id: J06
     modul: Lager
-    trinn: 2
+    trinn: 1
     krav: Skrivefeil skal ikke publisere ubekreftet tilstand. Prøv på nytt kontrollert, avstem usikker commit og unngå
       duplikater.
     kontrakter:
@@ -826,7 +836,7 @@ krav:
     bevis: []
   - id: J07
     modul: Lager
-    trinn: 2
+    trinn: 1
     krav: "Prøv reell skriving, lesing og opprydding i eget SQLite-område. Kapasitetskontroll kan advare eller sperre start. Teknisk kontroll av eksisterende data skal være skrivefri."
     kontrakter:
       - Kontroll
@@ -856,7 +866,7 @@ krav:
     bevis: []
   - id: J09
     modul: Lager
-    trinn: 2
+    trinn: 1
     krav: "Kontroller lagringsstruktur, referanser og logiske overganger hver for seg. Gjenbygg kun avledet visning fra gyldig journal."
     kontrakter:
       - Funn
@@ -957,7 +967,7 @@ krav:
       id: V-K01
       metode: automatisk
       handling: Send ukjent operasjon, feil datatype, ekstra felt, uautorisert kall og feil forsøk direkte.
-      aksept: Kodet avvisning uten domenemutasjon. Ingen bruker kan angi egen systemopprinnelse. Ingen reservert standardverdi
+      aksept: Kodet avvisning uten endret progresjon. Ugyldig format og manglende tilgang gir ingen journalskriving. Ingen bruker kan angi egen systemopprinnelse. Ingen reservert standardverdi
         som reparerer feil input.
     implementasjon: null
     bevis: []
@@ -968,6 +978,7 @@ krav:
     kontrakter:
       - Kommando
       - Svar
+      - Kvitteringsvalg
     test:
       id: V-K02
       metode: automatisk
@@ -977,7 +988,7 @@ krav:
     bevis: []
   - id: K03
     modul: Grense
-    trinn: 2
+    trinn: 1
     krav: Audit skiller system og operatør, utført, avvist, ignorert og feilet. Hver rapportert hendelse skal ha en
       produsent.
     kontrakter:
@@ -1081,6 +1092,8 @@ krav:
     krav: Autoriser tilgang til kommandoer, rapporter og data. Ingen hardkodet vert, port, passord eller token.
     kontrakter:
       - Feil
+      - Klient
+      - Håndtrykk
     test:
       id: V-A04
       metode: automatisk
@@ -1090,7 +1103,7 @@ krav:
     bevis: []
   - id: A05
     modul: HA
-    trinn: 2
+    trinn: 1
     krav: Excel, lagring og rapporter skal ikke blokkere HA. Unngå tomgangspolling og ubegrensede køer.
     kontrakter:
       - Kontroll
@@ -1104,7 +1117,7 @@ krav:
     bevis: []
   - id: A06
     modul: HA
-    trinn: 3
+    trinn: 1
     krav: Begrens filtype, størrelse, utpakkede data og feltlengde. Ingen makroer, formler som inndata, eksterne oppslag
       eller stier fra innhold.
     kontrakter:
@@ -1119,7 +1132,7 @@ krav:
     bevis: []
   - id: A07
     modul: HA
-    trinn: 2
+    trinn: 1
     krav: "Tilbakeføring krever kompatibel kode og kjent dataversjon. Migrering på arbeidskopi krever dokumentert inaktivitet og prøvd retur. Ekstern HA-/Docker-omstart følger ordinær journalgjenlesing."
     kontrakter:
       - Hendelse
@@ -1359,7 +1372,7 @@ krav:
     bevis: []
   - id: M11
     modul: Dataadministrasjon
-    trinn: 2
+    trinn: 1
     krav: "Kopi, tilbakeføring og Start skal utelukke hverandre. Reservasjon beholdes til validering eller kontrollert tilbakeføring er ferdig."
     kontrakter:
       - Driftsport

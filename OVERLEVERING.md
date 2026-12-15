@@ -1,6 +1,6 @@
 # HA Brewday – overlevering til ny chat
 
-**Sist gjennomgått 15.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Status og kontroller](docs/D13.md)
+**Sist gjennomgått 15.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
 
 ## Lim dette inn i en ny chat
 
@@ -8,14 +8,14 @@
 
 ## Hvor står vi?
 
-**Nå: trinn 4 av 12, detaljdesign før første HA-prototype.** AP4a-1 har 71 beståtte designprøver. De viser at kildene og testeksemplene henger sammen, ikke at en bryggedag er prøvd i HA. Neste aktivitet er å gå gjennom kontrollene og lukke åpne grensesnittvalg, ikke å installere noe. Den gamle løsningen forblir separat.
+**Nå: trinn 4 av 12, detaljdesign før første HA-prototype.** AP4b-1 beskriver første prøvebrygg, med [grensesnitt og avgrensning](docs/D08a.md). Se [D13](docs/D13.md) for faktiske designprøver. Ingen HA-kode eller installasjon. Den gamle løsningen forblir separat.
 
 | Trinn | Planlagt aktivitet | Status og hva som gjenstår |
 |---|---|---|
 | 1 | Opprette eget HA-prosjekt | Gjort. Arbeidet fortsetter i dette repositoryet. |
 | 2 | Kartlegge gammel løsning (AP1) | Gjort for [låst referanse](docs/funn.md). 342 gamle krav er [klassifisert](docs/revisjon.md). |
 | 3 | Revidere krav og akseptanse (AP2, deretter løpende) | Forslag foreligger. 106 krav med [planlagte prøver](docs/D10.md); ingen produktprøver godkjent. Gjennomgang gjenstår. |
-| **4** | **Arkitektur, lager, dataflyt og driftskontroll** | **Pågår.** AP3, AP3.1 og AP4a foreligger som design. Se detaljene under. |
+| **4** | **Arkitektur, lager, dataflyt og driftskontroll** | **Til gjennomgang.** AP3–AP4b foreligger som design. Eierens beslutning om P1 gjenstår. |
 | 5 | P1 – motor og panel sammen | Ikke startet. Importer IPL, start, kommenter, bekreft tidlig, prøv to klienter, omstart, pause og avslutning i HA. |
 | 6 | P2 – robusthet | Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring. |
 | 7 | P3 – bibliotek og redigering | Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg. |
@@ -29,14 +29,15 @@
 
 - [AP3](docs/D14.md): normalisert SQLite, journal, HTML-arkiv, vedlikehold og tilbakeføring. [AP3.1](docs/D15.md): prosedyrer, revisjonsbundne vedlegg og private bilder.
 - **AP4a-1:** [Kildeansvar og arbeidsplan](docs/D16.md), [feltkoblinger](docs/D14e.md), [regler for null](docs/D17a.md), [kontrollkatalog](docs/D17.md) og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. [D13](docs/D13.md) viser faktisk testomfang.
-- **Neste forslag – AP4b:** Gå gjennom konsekvensene i D17 med eieren. Avklar valgene nederst i [D01](docs/D01.md). Beskriv roller, endepunkter, samtidige klienter og kladder, versjonssjekk, transaksjoner og feilforløp for P1. Velg HA/HACS-testgrunnlag. Se [sjekklisten i D16](docs/D16.md).
+- **AP4b-1:** [P1-utvalg og meldinger](docs/D08a.md), [testmiljø og retur](docs/D08.md), [to klienter og feil](docs/D05.md), [startkontroll og kostnad](docs/D16.md). Dette er forslag, ikke produktbevis.
+- **Neste forslag – P1a:** Les [beslutningspunktene](docs/D01.md) og [prøveplanen](docs/akseptanse.md). Etter klarsignal: bygg ett isolert, gjennomgående forløp med syntetisk IPL før eventuell P1b på eierens HA. P1a gir ikke lov til å publisere, installere eller restarte.
 - **Stopp før P1:** Bekreft omfang og prøver med eieren. Integrasjonskode krever separat klarsignal. Ingen installasjonskandidat, ny Excel-arbeidsbok eller HACS-release foreligger.
 
 Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
 
 ## Første lesing
 
-1. Kontroller repository, gren og full commit-ID. Les [README](README.md), [D00 – dokumentkart](docs/README.md) og [D13 – status](docs/D13.md) fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.
+1. Kontroller repository, gren og full commit-ID. Les [README](README.md), [D00 – dokumentkart](docs/README.md) og [D13 – verifikasjon](docs/D13.md) fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.
 2. Les [D01](docs/D01.md) for eierens valg, også siste avsnitt om åpne forslag. Les [funnene](docs/funn.md) før du viderefører gammel oppførsel. [Bryggeassistent med Node-RED](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) er låst som historisk funksjonsreferanse. Den er ikke byggekilde. Gjæringsassistenten er et annet produkt.
 3. Les [D04 – ansvar](docs/D04.md) og [D05 – sesjon](docs/D05.md). Finn krav-ID, kontrakt, test og akseptansekriterium for oppgaven i tabellen under. Følg én handling helt frem til resultatet operatøren ser.
 4. Gi en kort kvittering: **Hva har du lest? Hva er besluttet? Hva kan bevises? Hva er åpent? Hva er neste avgrensede oppgave?** Oppgi hvilke kontroller du selv har kjørt og hvilke som bare er dokumentert. Mangler du tilgang, be om riktig revisjon eller de konkrete filene. Ikke fyll hull med antakelser fra en tidligere chat.
@@ -48,6 +49,7 @@ Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Opp
 | Krav og akseptanse | [Krav, prøve og forventet resultat](spec/requirements.yaml) | [D02 funksjon](docs/D02.md), [D03 teknikk](docs/D03.md), [D10 matrise](docs/D10.md), [prøveplan](docs/akseptanse.md) |
 | Historisk sporbarhet | [Klassifisering av kildekrav](spec/crosswalk.yaml) | [Revisjon](docs/revisjon.md) |
 | Meldinger mellom moduler | [JSON Schema](spec/contracts.schema.json) | [D06 felt og mottakere](docs/D06.md), [D08 HA](docs/D08.md), [D09 betjening](docs/D09.md) |
+| P1-utvalg og HA-operasjoner | [P1-grenser](spec/p1.yaml) og meldingsskjemaet | [D08a](docs/D08a.md), [D08](docs/D08.md), [prøveplan](docs/akseptanse.md) |
 | Lager og drift | [SQLite-skjema](spec/storage.sql) og [lagringsregler](spec/storage-rules.yaml) | [D14](docs/D14.md), [D14d transaksjoner](docs/D14d.md), [D14e felt og dataflyt](docs/D14e.md) |
 | Kontroll og fravær | [Kontroll- og feltkilde](spec/controls.yaml) sammen med D06 og SQLite | [D16 arbeidsplan](docs/D16.md), [D17 kontrollsett](docs/D17.md), [D17a null](docs/D17a.md) |
 | Template, tid og vedlegg | [D07 formatforslag](docs/D07.md) og [D15 mediebruk](docs/D15.md), med tilhørende kontrakter og krav | Les også D06 og D14. Planlagt format er ikke det samme som en utgitt fil. |

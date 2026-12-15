@@ -4,9 +4,9 @@ HA Brewday is a planned Home Assistant integration for planning, running and doc
 
 **Status: requirements and design review.** No integration or HACS release is available yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
-**New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
+**New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [first trial scope and interfaces](docs/D08a.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
 
-Start with the [Norwegian document map](docs/README.md), [product decisions](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [project status](docs/D13.md) for reproducible design checks.
+Start with the [Norwegian document map](docs/README.md), [product decisions](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [verification record](docs/D13.md) for reproducible design checks.
 
 ## Planned workflow
 

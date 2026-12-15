@@ -1,4 +1,4 @@
-version: AP4a-1
+version: AP4b-1
 # Godkjente feltnavn: endring krever bevisst revisjon sammen med skjema og prøver.
 tables:
   templates: template_id visible last_number

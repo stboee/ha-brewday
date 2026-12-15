@@ -1,4 +1,4 @@
-"""AP4a: negative controls for documentation, interfaces and SQLite. No live HA."""
+"""AP4b: negative controls for documentation, interfaces and SQLite. No live HA."""
 import copy
 import sqlite3
 import unittest
@@ -27,7 +27,7 @@ class Checks(unittest.TestCase):
         source = (ROOT / "OVERLEVERING.md").read_text(encoding="utf8")
         check_plan(self.req, source)
         for bad in (source.replace("| 7 |", "| 6 |"), source.replace("106 krav", "102 krav"),
-                    source.replace("AP4a-1", "AP3.1-1")):
+                    source.replace("AP4b-1", "AP3.1-1")):
             with self.assertRaisesRegex(ValueError, "Overlevering"):
                 check_plan(self.req, bad)
 
@@ -41,7 +41,7 @@ class Checks(unittest.TestCase):
         links, blank = inventory(self.db, self.cols, self.cfg, self.req, self.schema)
         self.assertEqual(len(links), 162)
         self.assertEqual(sum(k.startswith("db.") for k in blank), 27)
-        self.assertEqual(sum(k.startswith("msg.") for k in blank), 87)
+        self.assertEqual(sum(k.startswith("msg.") for k in blank), 90)
         self.assertEqual(sum(target.startswith("@") for target, _ in links.values()), 22)
 
     def test_absence(self):
@@ -116,7 +116,7 @@ class Checks(unittest.TestCase):
                 if group == "both" or scope == "start"]
         return dict(scope=scope, checked_ms=1000, allowed=scope == "start", checks=rows,
                     integration_version="test", panel_version="test", data_version=3,
-                    last_command=None, restore_result="none", gate=dict(owner="free", activity="idle"))
+                    last_command=None, restore_result="none", gate=dict(owner="start" if scope == "start" else "free", activity="idle"))
 
     def verify(self, report, scope="start"):
         validate_report(report, self.cfg, self.schema, 3, scope)

@@ -13,6 +13,23 @@
 | P5 – rapport | Gjentatte forsøk, pause, tidsskifte, avbrudd, restart, historikk, rapportfeil og administrativ sletting på testkopier | Sammenlign tabeller, tidsregel og innhold med hendelsene. En annen journal må ikke endres. |
 | Før produksjonsvalg | Ren utpakking, HACS-installasjon og oppdatering, tilbakeføring, langtidsprøve og hel bryggedag | Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning. |
 
+## P1a · isolert, syntetisk gjennomgang
+
+Bruk [D08a](D08a.md) som utvalg og [D10](D10.md) som forventning, ikke som beståttliste. Bruk samme lagrede IPL-revisjon gjennom ett forløp. Ved ny variant: start med ny syntetisk sesjon. Ta vare på koblingen mellom request_id, sesjon, revisjon og sekvens; ikke gi flere knapper samme ID.
+
+| Prøve | Provokasjon | Må kunne observeres |
+|---|---|---|
+| Tilgang og livsløp | Feil bruker, gammelt panel, brudd og ny tilkobling | Ingen privat respons eller skriving uten tilgang. Ett nytt fullbilde og ingen ekstra state_restored. |
+| Plan og kladd | Import, sjekk 1.0 → 2.1, vis revisjon, endre 150 til 42. La B starte før og etter registrert kladd i A. | Riktig vinner i begge rekkefølger. Prøv også lagre, forkast, avbryt, foreldet revisjon og tapt lagringssvar. Ingen stille tap. |
+| Reserver start | Konkurrerende klient, simulert kopi, hver SC-rad ute av stand til å svare og skrivefeil etter grønt | Én eller ingen sesjon. Vis kontrollen fra akkurat dette forsøket. Ved rent varsel: tillat bare hvis alle sperrende kontroller består. |
+| Operatør | Kommenter valgt punkt, bekreft neste tidlig, fysisk trykk ved 0/65/1999/2000 ms fra to klienter. Send samme ID på nytt, så med annet innhold. | Én effekt per godkjent mål. Ikke flytt vinduet på ignorert trykk. Ny fysisk knapp gir egen audit, identisk gjentakelse ingen ny rad. |
+| Klokke | Prøv tidsforløpet nedenfor både med og uten pause. La en måling gå under pause, frys en annen. | Gjenoppretting med riktig fortegn og forsøk. Tid forskyves én gang. Bekreftelse i pause er sperret i panel og ved direkte kall. |
+| Brudd og slutt | Bryt før og etter commit ved publisering, start, notat og avslutning. Fullfør siste fase i én variant, avslutt under pause i en annen. | Avstem etter [D05](D05.md). Ingen gjentatt effekt. Terminal hendelse sist, én pending-jobb per slutt. Åpne historikk uten mutasjon. |
+
+**Feltbruk:** Følg minst ett normalt og ett avvist tilfelle per P1-operasjon. Knytt produsent, feltsti, mottaker, kodepunkt og prøve til samme versjon. Varier ett felt og påvis endret kontroll, lagret verdi eller visning. Eksempel: endre attempt uten å endre phase_id; mottakeren skal avvise før ny punkteffekt. «Registrert, men ikke observert» er åpent. Fullfør samme oppfølging for senere moduler når de bygges.
+
+**P1b:** Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør [D08](D08.md) på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.
+
 **Kontroll av tidsprøve:** Sett en testklokke 463 s før forfall, les journalens siste kvitterte sekvens og noter kommentaren. Avanser 126 s uten motor. Ved ny oppstart forventes 337 s til samme punkt, lik sesjons-ID, forsøk, kommentar og én ny gjenoppretting, ingen systemknapp. Gjenta med pause, etter forfall og med to samtidige klienttilkoblinger. I reell HA brukes faktisk målt intervall og hele tidsstempler med ±1 s visningsavrunding, ikke en antatt omstartslengde.
 
 **Vern ved administrasjon:** Bruk to syntetiske avsluttede brygg med samme template og et tredje aktivt. Vis at aktive brygg sperrer endrende vedlikehold. Etter avslutning: sammenlign ID-er, revisjoner, antall og sjekksummer før og etter hvert tiltak. Slett en rapport, kjør reparasjon og bekreft at den ikke gjenoppstår. Skjul så templaten, prøv å slette den refererte revisjonen (skal avvises), regenerer fra historikk, og slett til slutt bare én sesjon. Bevar originalen.

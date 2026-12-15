@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "HA Brewday · D06 · AP4a-1",
+  "title": "HA Brewday · D06 · AP4b-1",
   "description": "Velg eksplisitt rot med #/$defs/<navn> ved validering. Ingen generisk melding godtas.",
   "not": {},
   "$defs": {
@@ -1059,6 +1059,54 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attempt": {
+                "type": "null"
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "note",
+                  "pause",
+                  "resume"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confirmed": {
+                "const": false
+              }
+            }
+          }
         }
       ]
     },
@@ -1288,7 +1336,8 @@
         "Rapport",
         "Drift",
         "Eksport",
-        "Import"
+        "Import",
+        "Panel"
       ],
       "properties": {
         "schema_version": {
@@ -2460,6 +2509,34 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attempt": {
+                "type": "null"
+              },
+              "point_id": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -2915,7 +2992,8 @@
               "report"
             ]
           },
-          "description": "Tillatte handlinger, aldri en erstatning for kontroll ved mottak."
+          "description": "Tillatte handlinger, aldri en erstatning for kontroll ved mottak.",
+          "uniqueItems": true
         },
         "confirm_point_id": {
           "anyOf": [
@@ -2928,7 +3006,7 @@
               "type": "null"
             }
           ],
-          "description": "Første åpne manuelle punkt i forsøket. Null uten mål. Sjekk også allowed."
+          "description": "Første åpne manuelle punkt når confirm tilbys, ellers null, også under pause."
         },
         "template_attachments": {
           "type": "array",
@@ -2972,6 +3050,128 @@
               "confirm_point_id": {
                 "not": {
                   "type": "null"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "confirm_point_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "paused"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "allowed": {
+                "items": {
+                  "enum": [
+                    "resume",
+                    "note",
+                    "report",
+                    "end"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "allowed": {
+                "not": {
+                  "contains": {
+                    "const": "resume"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed",
+                  "ended",
+                  "unfinished"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase_id": {
+                "type": "null"
+              },
+              "attempt": {
+                "type": "null"
+              },
+              "elapsed_ms": {
+                "type": "null"
+              },
+              "phase_end_ms": {
+                "type": "null"
+              },
+              "allowed": {
+                "maxItems": 0
+              },
+              "points": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "phase_id": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "attempt": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "elapsed_ms": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "phase_end_ms": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "last_note": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "last_note": {
+                "properties": {
+                  "kind": {
+                    "const": "noted"
+                  }
                 }
               }
             }
@@ -3411,10 +3611,7 @@
                     "const": "idle"
                   },
                   "owner": {
-                    "enum": [
-                      "free",
-                      "start"
-                    ]
+                    "const": "start"
                   }
                 }
               },
@@ -5884,7 +6081,7 @@
       "type": "object",
       "additionalProperties": false,
       "title": "Driftsport",
-      "description": "Status fra eksklusiv koordinator, ikke tillatelse fra klient. Fri og inaktiv er nødvendig, ikke tilstrekkelig.",
+      "description": "Status fra eksklusiv koordinator. Ny start krever inaktivitet og egen reservasjon fra fri port.",
       "x-producer": "Applikasjon",
       "x-consumers": [
         "Panel",
@@ -6972,6 +7169,491 @@
               "properties": {
                 "session_id": {
                   "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Klient": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Klient",
+      "description": "Første melding på hver forbindelse.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "api": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Protokollnummer. P1 bruker 1."
+        },
+        "panel_version": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 200,
+          "description": "Pakkens versjon i den faktisk lastede klienten."
+        }
+      },
+      "required": [
+        "api",
+        "panel_version"
+      ]
+    },
+    "Håndtrykk": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Håndtrykk",
+      "description": "Tjenerens svar uten privat informasjon.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "api": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Protokollnummer. P1 bruker 1."
+        },
+        "integration_version": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 200,
+          "description": "Kjørende integrasjon."
+        },
+        "compatible": {
+          "type": "boolean",
+          "description": "Støttet API og identisk pakkeversjon. Ikke et tilgangsbevis."
+        }
+      },
+      "required": [
+        "api",
+        "integration_version",
+        "compatible"
+      ]
+    },
+    "Planvalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Planvalg",
+      "description": "Én konkret publisert revisjon.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Biblioteknøkkel."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet lagret revisjon, kontrolleres på nytt."
+        }
+      },
+      "required": [
+        "template_id",
+        "revision"
+      ]
+    },
+    "Kladd": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Kladd",
+      "description": "Tilkoblingsbundet varsel; ingen kandidat lagres.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Biblioteknøkkel."
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet lagret revisjon, kontrolleres på nytt."
+        },
+        "dirty": {
+          "type": "boolean",
+          "description": "Sann før første redigering; usann ved avklart utkast."
+        }
+      },
+      "required": [
+        "template_id",
+        "base_revision",
+        "dirty"
+      ]
+    },
+    "Planrad": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Planrad",
+      "description": "En synlig, lagret plan.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Biblioteknøkkel."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Forventet lagret revisjon, kontrolleres på nytt."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "\\S",
+          "description": "Bibliotekets visningsnavn."
+        }
+      },
+      "required": [
+        "template_id",
+        "revision",
+        "name"
+      ]
+    },
+    "Importspor": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Importspor",
+      "description": "Én opplysning om omforming av innlest fil.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 1024,
+          "description": "Feltsti i kilden."
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 1024,
+          "description": "Feltsti i planen."
+        },
+        "message": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 8192,
+          "description": "Forklaring, også ved uendret verdi."
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "message"
+      ]
+    },
+    "Importutkast": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Importutkast",
+      "description": "Gyldig kandidat før eventuell publisering.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/Template",
+          "description": "Forslag uten varig virkning."
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Importspor"
+          },
+          "description": "Omforminger og merknader i innlesingsrekkefølge."
+        }
+      },
+      "required": [
+        "candidate",
+        "changes"
+      ]
+    },
+    "Sesjonsvalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Sesjonsvalg",
+      "description": "Oppslag i en bestemt sesjon.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "Må være aktiv mål-ID."
+        }
+      },
+      "required": [
+        "session_id"
+      ]
+    },
+    "Kvitteringsvalg": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Kvitteringsvalg",
+      "description": "Bare egen tidligere operasjon.",
+      "x-producer": "Panel",
+      "x-consumers": [
+        "Applikasjon"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "description": "ID fra opprinnelig endringsmelding."
+        }
+      },
+      "required": [
+        "request_id"
+      ]
+    },
+    "Oppdatering": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Oppdatering",
+      "description": "Første og påfølgende fullbilder per abonnement.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "stream_seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Starter på 1 ved ny tilkobling, øker for hvert bilde."
+        },
+        "control": {
+          "$ref": "#/$defs/Kontroll",
+          "description": "Lesekontroll for denne klienten.",
+          "properties": {
+            "scope": {
+              "const": "inspect"
+            }
+          }
+        },
+        "active": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Visning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kjent aktiv sesjon, ellers null."
+        },
+        "last_close": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sluttvisning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Sist avsluttede sesjon når ingen er aktiv, ellers null."
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Driftsmelding"
+          },
+          "description": "Aktive driftsmeldinger og sist avsluttede avvik per kilde. Ved utilgjengelig lager gjelder bare observerte meldinger fra nåværende drift."
+        }
+      },
+      "required": [
+        "stream_seq",
+        "control",
+        "active",
+        "last_close",
+        "messages"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "control": {
+                "properties": {
+                  "gate": {
+                    "properties": {
+                      "activity": {
+                        "const": "active"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "active": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "running",
+                      "waiting_event",
+                      "waiting_confirmation",
+                      "paused"
+                    ]
+                  }
+                }
+              },
+              "last_close": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "active": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "control": {
+                "properties": {
+                  "gate": {
+                    "properties": {
+                      "activity": {
+                        "const": "uncertain"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "last_close": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Startresultat": {
+      "type": "object",
+      "additionalProperties": false,
+      "title": "Startresultat",
+      "description": "Skiller en historisk kvittering fra kontrollen av et nytt forsøk.",
+      "x-producer": "Applikasjon",
+      "x-consumers": [
+        "Panel"
+      ],
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/Svar",
+          "description": "Resultat av den forespurte starten."
+        },
+        "control": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kontroll",
+              "properties": {
+                "scope": {
+                  "const": "start"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Kontroll fra dette forsøket, aldri gjenbrukt ved oppslag."
+        }
+      },
+      "required": [
+        "receipt",
+        "control"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "replayed": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "control": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "receipt": {
+                  "properties": {
+                    "result": {
+                      "const": "applied"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "control": {
+                  "type": "object",
+                  "properties": {
+                    "allowed": {
+                      "const": true
+                    }
+                  }
+                },
+                "receipt": {
+                  "properties": {
+                    "resource_id": {
+                      "not": {
+                        "type": "null"
+                      }
+                    },
+                    "revision": {
+                      "not": {
+                        "type": "null"
+                      }
+                    }
+                  }
                 }
               }
             }

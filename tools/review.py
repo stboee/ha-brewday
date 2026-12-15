@@ -9,6 +9,8 @@ from design import ROOT, DOC, check_links, read_sources, render, validate
 
 TARGET = DOC / "plan-og-kontroller.html"
 PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Før bygging",
+         "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og HACS",
+         "docs/D08a.md": "P1-grenser", "docs/akseptanse.md": "Prøver", "docs/D13.md": "Bevis",
          "docs/D17.md": "Systemkontroll", "docs/D17a.md": "Nullverdier", "docs/D14e.md": "Feltflyt"}
 STYLE = """
 :root{color-scheme:light dark;--page:#f7f6f1;--ink:#192f36;--paper:white;--accent:#08675c;--rule:#cedad6}

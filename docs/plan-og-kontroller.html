@@ -21,18 +21,24 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </style><body><nav>
 <a href="#part0">Plan og status</a>
 <a href="#part1">Før bygging</a>
-<a href="#part2">Systemkontroll</a>
-<a href="#part3">Nullverdier</a>
-<a href="#part4">Feltflyt</a>
-</nav><main><p>HA BREWDAY · AP4a-1 · Design til gjennomgang. Andre dokumenter åpnes på GitHub (main).</p>
+<a href="#part2">Valg</a>
+<a href="#part3">Sesjon</a>
+<a href="#part4">HA og HACS</a>
+<a href="#part5">P1-grenser</a>
+<a href="#part6">Prøver</a>
+<a href="#part7">Bevis</a>
+<a href="#part8">Systemkontroll</a>
+<a href="#part9">Nullverdier</a>
+<a href="#part10">Feltflyt</a>
+</nav><main><p>HA BREWDAY · AP4b-1 · Design til gjennomgang. Andre dokumenter åpnes på GitHub (main).</p>
 <section id="part0"><h1 id="part0-ha-brewday--overlevering-til-ny-chat">HA Brewday – overlevering til ny chat</h1>
-<p><strong>Sist gjennomgått 15.12.2026.</strong> Prosjekt: <a href="https://github.com/stboee/ha-brewday">stboee/ha-brewday</a>. Arbeidsspråk: norsk. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">Beslutninger</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">Status og kontroller</a></p>
+<p><strong>Sist gjennomgått 15.12.2026.</strong> Prosjekt: <a href="https://github.com/stboee/ha-brewday">stboee/ha-brewday</a>. Arbeidsspråk: norsk. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part2">Beslutninger</a> · <a href="#part7">Verifikasjon og kontroller</a></p>
 <h2 id="part0-lim-dette-inn-i-en-ny-chat">Lim dette inn i en ny chat</h2>
 <blockquote>
 <p>Les <a href="https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md">https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md</a> og følg leserekkefølgen der. Kontroller gjeldende main. Oppsummer hvor vi står, hva som er besluttet, hva som fortsatt er forslag, og hva vi bør gjøre først. Forklar omstartseksemplet. Si fra om kilder du ikke fikk lest. Vent med endringer til jeg ber deg starte.</p>
 </blockquote>
 <h2 id="part0-hvor-står-vi">Hvor står vi?</h2>
-<p><strong>Nå: trinn 4 av 12, detaljdesign før første HA-prototype.</strong> AP4a-1 har 71 beståtte designprøver. De viser at kildene og testeksemplene henger sammen, ikke at en bryggedag er prøvd i HA. Neste aktivitet er å gå gjennom kontrollene og lukke åpne grensesnittvalg, ikke å installere noe. Den gamle løsningen forblir separat.</p>
+<p><strong>Nå: trinn 4 av 12, detaljdesign før første HA-prototype.</strong> AP4b-1 beskriver første prøvebrygg, med <a href="#part5">grensesnitt og avgrensning</a>. Se <a href="#part7">D13</a> for faktiske designprøver. Ingen HA-kode eller installasjon. Den gamle løsningen forblir separat.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -60,7 +66,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="even">
 <td><strong>4</strong></td>
 <td><strong>Arkitektur, lager, dataflyt og driftskontroll</strong></td>
-<td><strong>Pågår.</strong> AP3, AP3.1 og AP4a foreligger som design. Se detaljene under.</td>
+<td><strong>Til gjennomgang.</strong> AP3–AP4b foreligger som design. Eierens beslutning om P1 gjenstår.</td>
 </tr>
 <tr class="odd">
 <td>5</td>
@@ -107,16 +113,17 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <h3 id="part0-trinn-4--fullført-i-designet-og-neste-aktivitet">Trinn 4 – fullført i designet og neste aktivitet</h3>
 <ul>
 <li><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">AP3</a>: normalisert SQLite, journal, HTML-arkiv, vedlikehold og tilbakeføring. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">AP3.1</a>: prosedyrer, revisjonsbundne vedlegg og private bilder.</li>
-<li><strong>AP4a-1:</strong> <a href="#part1">Kildeansvar og arbeidsplan</a>, <a href="#part4">feltkoblinger</a>, <a href="#part3">regler for null</a>, <a href="#part2">kontrollkatalog</a> og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a> viser faktisk testomfang.</li>
-<li><strong>Neste forslag – AP4b:</strong> Gå gjennom konsekvensene i D17 med eieren. Avklar valgene nederst i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a>. Beskriv roller, endepunkter, samtidige klienter og kladder, versjonssjekk, transaksjoner og feilforløp for P1. Velg HA/HACS-testgrunnlag. Se <a href="#part1">sjekklisten i D16</a>.</li>
+<li><strong>AP4a-1:</strong> <a href="#part1">Kildeansvar og arbeidsplan</a>, <a href="#part10">feltkoblinger</a>, <a href="#part9">regler for null</a>, <a href="#part8">kontrollkatalog</a> og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. <a href="#part7">D13</a> viser faktisk testomfang.</li>
+<li><strong>AP4b-1:</strong> <a href="#part5">P1-utvalg og meldinger</a>, <a href="#part4">testmiljø og retur</a>, <a href="#part3">to klienter og feil</a>, <a href="#part1">startkontroll og kostnad</a>. Dette er forslag, ikke produktbevis.</li>
+<li><strong>Neste forslag – P1a:</strong> Les <a href="#part2">beslutningspunktene</a> og <a href="#part6">prøveplanen</a>. Etter klarsignal: bygg ett isolert, gjennomgående forløp med syntetisk IPL før eventuell P1b på eierens HA. P1a gir ikke lov til å publisere, installere eller restarte.</li>
 <li><strong>Stopp før P1:</strong> Bekreft omfang og prøver med eieren. Integrasjonskode krever separat klarsignal. Ingen installasjonskandidat, ny Excel-arbeidsbok eller HACS-release foreligger.</li>
 </ul>
 <p>Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.</p>
 <h2 id="part0-første-lesing">Første lesing</h2>
 <ol type="1">
-<li>Kontroller repository, gren og full commit-ID. Les <a href="https://github.com/stboee/ha-brewday/blob/main/README.md">README</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">D00 – dokumentkart</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13 – status</a> fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.</li>
-<li>Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a> for eierens valg, også siste avsnitt om åpne forslag. Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">funnene</a> før du viderefører gammel oppførsel. <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">Bryggeassistent med Node-RED</a> er låst som historisk funksjonsreferanse. Den er ikke byggekilde. Gjæringsassistenten er et annet produkt.</li>
-<li>Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D04.md">D04 – ansvar</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">D05 – sesjon</a>. Finn krav-ID, kontrakt, test og akseptansekriterium for oppgaven i tabellen under. Følg én handling helt frem til resultatet operatøren ser.</li>
+<li>Kontroller repository, gren og full commit-ID. Les <a href="https://github.com/stboee/ha-brewday/blob/main/README.md">README</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">D00 – dokumentkart</a> og <a href="#part7">D13 – verifikasjon</a> fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.</li>
+<li>Les <a href="#part2">D01</a> for eierens valg, også siste avsnitt om åpne forslag. Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">funnene</a> før du viderefører gammel oppførsel. <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">Bryggeassistent med Node-RED</a> er låst som historisk funksjonsreferanse. Den er ikke byggekilde. Gjæringsassistenten er et annet produkt.</li>
+<li>Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D04.md">D04 – ansvar</a> og <a href="#part3">D05 – sesjon</a>. Finn krav-ID, kontrakt, test og akseptansekriterium for oppgaven i tabellen under. Følg én handling helt frem til resultatet operatøren ser.</li>
 <li>Gi en kort kvittering: <strong>Hva har du lest? Hva er besluttet? Hva kan bevises? Hva er åpent? Hva er neste avgrensede oppgave?</strong> Oppgi hvilke kontroller du selv har kjørt og hvilke som bare er dokumentert. Mangler du tilgang, be om riktig revisjon eller de konkrete filene. Ikke fyll hull med antakelser fra en tidligere chat.</li>
 </ol>
 <h2 id="part0-hvor-skal-endringer-gjøres">Hvor skal endringer gjøres?</h2>
@@ -132,7 +139,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="odd">
 <td>Krav og akseptanse</td>
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Krav, prøve og forventet resultat</a></td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D02.md">D02 funksjon</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">D03 teknikk</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10 matrise</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">prøveplan</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D02.md">D02 funksjon</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">D03 teknikk</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10 matrise</a>, <a href="#part6">prøveplan</a></td>
 </tr>
 <tr class="even">
 <td>Historisk sporbarhet</td>
@@ -142,19 +149,24 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="odd">
 <td>Meldinger mellom moduler</td>
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/contracts.schema.json">JSON Schema</a></td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06 felt og mottakere</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D08.md">D08 HA</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09 betjening</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06 felt og mottakere</a>, <a href="#part4">D08 HA</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09 betjening</a></td>
 </tr>
 <tr class="even">
-<td>Lager og drift</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQLite-skjema</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage-rules.yaml">lagringsregler</a></td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d transaksjoner</a>, <a href="#part4">D14e felt og dataflyt</a></td>
+<td>P1-utvalg og HA-operasjoner</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/p1.yaml">P1-grenser</a> og meldingsskjemaet</td>
+<td><a href="#part5">D08a</a>, <a href="#part4">D08</a>, <a href="#part6">prøveplan</a></td>
 </tr>
 <tr class="odd">
-<td>Kontroll og fravær</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Kontroll- og feltkilde</a> sammen med D06 og SQLite</td>
-<td><a href="#part1">D16 arbeidsplan</a>, <a href="#part2">D17 kontrollsett</a>, <a href="#part3">D17a null</a></td>
+<td>Lager og drift</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQLite-skjema</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage-rules.yaml">lagringsregler</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d transaksjoner</a>, <a href="#part10">D14e felt og dataflyt</a></td>
 </tr>
 <tr class="even">
+<td>Kontroll og fravær</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Kontroll- og feltkilde</a> sammen med D06 og SQLite</td>
+<td><a href="#part1">D16 arbeidsplan</a>, <a href="#part8">D17 kontrollsett</a>, <a href="#part9">D17a null</a></td>
+</tr>
+<tr class="odd">
 <td>Template, tid og vedlegg</td>
 <td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D07.md">D07 formatforslag</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15 mediebruk</a>, med tilhørende kontrakter og krav</td>
 <td>Les også D06 og D14. Planlagt format er ikke det samme som en utgitt fil.</td>
@@ -172,16 +184,16 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </ul>
 <h2 id="part0-kontrollspørsmål-hva-skjer-ved-omstart-i-innmesk">Kontrollspørsmål: Hva skjer ved omstart i Innmesk?</h2>
 <p>Med 7:43 igjen, en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis <strong>5:37 igjen</strong> (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå <strong>7:43</strong>. Et forfalt manuelt punkt venter på operatøren.</p>
-<p>Spor <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">J03 og J04</a> via <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">gjenlesing</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">Hendelse og Visning</a> og <code>events</code> / <code>restorations</code> i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> til Teknisk og rapport. Det forventes én <code>state_restored</code> per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">V-J03 og V-J04</a>. Dette er forventet atferd, ikke et testresultat.</p>
+<p>Spor <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">J03 og J04</a> via <a href="#part3">gjenlesing</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">Hendelse og Visning</a> og <code>events</code> / <code>restorations</code> i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> til Teknisk og rapport. Det forventes én <code>state_restored</code> per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">V-J03 og V-J04</a>. Dette er forventet atferd, ikke et testresultat.</p>
 <h2 id="part0-arbeidsform-og-neste-overlevering">Arbeidsform og neste overlevering</h2>
 <ul>
 <li>Onboarding alene gir ingen tillatelse til endringer. Ved diskusjon, vent på «start». Hold deg til avtalt omfang. Ikke opprett release, installer, start HA på nytt eller endre driftsdata på grunnlag av dette dokumentet.</li>
-<li>Bruk <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">kontrollene i D13</a> fra repositoryroten. Kjør først uten <code>--write</code>. Etter en avtalt kildeendring: regenerer, se gjennom diff og kjør kontrollene på nytt. Kjør aldri design-SQL mot drift. Målmiljøet er eierens eksisterende HA med separat dataområde. Bruk syntetiske testdata og aldri feilprøver under reell brygging.</li>
-<li>Etter hver arbeidspakke: oppdater beslutninger i D01, faktisk status og testgrunnlag i D13 og sporbarhet i kravkilden. Oppdater dato, øyeblikksbilde og neste steg her. Regenerer også HTML etter <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a>. Bevar stabile krav-ID-er og historiske bevis med riktig versjon. Ikke legg private bilder eller bryggelogger i Git.</li>
+<li>Bruk <a href="#part7">kontrollene i D13</a> fra repositoryroten. Kjør først uten <code>--write</code>. Etter en avtalt kildeendring: regenerer, se gjennom diff og kjør kontrollene på nytt. Kjør aldri design-SQL mot drift. Målmiljøet er eierens eksisterende HA med separat dataområde. Bruk syntetiske testdata og aldri feilprøver under reell brygging.</li>
+<li>Etter hver arbeidspakke: oppdater beslutninger i D01, faktisk status og testgrunnlag i D13 og sporbarhet i kravkilden. Oppdater dato, øyeblikksbilde og neste steg her. Regenerer også HTML etter <a href="#part7">D13</a>. Bevar stabile krav-ID-er og historiske bevis med riktig versjon. Ikke legg private bilder eller bryggelogger i Git.</li>
 </ul>
 </section>
 <section id="part1"><h1 id="part1-d16--gjennomføringsplan-og-kildeansvar">D16 – Gjennomføringsplan og kildeansvar</h1>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part0">Fremdrift i 12 trinn</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">Teststatus</a> · AP4a-1, til gjennomgang</p>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part0">Fremdrift i 12 trinn</a> · <a href="#part7">Teststatus</a> · AP4b-1, til gjennomgang</p>
 <p><strong>Målet før P1:</strong> Eieren skal kunne følge en brukerhandling fra krav via data og beslutning til synlig resultat, med en prøve som faktisk kan avsløre en feil. Ikke godkjenn en funksjon fordi alle tabellene finnes.</p>
 <h2 id="part1-hva-ap4a-leverer">Hva AP4a leverer</h2>
 <div class="grid"><table>
@@ -200,17 +212,17 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 <tr class="even">
 <td>2. Felt og dataflyt</td>
-<td><a href="#part4">D14e</a>: hver lagret kolonne har en kobling eller en intern oppgave. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene.</td>
+<td><a href="#part10">D14e</a>: hver lagret kolonne har en kobling eller en intern oppgave. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene.</td>
 <td>At hver mottaker faktisk bruker verdien</td>
 </tr>
 <tr class="odd">
 <td>3. Fravær</td>
-<td><a href="#part3">D17a</a> omfatter alle felt som tillater null, også påkrevde nøkler med null som eneste tillatte verdi.</td>
+<td><a href="#part9">D17a</a> omfatter alle felt som tillater null, også påkrevde nøkler med null som eneste tillatte verdi.</td>
 <td>Alle betingelser i data fra en virkelig klient</td>
 </tr>
 <tr class="even">
 <td>4. Systemkontroll</td>
-<td><a href="#part2">D17</a> med kontroll-ID, forventning, konsekvens og tiltak. H04 og J17 i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a>.</td>
+<td><a href="#part8">D17</a> med kontroll-ID, forventning, konsekvens og tiltak. H04 og J17 i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a>.</td>
 <td>Utføring i HA og faktisk sperring av start</td>
 </tr>
 <tr class="odd">
@@ -222,11 +234,11 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </table></div>
 <h2 id="part1-én-kilde-per-opplysning">Én kilde per opplysning</h2>
 <ul>
-<li>Eieren avgjør funksjonen. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a> skiller valg fra forslag. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Kravkilden</a> eier ID, modul, forventning, planlagt prøve og kriterium. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/crosswalk.yaml">Historikken</a> knytter tidligere behov til dagens krav uten å arve testresultater.</li>
+<li>Eieren avgjør funksjonen. <a href="#part2">D01</a> skiller valg fra forslag. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Kravkilden</a> eier ID, modul, forventning, planlagt prøve og kriterium. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/crosswalk.yaml">Historikken</a> knytter tidligere behov til dagens krav uten å arve testresultater.</li>
 <li><a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQL</a> eier fysisk skjema og feltformål. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage-rules.yaml">Lagringsreglene</a> beskriver transaksjoner og integritetsprøver. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/contracts.schema.json">JSON Schema</a> eier navn, typer, retning og lovlige meldinger. Ikke les inn Markdown-tabeller som produksjonsdata.</li>
 <li><a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Kontrollkilden</a> eier kontrollsett, fraværsklasser, koblinger og utvalgte obligatoriske mottakere. D14e viser en konkret feltleser eller en gruppe lesere. En kobling er ikke nødvendigvis en kopiering: et felt kan være en oppslagsnøkkel, og ved import går verdien motsatt vei. <code>Svar.error/Feil.code</code> betyr at hele feilobjektet kan mangle, men at en feil alltid har kode.</li>
 <li><a href="https://github.com/stboee/ha-brewday/blob/main/tools/controls.py">Kontrollverktøyet</a> setter deklarerte og nødvendige avhengigheter inn i en separat SQLite-katalog i minnet. Visningen <code>gaps</code> skal være tom. Katalogen forkastes etter kontroll. Ingen ekstra driftsdatabase. Maskinell fullstendighet kan ikke avgjøre om betydningen er riktig.</li>
-<li>Lesesidene bygges etter <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/notat-systemkontroll.md">Sammenligningsnotatet</a> dokumenterer inspirasjonskilden, ikke nye krav. Ved konflikt rettes kilden og prøven sammen; ved produktendring avklares forventet funksjon først.</li>
+<li>Lesesidene bygges etter <a href="#part7">D13</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/notat-systemkontroll.md">Sammenligningsnotatet</a> dokumenterer inspirasjonskilden, ikke nye krav. Ved konflikt rettes kilden og prøven sammen; ved produktendring avklares forventet funksjon først.</li>
 </ul>
 <h2 id="part1-hvordan-en-kontroll-skal-forstås">Hvordan en kontroll skal forstås</h2>
 <p><strong>Eksempel:</strong> Et brygg kan være helt friskt og likevel sperre <em>ny</em> start. SC-07 skal da forklare at en sesjon er aktiv. Det er ingen grunn til å reparere journalen.</p>
@@ -234,46 +246,748 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li><code>inspect</code> er lesing og kan aldri åpne Start. <code>start</code> er en ny kontroll for den aktuelle operatøren, klienten og planrevisjonen. Den omfatter også egne prøver av skriveforbindelse, plass og midlertidig skriving. Ingen endring av bryggedata ved kontroll. Ingen periodisk fullskann i tomgang.</li>
 <li>Én rad per forventet ID. Ukjent, gjentatt eller manglende rad gjør svaret ugyldig. <code>ok</code> har observasjon. <code>deviation</code> har observasjon og tiltak. <code>not_checked</code> har null observasjon, forklaring og tiltak. Et observert avvik på én rad kan gjøre andre prøver umulige. Ikke fyll inn et tidligere resultat.</li>
 <li>Ved avvik eller uteblitt kontroll betyr <strong>Sperr</strong> at ny start ikke tillates. <strong>Varsle</strong> gjelder kun den avgrensede funksjonen. En rapportfeil er ikke i seg selv en journalfeil. Ved ukjent lagerversjon skal feltet være null; avvik må kunne vises uten vellykket lagring. Vis berørt objekt sammen med forventet og faktisk resultat.</li>
-<li>Kontroll er ikke tillatelse fra klienten. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">D05</a> krever ny verifikasjon hos tjeneren før endring. Hvis port, lager, bruker eller plan endres før lagring, må forsøket avvises eller kontrolleres på nytt. Ikke bruk gammel grønn status etter omstart.</li>
-<li><a href="#part2">D17</a> viser referansen for nytt, isolert lager. Ved implementasjon skal forventningen følge riktig kodeversjon, aldri hentes fra databasen som skal kontrolleres. Sjekk også uventede objekter. Nøyaktig DDL-sammenligning er streng: en ufarlig formateringsforskjell kan kreve gjennomgang. En kjent forgjenger må gjennom eget migreringsløp på kopi. Ingen automatisk omskriving under åpning.</li>
-<li>Historiske feil og friskmelding per kilde hører til driftsmeldingene. Et eventuelt varig arkiv over <strong>alle</strong> kontrollkjøringer krever egen vurdering av oppbevaring og tilgang. Inspeksjonen skal ikke skrive til databasen som undersøkes. Produktprøver har egne daterte bevis, se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">akseptanse</a>.</li>
+<li>Kontroll er ikke tillatelse fra klienten. <a href="#part3">D05</a> krever ny verifikasjon hos tjeneren før endring. Hvis port, lager, bruker eller plan endres før lagring, må forsøket avvises eller kontrolleres på nytt. Ikke bruk gammel grønn status etter omstart.</li>
+<li><a href="#part8">D17</a> viser referansen for nytt, isolert lager. Ved implementasjon skal forventningen følge riktig kodeversjon, aldri hentes fra databasen som skal kontrolleres. Sjekk også uventede objekter. Nøyaktig DDL-sammenligning er streng: en ufarlig formateringsforskjell kan kreve gjennomgang. En kjent forgjenger må gjennom eget migreringsløp på kopi. Ingen automatisk omskriving under åpning.</li>
+<li>Historiske feil og friskmelding per kilde hører til driftsmeldingene. Et eventuelt varig arkiv over <strong>alle</strong> kontrollkjøringer krever egen vurdering av oppbevaring og tilgang. Inspeksjonen skal ikke skrive til databasen som undersøkes. Produktprøver har egne daterte bevis, se <a href="#part6">akseptanse</a>.</li>
 </ol>
-<h2 id="part1-neste-arbeid-før-p1-ap4b">Neste arbeid før P1 (AP4b)</h2>
-<p>Bruk ett forløp: importer IPL → velg lagret revisjon → start → kommenter → bekreft før tiden → pause → omstart → fortsett → avslutt. Test også uten pause. Følg én og samme sesjon, revisjon og kommando-ID gjennom hver relevant grense.</p>
+<h2 id="part1-ap4b--grunnlag-for-beslutning-om-p1">AP4b · grunnlag for beslutning om P1</h2>
 <div class="grid"><table>
 <thead>
 <tr class="header">
-<th>Avklaring</th>
-<th>Ferdig når</th>
+<th>Gjennomgang</th>
+<th>Konsekvens</th>
+<th>Hvor den hører hjemme</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Produktvalg i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a></td>
-<td>Åpne spørsmål om pause, klienter, skjermflyt, opprydding og format er besluttet eller tydelig avgrenset fra P1.</td>
+<td>Struktur</td>
+<td>Behold D-numrene og D11–D12 reservert. Én inngang for status, ett sted for testresultater. Ikke slå sammen genererte tabeller med veiledning.</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">D00</a>, <a href="#part0">overlevering</a>, <a href="#part7">D13</a></td>
+</tr>
+<tr class="even">
+<td>Krav</td>
+<td>Første bruk av bl.a. Neste, pausevern, tidsmåling, avslutning, skrivefeil og flere klienter lå senere enn prøveforløpet. Angi første delprøve, behold endelig akseptanse.</td>
+<td><a href="#part5">D08a</a> fra <a href="https://github.com/stboee/ha-brewday/blob/main/spec/p1.yaml">P1-kilden</a>; <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a></td>
+</tr>
+<tr class="odd">
+<td>Tilstand</td>
+<td>En pauset eller avsluttet visning kunne tilby bekreftelse. Fase og forsøk kunne skilles. Avvis disse kombinasjonene. Skill avvist knapp fra avvist tilgang.</td>
+<td><a href="#part3">D05</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> og K01</td>
 </tr>
 <tr class="even">
 <td>HA og HACS</td>
-<td>Versjoner, pakke, installasjon, oppdatering og retur er spesifisert for eierens HA uten inngrep i gammel løsning.</td>
+<td>Skill betjening fra senere funksjoner. Kontroller pakke, bruker, tilkobling, kvittering og faktisk eierskap til start.</td>
+<td><a href="#part4">D08</a>, <a href="#part5">D08a</a></td>
 </tr>
 <tr class="odd">
-<td>Roller og meldinger</td>
-<td>Hvert P1-endepunkt har avsender, mottaker, rettighet, versjon, forespørsel, svar, feil og virkning ved frakobling.</td>
+<td>Samtidighet</td>
+<td>Avklar to kladder, utgått revisjon, brudd før og etter skriving, og pauset omstart.</td>
+<td><a href="#part3">D05</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a></td>
 </tr>
 <tr class="even">
-<td>Samtidighet og lagring</td>
-<td>Vis hvordan to klienter, eldre kladder, dobbelttrykk, tapt svar, krasj og uviss lagring håndteres i hver transaksjon. Avklar kostnad og gyldighetstid for kontroll av store mediefiler.</td>
-</tr>
-<tr class="odd">
-<td>Kontroll og sporbarhet</td>
-<td>Gå gjennom sperrene i D17. Avtal hvordan faktisk feltbruk, dynamiske feilprøver og implementasjonsbevis erstatter tomme bevisfelt. Bekreft P1-utvalg og hva som må testes senere.</td>
+<td>Produktbevis</td>
+<td>Et felt med oppført mottaker kan fremdeles være ubrukt i kode. Krev observasjon hos mottakeren.</td>
+<td><a href="#part6">Prøveplan</a> og <a href="#part7">D13</a></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Neste beslutning:</strong> Er P1 avgrenset og etterprøvbart nok til at eieren vil starte bygging? Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">prøveplan P1–P5</a>. Verken dette dokumentet eller beståtte designprøver gir klarsignal.</p>
+<h3 id="part1-startkontroll--tolkning-av-d17">Startkontroll · tolkning av <a href="#part8">D17</a></h3>
+<ul>
+<li><strong>SC-01–04:</strong> Uleselig lager gjør avhengige 02–06 «Ikke kontrollert». Ved ukjent skjema skal senere prøver som forutsetter dette skjemaet ikke kjøres. Ikke migrer, reparer eller opprett erstatningslager under inspeksjon.</li>
+<li><strong>SC-05–06:</strong> Brutt plan, privat kobling eller sum for original sperrer. Isolert feil i HTML varsles. En inkonsistent terminal journal skal fanges av SC-04, ikke skjules som rapportvarsel. Ventende jobb er ikke manglende HTML.</li>
+<li><strong>SC-07–08:</strong> Aktiv sesjon gir varsel med sperre for ny start, ikke en reparasjonsordre. Ukjent aktivitet sperrer. Ved innsyn er forventningen fri port; ved start må den aktuelle operasjonen eie reservasjonen. Verifiser eieridentitet internt, ikke bare teksten start. Uten klient er 08 ikke kontrollert. En gammel klient kan ikke stenge en annen gyldig forbindelse.</li>
+<li><strong>SC-09–13:</strong> Prøv den aktuelle skriveforbindelsen. Bruk isolert prøveområde på samme volum. Prøv begge sider av grensene i D17, også eksakt likhet. Kritisk plassmangel går foran et samtidig varsel. Avslutt med ny kontroll av kladd, rettighet og valgt revisjon inne i reservasjonen. Ved endret grunnlag: avvis eller kjør på nytt. Kontrolltid alene gir ingen garanti.</li>
+</ul>
+<h3 id="part1-sc-05--hva-koster-en-full-kontroll">SC-05 · hva koster en full kontroll?</h3>
+<p>P1 skal bevise at det ikke finnes medieinnhold eller vedlegg før en ren mediekontroll kan rapporteres. Ikke godta en uventet original som «støttes senere». I P2 prøves oppstart, uttrykkelig inspeksjon, ny start og kontroll av kopi med én strømmende SHA-256 per unik lagret original per kontroll. Sjekk alle koblinger, også når byte deles. Ingen nettverksoppslag. Ingen lesing av alle bilder ved klokkeoppdatering, knappetrykk eller ny paneltilkobling.</p>
+<p>Kostnaden er minst totalt byteantall delt på målt lesehastighet: 1 GiB ved 50 MiB/s gir omtrent 20,5 s bare i lesing. Dette er et regneeksempel, ikke et måleresultat. Mål faktisk tid, minnetopp og HA-respons. Arbeid i avgrensede biter utenfor HA-hovedsløyfen. Avbrutt kontroll er ikke godkjent. Resultatet gjelder bare den pågående operasjonen med samme beskyttede lager og revisjon. Ved endring, omstart eller mistet reservasjon må den gjentas. Ved brudd før endelig startbeslutning avbrytes forsøket; ved mulig commit avstemmes det som i D05. Panel kan vise sist kontrollerte verdi med tidspunkt, aldri gjenbruke den som tillatelse.</p>
+<h2 id="part1-neste-beslutning">Neste beslutning</h2>
+<p>Ta stilling til <a href="#part2">forslagene i D01</a>. Ved klarsignal bygges P1a med motor og panel i ett gjennomgående forløp. P1b krever ny beslutning etter resultatene. Ingen installasjon, publisering eller produktakseptanse følger av AP4b.</p>
 </section>
-<section id="part2"><h1 id="part2-d17--systemkontroll">D17 – Systemkontroll</h1>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<section id="part2"><h1 id="part2-d01--hva-skal-bli-enklere">D01 – Hva skal bli enklere?</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · AP4b-1 · beslutninger og avgrensning</p>
+<p>På bryggedagen er det viktigere å vite hva som skal skje nå, hva som er gjort, og om det er lagret, enn å vite hvilken fil som er aktiv. Målet er én HA-integrasjon som kan brukes fra innmesk til ferdig rapport. Motoren er en assistent, ikke en styring av varme, pumper eller ventiler.</p>
+<h2 id="part2-avklarte-rammer-fra-prosjekteier">Avklarte rammer fra prosjekteier</h2>
+<ul>
+<li>Eget repository. Node-RED-produktet forblir tilgjengelig og urørt. Funksjoner, ikke historisk kode, er referansen. Ingen konvertering av gamle sesjoner; behold historiske rapporter der de er.</li>
+<li>HACS og HA-konfigurasjon, panel i samme leveranse. Ingen separat installer, Node-RED eller andre obligatoriske tillegg under drift. Bruk eksisterende HA med separat dataområde, aldri kontrollerte feil under reell brygging.</li>
+<li>Excel primært for større omarbeiding, import av JSON 1.0, redigering også i HA. Stor skjerm tillatt for redigering. Brygging skal fungere på telefon, nettbrett og PC.</li>
+<li>Bevar nummererte identiteter, tidsbestemt punktrekkefølge og gjenopptak etter omstart. Nedetid teller med mindre operatøren har satt prosessen på pause.</li>
+<li>Maskinlesbar kilde med norske lesetabeller, forståelige eksempler og sporbar akseptanse. Komplett dokumentasjon inngår i prosjektleveransen.</li>
+</ul>
+<h2 id="part2-beslutninger-14122026">Beslutninger 14.12.2026</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Område</th>
+<th>Det operatøren skal oppleve</th>
+<th>Krav og prøve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ulagret template</td>
+<td>Før start: <strong>Lagre og start</strong>, <strong>Forkast og start med lagret versjon</strong> eller <strong>Avbryt</strong>. Aldri automatisk tap av kladd. Under brygging er templaten låst.</td>
+<td>B02, S01–S02</td>
+</tr>
+<tr class="even">
+<td>A1 · timere</td>
+<td>Ingen fast grense på 15 i ny modell. Redigering på stor skjerm, alle aktive målinger lesbare også på mobil. Grenser for importressurser er et annet spørsmål.</td>
+<td>T04, U02, U05</td>
+</tr>
+<tr class="odd">
+<td>A2 og A3 · bekreftelse</td>
+<td>Én knapp bekrefter det neste åpne manuelle punktet, også før tiden. Ingen ekstra dialog og ikke fritt valg. Knappen viser hvilket punkt dette er. Kommentar kan ha annet mål.</td>
+<td>P03, U05</td>
+</tr>
+<tr class="even">
+<td>Dobbelttrykk</td>
+<td>Samme knapp sperres i 2 000 ms. Dobbelttrykk vises som ignorert. En ny nettverkssending av samme handling gir ikke ny loggrad.</td>
+<td>K02, K03, K05</td>
+</tr>
+<tr class="odd">
+<td>A4 · slutt</td>
+<td>Arkiver automatisk. Tilby rapport ved avslutning og fra historikk. Rapportfeil kan prøves igjen. Ny bryggedag åpner startbildet, aldri teknisk sletting.</td>
+<td>S07–S09, R01</td>
+</tr>
+<tr class="even">
+<td>Lagring</td>
+<td>Én lokal SQLite-database inkluderer templates, journaler, rapporter og drift. Filer er for utveksling og backup. Administrasjon skal kunne skje uten SQL-kunnskap.</td>
+<td>J08–J10, M01–M10</td>
+</tr>
+<tr class="odd">
+<td>Normalisering</td>
+<td>Publisert plan er uforanderlig. Flere brygg kan bruke den samme revisjonen. Ingen innpakkede strukturer i felt. Skjul fra biblioteket uten å miste bryggehistorikk.</td>
+<td>S02, J11–J13, K06, M01</td>
+</tr>
+<tr class="even">
+<td>Sikkerhetskopi og tilbakeføring</td>
+<td>Bare mellom brygg. Pause teller som aktiv brygging. En godkjent kopi erstatter hele lageret slik det var på kopitidspunktet. Start er sperret til kontrollen er ferdig.</td>
+<td>M06, M07, M11</td>
+</tr>
+<tr class="odd">
+<td>Rapportarkiv</td>
+<td>Bevar ferdig HTML i databasen. Vis eller last ned direkte fra raden. Ny gjengivelse fra historikk erstatter ikke originalen.</td>
+<td>R01, R06, R09</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part2-prosedyrer-og-foto--ap31">Prosedyrer og foto · AP3.1</h2>
+<ul>
+<li>Vedlegg kan knyttes til hele templaten, en fase eller et enkelt fasepunkt. De kan gjenbrukes på tvers av templates med eksplisitt revisjon. Å åpne dem krever ikke bekreftelse og flytter ikke prosessen.</li>
+<li>Lokale bilder, videoer og PDF-er lagres i samme SQLite-database. Eksterne HTTPS-adresser kan supplere, men aldri erstatte en nødvendig lokal instruks.</li>
+<li>Kamera eller bildevalg på en fasepunktkommentar dokumenterer det faktiske brygget. Private bilder tilhører sesjonen og deles ikke med prosedyrebiblioteket.</li>
+<li>Femte ark for koblinger og separat ZIP-eksport av komplette planer og brygg. Vanlig HTML leveres fortsatt separat. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15</a>, V01–V08 og J15–J16.</li>
+</ul>
+<p>Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">testplanen</a> for prøvene. De fire tidligere åpne kilderadene er vurdert på nytt i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">revisjonen</a>. Klassifiseringen beskriver hvordan vi behandler historikken, ikke at krav er testet.</p>
+<h2 id="part2-dokumentasjon-og-kontroll--ap4a">Dokumentasjon og kontroll · AP4a</h2>
+<p>Avtalt arbeid: tydelig kildeansvar, maskinlesbar feltflyt, regler for fravær, kontroller med forventninger og automatisert verifikasjon før bygging. <a href="#part1">D16</a> skiller det som kan prøves nå fra det som krever fungerende kode. De konkrete kontrollene og nye akseptansekriteriene er forslag. Det er ikke gitt klarsignal til P1.</p>
+<h2 id="part2-ap4b-1--hva-eieren-må-ta-stilling-til">AP4b-1 · hva eieren må ta stilling til</h2>
+<p>Dette er et samlet <strong>forslag</strong>, ikke nye eierbeslutninger. Før P1a: godta eller endre første kolonne. Senere valg skal ikke blokkere den isolerte prøven.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Forslag for P1a</th>
+<th>Utsettes til</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#part5">Én sammenhengende prøve</a> med motor, lager og et enkelt panel. To samtidige administratorforbindelser. Ingen automatisk tilgang for ordinær HA-bruker.</td>
+<td>P1b: egen tillatelse til installasjon og eventuell publisering, faktisk versjonspar og retrettprøve etter <a href="#part4">D08</a>. P4: øvrige roller og skjermoppsett.</td>
+</tr>
+<tr class="even">
+<td><a href="#part3">D05</a>: Kladd knyttes til forbindelse og template. Under pause: notat, fortsett og bekreftet slutt. Fortsett før punktbekreftelse. Ingen dialog ved tidlig bekreftelse.</td>
+<td>P2: tilbake og nødavslutning. P5: rapport under pause og ferdig HTML. P1 bestiller sluttrapporten ved avslutning.</td>
+</tr>
+<tr class="odd">
+<td><a href="#part8">D17</a>: Sperr som angitt i katalogen. Bare avgrenset rapportavvik og lavplassvarsel er rene varsler. Prøv sperrene på syntetiske data.</td>
+<td>P2: <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">administrasjon og tilbakeføring</a>, prøve av store medier. P5: manuell rapportopprydding, forslag 100, ingen automatisk sletting.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D07.md">D07</a>: Prøv import av 1.0 til foreslått modell 2.1, lagring og én feltendring. Ingen avhengighet av Excel i P1.</td>
+<td>P3: Excel, utveksling og revisjonshistorikk. P4: stor editor. Antall faner er ikke et funksjonskrav.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Et ja til P1a betyr <strong>isolert bygging og prøving</strong>. Det er ikke godkjenning av P1b, en release eller produksjonsbruk.</p>
+</section>
+<section id="part3"><h1 id="part3-d05--sesjon-lagring-og-gjenoppretting">D05 – Sesjon, lagring og gjenoppretting</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · AP4b-1 · kritisk detaljdesign · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">SQLite og vedlikehold</a></p>
+<h2 id="part3-en-vanlig-omstart">En vanlig omstart</h2>
+<p>Eksempel basert på nedtelling, ikke påstått målt stopptid: Innmesk har 7:43 igjen til et punkt. Etter 126 s nedetid er det 5:37 igjen. Tilsvarende under pause gir fortsatt 7:43. En timer som uttrykkelig går under pause får likevel 126 s ekstra. 12:42:01 til 12:45:07 i en knappelogg måler ikke containerens nedetid.</p>
+<p>Forslag til rapportlinje: <strong>Gjenopprettet · Innmesk (forsøk 2) · 09:23 inn i fasen · Fyll meskevann om 05:37</strong>. Samme journalgrunnlag brukes i panel og rapport. Avvik = nå minus justert frist, her −337 000 ms. Ingen kjent frist er ikke null sekunder: bruk eksplisitt null og «Ingen fasepunkt». Vis neste uavklarte punkt, ellers siste relevante punkt. Under en åpen pause beregnes justert frist med pause hittil: ved omstart er fristen fortsatt 463 000 ms frem i tid, ikke 337 000. Ikke lagre denne forskyvningen en gang til ved Fortsett. Under pause etterregistreres ingen nye prosessforfall. Ved forfall i aktiv nedetid journalføres planlagt og observert tid hver for seg.</p>
+<h2 id="part3-tilstand-og-gyldige-valg">Tilstand og gyldige valg</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Nå</th>
+<th>Handling / vilkår</th>
+<th>Etter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingen aktiv (idle)</td>
+<td>Start med valgt, kontrollert revisjon</td>
+<td>Første aktive fase, forsøk 1. Vurder også frist 0</td>
+</tr>
+<tr class="even">
+<td>running</td>
+<td>Forfalt ubekreftet manuelt punkt</td>
+<td>waiting_event, også hvis fasen er over tid</td>
+</tr>
+<tr class="odd">
+<td>running</td>
+<td>Fasevarighet passert uten ventende punkt</td>
+<td>waiting_confirmation, aldri automatisk fasebytte</td>
+</tr>
+<tr class="even">
+<td>running, waiting_event, waiting_confirmation</td>
+<td>Bekreft neste manuelle punkt, også før forfall, uten dialog</td>
+<td>Revurder flere forfall, deretter faseslutt, ellers running</td>
+</tr>
+<tr class="odd">
+<td>running, waiting_event, waiting_confirmation</td>
+<td>Pause</td>
+<td>paused. Én åpen pause med starttid</td>
+</tr>
+<tr class="even">
+<td>paused</td>
+<td>Fortsett</td>
+<td>Lukk pausen én gang. Beregn forfall og status på nytt</td>
+</tr>
+<tr class="odd">
+<td>Operativ, ikke paused</td>
+<td>Neste / Tilbake</td>
+<td>Registrer uferdige punkt, lukk forsøk, opprett nytt eller completed</td>
+</tr>
+<tr class="even">
+<td>Alle aktive</td>
+<td>Kommentar eller rapport</td>
+<td>Uendret progresjon. Bare gyldig punkt i aktuelt forsøk for notat</td>
+</tr>
+<tr class="odd">
+<td>Alle aktive</td>
+<td>Bekreftet avslutning</td>
+<td>ended. Lukk pause og forsøk, stans målingene</td>
+</tr>
+<tr class="even">
+<td>Driftsblokkering</td>
+<td>Kun kjent sesjon og verifisert mulig nødavslutning</td>
+<td>unfinished, ellers blokkert med opprinnelig grunnlag</td>
+</tr>
+<tr class="odd">
+<td>completed / ended / unfinished</td>
+<td>Åpne arkiv, rapport fra gyldig historikk, eller nytt startbilde</td>
+<td>Historiske data endres ikke. Ny ID først ved ny start</td>
+</tr>
+</tbody>
+</table></div>
+<p>«Blokkert» er en driftsstatus, ikke en omskriving av sesjonens siste gyldige status. En rapportfeil alene blokkerer ikke brygging. Ingen ny start når tidligere aktiv sesjon ikke kan avklares. Lang inaktivitet avslutter ikke et brygg.</p>
+<h2 id="part3-før-start">Før start</h2>
+<p>Ulagret kladd («dirty») i startende editor krever aktivt valg. Lagre og start sender først Bibliotek, avventer varig kvittering og bruker den nye revisjonen ved Start. Forkast og start med lagret versjon henter og kontrollerer den viste revisjonen. Ved konflikt vis begge versjoner før forkasting. Avbryt sender ingen melding og beholder kladden. Ved feil før vellykket lagring: behold utkastet. Ved separat startfeil etter vellykket lagring: vis at revisjonen ble lagret, men at brygget ikke startet.</p>
+<p>Klientens draft_choice forklarer valget; det er ikke et bevis på at alle klienter er rene. Tjeneren sperrer ved kjent uavklart utkast for valgt template og ved endret revisjon. En frakoblet, usendt kladd i en annen nettleser kan den ikke vite om. Denne bevares lokalt og kan aldri endre aktiv plan ved ny tilkobling. I <a href="#part5">P1</a> må klienten få bekreftet dirty=true før den åpner for første endring. Markøren er per tilkobling og template, med revisjonen utkastet bygger på. En eldre registrert kladd sperrer også. Ingen utløp på grunn av stillhet. Bare samme tilkobling kan fjerne sin markør ved bekreftet forkast eller etter vellykket lagring. Ved frakobling fjernes dens markører. Et lokalt utkast holdes i åpent panel, uten løfte om varighet ved lukking. Ved gjenoppkobling: nytt håndtrykk, fullbilde og sjekk base mot siste revisjon. Registrer kladden på nytt før videre redigering. Ved konflikt: vis forskjell og krev aktivt valg. Har noen startet, blir kladden kun lesbar og kan ikke påvirke planen.</p>
+<p>Kladd, publisering og start ordnes i samme kø. Har A registrert først, blokkeres også B med draft_choice=clean. Har B startet først, avvises både registrering og lagring fra A. Hvis A lagrer og B endrer før A starter, avvises A sin gamle revisjon. Det er to forskjellige operasjoner og ID-er.</p>
+<h2 id="part3-fra-trykk-til-kvittering">Fra trykk til kvittering</h2>
+<ol type="1">
+<li>Kontroller HA-tilgang, versjon og format. Knyt operatøridentitet til autentisert kontekst, aldri til en fritekst fra klienten. Ingen deling av persondata i rapporten.</li>
+<li>Serialiser endringer. Start krever samme eksklusive reservasjon som sikkerhetskopi og tilbakeføring, også mens databasen er lukket. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a>. Slå først opp request_id bundet til operatør og innhold. Returner opprinnelig Svar med replayed=true ved gjentakelse, ingen ny effekt eller loggrad. Ved endret innhold eller operatør: avvis uten å røpe opprinnelig resultat. Ny ID betyr nytt fysisk trykk, ikke automatisk tillatelse.</li>
+<li>Kontroller K05, deretter forventet revisjon, sesjon, fase, forsøk og mål. Ved confirm godtas bare det første åpne manuelle punktet fra gjeldende plan; forventet point_id må stemme. Tidspunktet avgjør avviket. Det kreves aldri en ekstra dialog ved punktbekreftelse. Avvis feil livsløp, feil mål og manglende påkrevd bekreftelse ved andre handlinger. Bytt aldri stille til neste punkt.</li>
+<li>Beregn hendelser med ett klokkeutvalg. Lagre sammenhengende seq fra 1, ny revisjon per transaksjon, resultat, ved start kobling til publisert templaterevisjon og ved slutt bestilling av sluttrapport i én transaksjon. Uttalt invariant: høyst én ulukket sesjon, også ved konkurrerende start. Nye handlinger kan ikke publiseres fra en ventende skrivekø.</li>
+<li>Først etter commit: svar, ny Visning, avgrensede sensorer og oppstart av bestilt rapportarbeid. Ved uviss commit leses nøkkelen på nytt. Rapportjobben identifiseres med sesjon og sluttsekvens; ny prøve kan ikke flytte pekeren til en annen sesjon.</li>
+<li>Uautorisert, uleselig, ukjent eller feilformatert melding avvises før journal og sperre. En faktisk avvist eller ignorert knapp for samme åpne sesjon føres med utfall, uten endret progresjon. Audit alene gir ny sekvens og revisjon, aldri et annet punktresultat. Ikke logg mål fra en annen sesjon i denne journalen. Preflight før opprettet sesjon og mislykkede skriv hører til driftens egen diagnostikk. Ved utilgjengelig lager skal vi si at journalføring ikke kunne bekreftes. Ikke lov varig feillogg på uleselig disk.</li>
+</ol>
+<h3 id="part3-avstemming-ved-brudd--transaksjoner-i-d14d">Avstemming ved brudd · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">transaksjoner i D14d</a></h3>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Skrivegrense</th>
+<th>Før COMMIT / sikker tilbakerulling</th>
+<th>Etter COMMIT / svar tapt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Publisering</td>
+<td>Bevar kladd og forrige revisjon. Ingen halv plan.</td>
+<td>Slå opp kvitteringen og åpne akkurat den lagrede revisjonen før nytt startvalg.</td>
+</tr>
+<tr class="even">
+<td>Start</td>
+<td>Ingen ny sesjon, slipp reservasjon når inaktivitet er bevist.</td>
+<td>Vis samme sesjon, første forsøk og revisjon. Start aldri på nytt automatisk.</td>
+</tr>
+<tr class="odd">
+<td>Hendelse</td>
+<td>Ikke publiser delresultat, heller ikke ved feil mellom detaljrad og hendelse.</td>
+<td>Les kvittering og ny visning. Ingen gjentatt kommentar, bekreftelse eller pause.</td>
+</tr>
+<tr class="even">
+<td>Avslutning</td>
+<td>Ingen delvis slutt. Ved sikker tilbakerulling er tidligere sesjon fortsatt aktiv.</td>
+<td>Les journal og samme pending-jobb. Knapp før terminal hendelse. Ingen ny handling på lukket sesjon.</td>
+</tr>
+<tr class="odd">
+<td>Gjenoppstart uten knapp</td>
+<td>Ingen delvis etterregistrering. Sperr bruk til entydig gjenlesing.</td>
+<td>Sjekk oppstarts-ID og sekvens før ny behandling, ikke request_id.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ved usikker COMMIT sperres nye skriv. Åpne kjent lager på nytt, avstem kvittering, journal og mål. Gjenbruk krever samme HA-bruker, operasjon og identisk innhold; sammenlign før kladd, knappesperre og revisjon. Fravær av svar eller et mislykket oppslag er ikke bevis på tilbakerulling. Kan resultatet ikke fastslås, vis «Uavklart», behold sperren og undersøk kopi. Ikke vis feil som vellykket lagring. Ved brudd i overføring se <a href="#part4">D08</a>.</p>
+<p>Ved Neste kontrollerer tjeneren om det finnes uferdige punkter i vist forsøk. I så fall kreves confirmed=true med uendret mål og revisjon. Avbrutt dialog sender ingenting. Ved ordinær bekreftelse, kommentar, pause og fortsett er confirmed=false. Bekreftet slutt krever true også under pause.</p>
+<h2 id="part3-samme-knapp-eller-samme-melding">Samme knapp eller samme melding?</h2>
+<ul>
+<li>Bruk monoton mottakstid i motoren. Logisk knapp er handlingsnavnet på tvers av klienter, uavhengig av mål, ny revisjon eller forespørsels-ID. Ikke bruk punkt-ID i sperren. Beregn fra siste trykk som slapp gjennom filteret, også når det senere ble avvist. Sperren gjelder per betjeningsknapp i bryggingen, ikke som én global pause.</li>
+<li>Første Bekreft ved 0 ms gjelder A. Ved 65 ms er B kanskje allerede vist. Andre trykk er likevel <strong>Ignorert dobbelttrykk</strong> (result=ignored, replayed=false). Kommentarknapp ved 88 ms behandles normalt. Bekreft ved 1 999 ms ignoreres, ved 2 000 ms prøves det viste målet på nytt. Ignorerte trykk forlenger ikke vinduet. Neste fase har eget tilsvarende vern.</li>
+<li>Journalfør fysisk dobbelttrykk som operator_action med outcome=ignored, men uten nytt punktresultat eller fasehopp. Inkluder raden i knappelogg. Dersom ingen åpen journal kan motta trykket, bruk driftsmeldinger. Ingen endring av en lukket journal. Etter omstart beskytter varig ID-kontroll og mål/revisjon; ikke sammenlign klokkeverdier fra ulike prosesser.</li>
+</ul>
+<h2 id="part3-kommentar-med-foto">Kommentar med foto</h2>
+<p>Åpning av en prosedyre er ren lesing. Ved lagring av en kommentar med bilder gjelder samme mål- og dobbelttrykkontroll som ved vanlig kommentar. Oppslag på varig forespørsels-ID kommer før kontroll av en allerede brukt opplasting. Avvis bytte av fase, forsøk eller punkt under fotografering. Notat, bilder, koblinger, journal og svar lagres som én enhet. Etter omstart vises lagrede bilder fra riktig forsøk, aldri et kamera- eller opplastingsutkast. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15</a>.</p>
+<h2 id="part3-ved-oppstart">Ved oppstart</h2>
+<p>Les lager og dataversjon uten å opprette et tomt erstatningslager ved feil. Kontroller start, identitet, skjema, sekvens, gyldige overganger og maksimalt én aktiv sesjon. Visningen open_sessions finner sesjoner uten en gyldig siste sluttmarkør. En tom journal innebærer uavklart aktivitet, ikke ledig kapasitet. Les planen via sessions.rev_key. Gjenbygg bare ved entydig journal; sett sperre ved konflikt. Aldri slett defekte rader automatisk.</p>
+<p>Gjenles med opprinnelige hendelsestider, <strong>uten</strong> live-bivirkninger. Beregn så forfalte automatiske punkt i tidsorden med nøkkel (sesjon, fase, forsøk, punkt). Behold manuelle punkt, ikke gå videre. Skriv etterregistreringer og én state_restored per (sesjon, oppstart) atomisk. Oppdater visning etterpå. Reconnect, åpning av historikk og ny gjengivelse av rapport lager ingen restore-hendelse.</p>
+<h2 id="part3-grense-for-detaljnivået">Grense for detaljnivået</h2>
+<p>D06 validerer struktur, ikke hele forløpet. Kommandovakt må sammenholde rettigheter og faktisk revisjon. Motor må kontrollere ID-er mot valgt forsøk. Lager må kontrollere sekvens, unikhet og gyldige overganger. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a> definerer lagringsgrensene. Konkrete tidsgrenser, nedkobling og feilinjeksjon verifiseres separat før første integrasjonstest.</p>
+</section>
+<section id="part4"><h1 id="part4-d08--grensesnitt-mot-home-assistant">D08 – Grensesnitt mot Home Assistant</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · forslag, ingen registrerte entiteter eller endepunkter</p>
+<p><strong>Les først <a href="#part5">D08a – operasjonene i P1</a>.</strong> Det er den presise avgrensningen. Oversikten nedenfor gjelder også senere byggetrinn, ikke en liste over aktiverte tjenester.</p>
+<p>Foreslått domene: <code>bryggedagsassistent</code> (repositoryet heter ha-brewday). Lås én gang før installasjon. Ett konfigurasjonsoppsett, ett panel i sidefeltet og én logisk enhet. Konfigurasjonsflyt skal håndtere installasjon, avbrudd og dobbeltoppsett uten manuelle YAML-steg.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Grense</th>
+<th>Foreslått operasjon</th>
+<th>Data i D06</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Panel → adapter</td>
+<td>start / command</td>
+<td>Start → Startresultat, Kommando → Svar. Feil ved avvisning før behandling</td>
+</tr>
+<tr class="even">
+<td>Bibliotek</td>
+<td>save / create / duplicate / import</td>
+<td>Bibliotek → Svar. Import går først gjennom formatadapter</td>
+</tr>
+<tr class="odd">
+<td>Mediebibliotek</td>
+<td>vis, last opp, bruk eller lag ny revisjon</td>
+<td>Medievalg → Svar, Feil og oppslag av Medieoriginal. Medierad gir Mediebruk for delte revisjoner. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15</a></td>
+</tr>
+<tr class="even">
+<td>Vedlegg</td>
+<td>åpne ved behov / legg ved foto</td>
+<td>Vedlegg → autorisert lesing, eller Fotovalg i Kommando ved note. Ingen originale byte i WebSocket-meldinger</td>
+</tr>
+<tr class="odd">
+<td>Rapporter</td>
+<td>bestill og les status</td>
+<td>Rapportvalg → Svar, Sluttvisning, Rapport</td>
+</tr>
+<tr class="even">
+<td>Dataadministrasjon</td>
+<td>forhåndsvis, utfør og kontroller</td>
+<td>Vedlikehold → Tiltaksplan, Funn og Svar eller Feil. Også enkeltsletting, ingen annen slettevei</td>
+</tr>
+<tr class="odd">
+<td>Utveksling</td>
+<td>last opp privat, eksporter, hent kopi</td>
+<td>Overføring → autorisert nedlasting. Driftsport må gi enerett og bekrefte inaktivitet ved kopi og tilbakeføring. Filadapter validerer Utveksling, Mediepakke, Kopimanifest eller enkeltplan før endring</td>
+</tr>
+<tr class="even">
+<td>Teknisk</td>
+<td>les status og driftsmeldinger</td>
+<td>Lagerstatus, Kontroll og Driftsmelding. Administrator for data og vedlikehold</td>
+</tr>
+<tr class="odd">
+<td>Klienttilkobling</td>
+<td>subscribe og ny tilkobling</td>
+<td>Full Visning ved aktiv sesjon + Kontroll, ellers startbilde eller valgt historikk</td>
+</tr>
+<tr class="even">
+<td>Lesing</td>
+<td>Åpne bibliotek, historikk og rapport</td>
+<td>Lagret Template, Arkiv og Rapport. Filinnhold kun gjennom autorisert lesing</td>
+</tr>
+<tr class="odd">
+<td>Automasjoner</td>
+<td>Bare lesing</td>
+<td>Sensor fra sist bekreftede revisjon. Ingen direkte motorstyring</td>
+</tr>
+</tbody>
+</table></div>
+<p>Plan: registrerte WebSocket-kommandoer med domeneprefiks for interaktiv trafikk. Egen adgangskontroll for filoverføring og rapporter; ikke server privat data fra offentlig webkatalog. Ingen klient skal sende en absolutt filsti. Hendelsesbasert oppdatering og ny full revisjon etter brudd. Nettleseren kan animere nedtelling fra motorens tid, men kan aldri utløse hendelser lokalt.</p>
+<p><strong>Fem foreslåtte verdier</strong> i D06 Sensor: aktiv, status, fasenummer, neste frist og ventende bekreftelse. Aktiv og ventende er boolske. Et kjent idle gir false og null for manglende fase eller tidspunkt. Uleselig grunnlag gir utilgjengelig, ikke grønt lys. Entitetsnavn kan endres av brukeren; stabil intern unik ID må ikke avhenge av navnet. Vurder faktisk automasjonsbehov før alle opprettes.</p>
+<p><strong>For funksjoner etter P1 må følgende lukkes før bygging:</strong> autorisasjon per bruker og leser, panelregistrering og avregistrering, handshake med API-versjon, nøyaktige oppslag, filstrøm og grenseverdier, abonnementsavslutning og regler for utilgjengelighet. Se også <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14 om operatørbinding, plan og gjenkontroll</a>. Første forslag er administrator for endringer og privat innhold frem til en eksplisitt tilgangsmodell er prøvd. Ingen rettigheter gis av knappesynlighet.</p>
+<p><strong>Utprøving på samme HA:</strong> Ta verifiserbar kopi av konfigurasjon og data uten aktiv brygging. Noter eksisterende entiteter og lagringsstier. Bruk utelukkende syntetiske sesjoner, eget domene og privat lager utenfor custom_components, www og gammel Node-RED-katalog. Test deaktivere → gjenoppta → fjerne og kontrollere gammel løsning. Ikke test diskfull, korrupsjon eller prosessdrap på verten. Før første oppdatering må tilbakeføring av både kode og konsistent databasekopi være demonstrert. Ikke anta at HACS sperrer oppdatering under brygging.</p>
+<h2 id="part4-p1a--tilkobling-og-feil">P1a · tilkobling og feil</h2>
+<ol type="1">
+<li>Last ett konfigurasjonsoppsett. Registrer kun panelmodulen som statisk ressurs, med versjon i URL. Bruk panel_custom.async_register_panel med module_url og require_admin. Registrer WebSocket-typene én gang per HA-prosess. Slå opp aktivt oppsett ved hvert kall. Ved deaktivering: stans nye kall og tidskilder, fullfør eller avstem pågående transaksjon, fjern panel og abonnement, lukk lager. Gjenværende rutere skal svare unavailable. Ny lasting må ikke duplisere registreringer. Fjerning av oppsett skal ikke slette privat lager.</li>
+<li>Panelet bruker HAs autentiserte forbindelse. Tjeneren kontrollerer HA-administrator ved <strong>hvert</strong> kall og før utsending av private oppdateringer. Ved tapt tilgang: stans strømmen og tøm privat visning. Ingen data til ordinære brukere i P1. Innlesing og skriverett kan deles senere. Bekreft aktør fra HA, aldri fra meldingen.</li>
+<li>WebSocket: HA-feltene id og type, i tillegg payload med eksakt innhold fra <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> når inn er angitt i D08a. Ikke send payload ved «–». id er kun transportkorrelasjon, aldri request_id. Først hello med faktisk innlastet panelversjon. Ved avvik: kun Håndtrykk med compatible=false og oppfordring om omlasting. Ingen øvrige operasjoner før godkjent nytt håndtrykk. Rettigheter og versjon kontrolleres også ved nytt forsøk med gammel ID.</li>
+<li>Vanlig HA-resultat inneholder utmodellen, ikke rå SQL. Ved subscribe: bekreft registrering, deretter full Oppdatering som hendelse med samme abonnements-ID. Registrer og fang første bilde i samme ordnede kø. Hvert bilde har ny stream_seq; sesjonsrevisjon endres bare ved lagret endring. Ved gap, eldre bilde eller brudd: stans betjening, kast den gamle strømmen og hent nytt fullbilde. Frigi abonnement og kladdmarkører ved brudd. Ingen automatisk gjentakelse av knapper. Ikke kjør full integritetskontroll ved hvert bilde: vis tidsstemplet siste inspect. Vis aktive driftsmeldinger og siste avsluttede avvik per kilde. Ved endret aktivitet må SC-07 og port oppdateres sammen; ukjent grunnlag vises som uavklart, aldri ledig.</li>
+<li>HTTP-import følger egen autorisert HA-rute i D08a. HA Bearer i Authorization, aldri URL. Kontroller admin, API i sti og pakkeversjon i X-Panel-Version separat fra WebSocket. Krev application/json, UTF-8, maks 5 MiB faktisk lest, ingen komprimering, doble nøkler eller flere dokumenter. Valider etter <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D07.md">D07</a>. Originalfil og avvik beholdes lokalt som ikke-startbar kladd ved feil, ingen ugyldig Template sendes ut. Gyldig forhåndsvisning gir ikke lagringstillatelse. Valider hele kandidaten på nytt ved publish.</li>
+<li>Før behandling: HA-transportfeil ved manglende autentisering eller ugyldig transport. For avviste domenekall før skriving: Feil som resultat, eller HTTP Feil med 400 invalid, 403 forbidden, 409 conflict/version, 413 limit eller 503 unavailable/storage/corrupt. Ingen private detaljer ved tilgangsfeil. Etter behandling: Svar med eget error-felt. Startresultat har receipt og aktuell startkontroll, null ved ren gjentakelse eller avvisning før reservasjon. Grønt forarbeid med senere skrivefeil er <strong>ikke</strong> vellykket start. Ikke bruk kontrollsvaret som en tillatelse.</li>
+<li>Ved tapt svar: nytt håndtrykk, eget receipt-oppslag og ny lesing som i <a href="#part3">D05</a>. Ved treff returneres Svar med replayed=true. Ukjent eller fremmed nøkkel gir samme nøytrale conflict uten data. Uavklart lagring gir unavailable. Skill vedvarende ID-kontroll fra fysisk dobbelttrykk. Ingen knappetrykk ved reconnect.</li>
+</ol>
+<h2 id="part4-p1b--installasjon-og-retrett-på-eierens-ha">P1b · installasjon og retrett på eierens HA</h2>
+<p>Prøvemål, <strong>ikke</strong> verifisert minimum eller påstand om installert versjon: <a href="https://www.home-assistant.io/changelogs/core-2026.11/">HA Core 2026.11.2</a> og <a href="https://github.com/hacs/integration/releases/tag/2.0.5">HACS 2.0.5</a>. Les faktiske versjoner, installasjonstype og ledig plass først. Ved avvik: oppdater prøvemål og gjenta P1a for den aktuelle kombinasjonen. Ikke nedgrader HA eller opprett ny HA-instans for å passe planen.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Trinn</th>
+<th>Handling</th>
+<th>Fortsett bare når</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forberedelse</td>
+<td>Kontroller domene og panelsti mot faktisk installasjon. Loggfør gammel status, kode og konfigurasjon. Prøv retur på isolert kopi. Ta verifisert kopi når begge løsninger er inaktive.</td>
+<td>Ingen kollisjon, prøvd retrett og egen tillatelse til målmiljøet.</td>
+</tr>
+<tr class="even">
+<td>Pakke</td>
+<td>Ett custom_components/bryggedagsassistent med panel, config_flow, oversettelser, brand/icon.png og manifest.json med domain, name, version, config_flow, codeowners, issue_tracker og documentation. hacs.json i roten, name og hide_default_branch=true.</td>
+<td>Valider utpakket innhold og samsvar mellom tagg, manifest og panel. Full dokumentpakke separat fra installert modul. Ingen privat database i pakken.</td>
+</tr>
+<tr class="odd">
+<td>A → B</td>
+<td>Etter separat godkjenning av publisering: to identifiserbare prøveutgivelser. Legg til offentlig repo som egendefinert integrasjon i HACS, installer A, avtal omstart, legg til ett oppsett. Kjør syntetisk forløp. Avslutt før oppdatering.</td>
+<td>Ingen dobbeltregistrering. Kontroller A-kopi med lukket inaktivt lager. Oppdater til B, avtal omstart og sammenlign historikk, revisjoner og kontroll. Gammelt panel skal sperres.</td>
+</tr>
+<tr class="even">
+<td>Retur til A</td>
+<td>Stans ved avvik. Ikke bytt kode eller data mens aktivitet er uavklart. Etter kontrollert stans og bekreftet inaktivitet: bevar B separat, legg tilbake A-kode med tilhørende A-kopi, start avtalt og kjør kontroll.</td>
+<td>Samme A-versjoner, datagrunnlag, journal og kontrollresultat. Ved førsteinstallasjon uten A: deaktiver og fjern nytt oppsett og modul, bevar data separat. Kontroller gammel løsning i begge tilfeller.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Her testes retur av et kjent, lukket prøvelager. Dette er ikke bevis for den komplette brukerfunksjonen for tilbakeføring i P2. Ingen oppdatering, publisering eller omstart er utført i AP4b.</p>
+<h3 id="part4-teknisk-grunnlag-kontrollert-15122026">Teknisk grunnlag, kontrollert 15.12.2026</h3>
+<ul>
+<li><a href="https://www.hacs.xyz/docs/publish/start/">HACS-pakkeregler</a>, <a href="https://www.hacs.xyz/docs/faq/custom_repositories/">egendefinert repository</a> og <a href="https://contributors.home-assistant.io/frontend/extending/websocket-api/">WebSocket-kommandoer og tilgang</a>.</li>
+<li><a href="https://www.hacs.xyz/docs/publish/integration/">HACS-struktur</a>: samle kjørbar integrasjon og panel under én integrasjonsmappe. Dokumentasjon og testverktøy holdes utenfor den installerte koden.</li>
+<li><a href="https://contributors.home-assistant.io/core/integrations/config-flow/">Konfigurasjonsflyt</a>, <a href="https://contributors.home-assistant.io/frontend/custom-ui/panel/">panel</a> og <a href="https://contributors.home-assistant.io/core/internals/websocket-api/">WebSocket</a> er utgangspunkt for prototypen. Disse lenkene er ikke bevis for at en bestemt versjonskombinasjon fungerer.</li>
+<li><a href="https://contributors.home-assistant.io/core/internals/blocking-operations/">Blokkerende operasjoner</a>: legg hele lagringsoperasjonen og tung behandling utenfor HA-hovedsløyfen. Bruk kontrollert kø og én skriveeier.</li>
+</ul>
+</section>
+<section id="part5"><h1 id="part5-d08a--første-prøvebrygg-omfang-og-meldinger">D08a – Første prøvebrygg: omfang og meldinger</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4b-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/p1.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p><a href="#part4">D08 tilgang og retur</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06 felter</a> · <a href="#part3">D05 tilstand</a> · <a href="#part6">Prøveforløp</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10 akseptanse</a></p>
+<p><strong>67 av 106 krav</strong> har første delprøve her. Ingen av dem er godkjent. Hver V-ID har samme krav-ID etter bindestreken. En prøve av en del er ikke sluttakseptanse.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Område</th>
+<th>Hovedprøver fra D10</th>
+<th>Første del</th>
+<th>Gjenstår</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pakke og tilgang</td>
+<td>V-A01 V-A02 V-A04 V-A05 V-A06 V-A07 V-A08</td>
+<td>P1a: identifiser, avvis feil klient, prøv I/O. P1b med eier: installer, oppdater og gå tilbake.</td>
+<td>P2–P5: migrering, Excel, mediefiler, rapporter og øvrige roller.</td>
+</tr>
+<tr class="even">
+<td>Import og kladd</td>
+<td>V-B01 V-B02 V-B03 V-B04 V-B05 V-B06 V-B07 V-B08 V-B09</td>
+<td>Les 1.0, kontroller hele 2.1-kandidaten, publiser, åpne og endre varighet. Prøv 150 → 42, avbryt, forkast og konflikt.</td>
+<td>P3–P4: ny, duplisering, flytting, store planer, alle editorfelt og Excel.</td>
+</tr>
+<tr class="odd">
+<td>Operatør</td>
+<td>V-U01 V-U02 V-U03 V-U05 V-U07</td>
+<td>Startbilde, aktiv fase med punkt, notat, slutt og ny åpning. To paneler viser samme revisjon.</td>
+<td>P4–P5: full betjening, skjermmatrise, arkiv og nedlasting.</td>
+</tr>
+<tr class="even">
+<td>Tid og hendelser</td>
+<td>V-S01 V-S02 V-S03 V-S04 V-S05 V-S07 V-S08 V-S10 V-P01 V-P02 V-P03 V-P04 V-T01 V-T02 V-T03 V-T04</td>
+<td>Start, neste, kommentar, tidlig bekreftelse, pause, fortsett, avslutt og fullfør. Bevar alle IPL-ankre og mål pauseparet. Bestill sluttrapport én gang.</td>
+<td>P2: alle ankre, retur, nødavslutning og tidsgrenser. P3: skalering. P5: rapport i pause og ferdig HTML.</td>
+</tr>
+<tr class="odd">
+<td>Journal og feil</td>
+<td>V-J01 V-J02 V-J03 V-J04 V-J05 V-J06 V-J07 V-J08 V-J09 V-J11 V-J12 V-J13 V-J14 V-J17 V-M11</td>
+<td>Kontroller struktur, sekvens, kvittering, lås og sluttjobb. Omstart med og uten pause. Prøv skrivebrudd og konkurranse isolert.</td>
+<td>P2: full feilmatrise, mediedata og faktisk kopi/retur. P5: kaskader ved sletting.</td>
+</tr>
+<tr class="even">
+<td>Kontroll og kommando</td>
+<td>V-K01 V-K02 V-K03 V-K04 V-K05 V-K06 V-K07 V-H01 V-H02 V-H04</td>
+<td>Sjekk gyldig mål og sperre, avvis ukjent operasjon. Dokumenter feltbruk, avvik og friskmelding per kilde. Prøv alle 13 kontroller.</td>
+<td>P2–P5: samme prøver mot senere moduler og utvidet historikk.</td>
+</tr>
+<tr class="odd">
+<td>Leveranse</td>
+<td>V-L01 V-L02 V-L03 V-L04 V-L05</td>
+<td>Knyt pakke, kilder, genererte sider, prøver og faktiske versjoner til samme revisjon.</td>
+<td>P3: arbeidsbok. Endelig leveranse: kontroller hele dokumentpakken og sporbar utgivelse.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part5-14-operasjoner--api-1">14 operasjoner · API 1</h2>
+<p>Prøvemål: HA Core 2026.11.2 og HACS 2.0.5. Panel → HA-adapter → modul, svar tilbake til panelet. Alle krever HA-admin. Feil: Feil eller det avtalte svarets feilfelt, se D08. - betyr uten nyttelast, [] betyr liste. Kladd returneres uendret som ekko. Hver tilkobling starter med hello.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Type eller HTTP-sti</th>
+<th>Inn</th>
+<th>Ut</th>
+<th>Ved brudd</th>
+<th>Krav</th>
+<th>Vilkår</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bryggedagsassistent/v1/hello</td>
+<td>Klient</td>
+<td>Håndtrykk</td>
+<td>reset</td>
+<td>A04 A08</td>
+<td>Før alt annet. Avvik gir compatible=false. Ingen private data.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/subscribe</td>
+<td>-</td>
+<td>Oppdatering</td>
+<td>reset</td>
+<td>U07 H01 H02</td>
+<td>HA-abonnement. Fullbilde med driftsmeldinger før endringer. Ved hull: nytt abonnement. Ingen historiske kommandoer.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/inspect</td>
+<td>-</td>
+<td>Kontroll</td>
+<td>read</td>
+<td>H01 H04</td>
+<td>Bare lesesettet. Startsettet kjøres kun inne i start.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/plans</td>
+<td>-</td>
+<td>Planrad[]</td>
+<td>read</td>
+<td>B01</td>
+<td>Synlige planer, siste lagrede revisjon per nøkkel.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/plan</td>
+<td>Planvalg</td>
+<td>Templaterevisjon</td>
+<td>read</td>
+<td>B02 B04</td>
+<td>Eksakt revisjon, aldri automatisk erstatning med siste.</td>
+</tr>
+<tr class="even">
+<td>POST /api/bryggedagsassistent/v1/import</td>
+<td>JSON-1.0</td>
+<td>Importutkast</td>
+<td>read</td>
+<td>B09 A06</td>
+<td>Bare HTTP POST. Ingen publisering eller lagret opplasting.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/draft</td>
+<td>Kladd</td>
+<td>Kladd</td>
+<td>reset</td>
+<td>B02</td>
+<td>Svar er bekreftet markør for denne forbindelsen, ikke en lagringskvittering.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/publish</td>
+<td>Bibliotek</td>
+<td>Svar</td>
+<td>write</td>
+<td>B03 B09</td>
+<td>Kun save eller import, gyldig kandidat uten vedlegg. Ingen endring under brygging.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/start</td>
+<td>Start</td>
+<td>Startresultat</td>
+<td>write</td>
+<td>S01 S02 B02</td>
+<td>Valgt lagret revisjon. Kun etter godkjent kontroll i samme reservasjon.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/command</td>
+<td>Kommando</td>
+<td>Svar</td>
+<td>write</td>
+<td>K01 K05 S07</td>
+<td>Bare P1-handlinger, photos må være tom. Ingen tilbake, nødavslutning eller manuell rapportbestilling. Slutt bestiller automatisk.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/receipt</td>
+<td>Kvitteringsvalg</td>
+<td>Svar</td>
+<td>read</td>
+<td>K02</td>
+<td>Søk egen varig kvittering. Ingen ny utførelse.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/archive</td>
+<td>-</td>
+<td>Arkiv[]</td>
+<td>read</td>
+<td>U03 J02</td>
+<td>Klassifiser journalene. Ingen sletting.</td>
+</tr>
+<tr class="odd">
+<td>bryggedagsassistent/v1/history</td>
+<td>Sesjonsvalg</td>
+<td>Hendelse[]</td>
+<td>read</td>
+<td>J02 J04</td>
+<td>Validert journal i sekvensorden for angitt sesjon, ingen replay med sideeffekt.</td>
+</tr>
+<tr class="even">
+<td>bryggedagsassistent/v1/close_status</td>
+<td>Sesjonsvalg</td>
+<td>Sluttvisning</td>
+<td>read</td>
+<td>S08 J13</td>
+<td>Bare lukket sesjon. Ventende jobb er ikke en fil.</td>
+</tr>
+</tbody>
+</table></div>
+<p>P1-handlinger: pause, resume, confirm, next, note, end. Maksimum ved import: 5242880 byte. read: les på nytt. reset: forkast tilkoblingsstatus og registrer på nytt. write: behold forespørsels-ID og avstem med receipt og ny lesing. Ikke gjenta automatisk. Ved avbrutt import må brukeren velge fil på nytt.</p>
+</section>
+<section id="part6"><h1 id="part6-hvordan-forslaget-skal-prøves">Hvordan forslaget skal prøves</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">En prøverad per krav</a></p>
+<p>«Fra P1» betyr at en funksjon begynner der. For eksempel må gjenopptak fungere i P1 selv om kontroll av ferdig HTML venter til P5. Ingen krav markeres ferdig før også senere deler er prøvd. En skjematest sjekker felter, ikke faktisk utfall.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Port</th>
+<th>Forløp</th>
+<th>Nødvendig bevis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1 – gjennomgående forsøk</td>
+<td>HACS og oppdatering, import av IPL, ren og endret template, to klienter, notat, tidlig punkt uten dialog og dobbelttrykk, 7:43 → 5:37, pause og ny omstart, avslutning og deaktivere</td>
+<td>J03–J04 med simulert tid og HA-omstart med målte klokker. Verifiser før/etter i kontrollert test og at gammel løsning er upåvirket.</td>
+</tr>
+<tr class="even">
+<td>P2 – robusthet</td>
+<td>A → B → A, samtidig bekreftelse, forfall i nedetid, timerpar, sen og tapt kvittering, feil ved lagring, sikker reparasjon, avbrutt tilbakeføring og korrupsjon på kopier</td>
+<td>Logg med revisjon, sekvens, riktig forsøk, avvist dobbelteffekt og data før/etter. Dokumentert gjenoppretting av backup.</td>
+</tr>
+<tr class="odd">
+<td>P3 – bibliotek</td>
+<td>Excel → integrasjon → JSON → ny import, også feil ark, ukjent referanse, 40 timere og samlet flytting av historikk</td>
+<td>Sammenlign hele normaliserte modellen. Dokumenter ark, rad, felt og at biblioteket er uendret ved feil.</td>
+</tr>
+<tr class="even">
+<td>P4 – betjening</td>
+<td>Gjennomfør kjerneflyt på telefon, nettbrett og PC, test stor editor, Teknisk og gammel klient</td>
+<td>Operatørens observasjoner og skjermbilder i begge tema, verifiser at én klient aldri svarer på feil forsøk.</td>
+</tr>
+<tr class="odd">
+<td>P5 – rapport</td>
+<td>Gjentatte forsøk, pause, tidsskifte, avbrudd, restart, historikk, rapportfeil og administrativ sletting på testkopier</td>
+<td>Sammenlign tabeller, tidsregel og innhold med hendelsene. En annen journal må ikke endres.</td>
+</tr>
+<tr class="even">
+<td>Før produksjonsvalg</td>
+<td>Ren utpakking, HACS-installasjon og oppdatering, tilbakeføring, langtidsprøve og hel bryggedag</td>
+<td>Versjoner, commit, testresultater, åpen restliste og uttrykkelig beslutning. Ingen automatisk overgang fra gammel løsning.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part6-p1a--isolert-syntetisk-gjennomgang">P1a · isolert, syntetisk gjennomgang</h2>
+<p>Bruk <a href="#part5">D08a</a> som utvalg og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a> som forventning, ikke som beståttliste. Bruk samme lagrede IPL-revisjon gjennom ett forløp. Ved ny variant: start med ny syntetisk sesjon. Ta vare på koblingen mellom request_id, sesjon, revisjon og sekvens; ikke gi flere knapper samme ID.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Prøve</th>
+<th>Provokasjon</th>
+<th>Må kunne observeres</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tilgang og livsløp</td>
+<td>Feil bruker, gammelt panel, brudd og ny tilkobling</td>
+<td>Ingen privat respons eller skriving uten tilgang. Ett nytt fullbilde og ingen ekstra state_restored.</td>
+</tr>
+<tr class="even">
+<td>Plan og kladd</td>
+<td>Import, sjekk 1.0 → 2.1, vis revisjon, endre 150 til 42. La B starte før og etter registrert kladd i A.</td>
+<td>Riktig vinner i begge rekkefølger. Prøv også lagre, forkast, avbryt, foreldet revisjon og tapt lagringssvar. Ingen stille tap.</td>
+</tr>
+<tr class="odd">
+<td>Reserver start</td>
+<td>Konkurrerende klient, simulert kopi, hver SC-rad ute av stand til å svare og skrivefeil etter grønt</td>
+<td>Én eller ingen sesjon. Vis kontrollen fra akkurat dette forsøket. Ved rent varsel: tillat bare hvis alle sperrende kontroller består.</td>
+</tr>
+<tr class="even">
+<td>Operatør</td>
+<td>Kommenter valgt punkt, bekreft neste tidlig, fysisk trykk ved 0/65/1999/2000 ms fra to klienter. Send samme ID på nytt, så med annet innhold.</td>
+<td>Én effekt per godkjent mål. Ikke flytt vinduet på ignorert trykk. Ny fysisk knapp gir egen audit, identisk gjentakelse ingen ny rad.</td>
+</tr>
+<tr class="odd">
+<td>Klokke</td>
+<td>Prøv tidsforløpet nedenfor både med og uten pause. La en måling gå under pause, frys en annen.</td>
+<td>Gjenoppretting med riktig fortegn og forsøk. Tid forskyves én gang. Bekreftelse i pause er sperret i panel og ved direkte kall.</td>
+</tr>
+<tr class="even">
+<td>Brudd og slutt</td>
+<td>Bryt før og etter commit ved publisering, start, notat og avslutning. Fullfør siste fase i én variant, avslutt under pause i en annen.</td>
+<td>Avstem etter <a href="#part3">D05</a>. Ingen gjentatt effekt. Terminal hendelse sist, én pending-jobb per slutt. Åpne historikk uten mutasjon.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Feltbruk:</strong> Følg minst ett normalt og ett avvist tilfelle per P1-operasjon. Knytt produsent, feltsti, mottaker, kodepunkt og prøve til samme versjon. Varier ett felt og påvis endret kontroll, lagret verdi eller visning. Eksempel: endre attempt uten å endre phase_id; mottakeren skal avvise før ny punkteffekt. «Registrert, men ikke observert» er åpent. Fullfør samme oppfølging for senere moduler når de bygges.</p>
+<p><strong>P1b:</strong> Først etter egen tillatelse og demonstrert retrett på kopi: gjennomfør <a href="#part4">D08</a> på eierens eksisterende HA. Gjenta normalforløp, to klienter, kontrollert omstart med og uten pause og deaktivering. Ingen korrupsjon eller tvungne skrivebrudd på verten. Registrer faktisk tidsintervall og versjoner. Manglende installasjon eller oppdatering betyr åpen prøve, ikke dispensasjon.</p>
+<p><strong>Kontroll av tidsprøve:</strong> Sett en testklokke 463 s før forfall, les journalens siste kvitterte sekvens og noter kommentaren. Avanser 126 s uten motor. Ved ny oppstart forventes 337 s til samme punkt, lik sesjons-ID, forsøk, kommentar og én ny gjenoppretting, ingen systemknapp. Gjenta med pause, etter forfall og med to samtidige klienttilkoblinger. I reell HA brukes faktisk målt intervall og hele tidsstempler med ±1 s visningsavrunding, ikke en antatt omstartslengde.</p>
+<p><strong>Vern ved administrasjon:</strong> Bruk to syntetiske avsluttede brygg med samme template og et tredje aktivt. Vis at aktive brygg sperrer endrende vedlikehold. Etter avslutning: sammenlign ID-er, revisjoner, antall og sjekksummer før og etter hvert tiltak. Slett en rapport, kjør reparasjon og bekreft at den ikke gjenoppstår. Skjul så templaten, prøv å slette den refererte revisjonen (skal avvises), regenerer fra historikk, og slett til slutt bare én sesjon. Bevar originalen.</p>
+<p><strong>Kopi og tilbakeføring (P2):</strong> Bruk en isolert kopi A fra mellom to brygg. Endre alle datagrupper til B. Gjenopprett A og sammenlign også slettede rader, rapportbyte og innstillinger. Ingen blanding med B. Prøv med og uten frivillig eksport. Sperr ved pause, venting, uklar status og aktiv kilde eller aktivt mål. La Start konkurrere med begge operasjoner. Bryt før og etter bytte på testvolum: bekreft komplett A eller verifisert retur til B, ellers sperre. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a>.</p>
+<p><strong>Rapport (P5):</strong> Last ned direkte fra arkivraden, åpne uten nett og sammenlign SHA-256 med originalen i lageret. Kontroller tidspunkt og ID ved sommertidsbytte og likt klokkeslett. Lag ny historisk utgave, kontroller at originalen fortsatt er identisk.</p>
+<p><strong>Vedlegg (P2–P5):</strong> Gjennomfør V01–V08, J15 og J16 i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a>. Bruk forskjellig bilde av samme kobling i to planrevisjoner, besøk en fase to ganger og ta et privat foto i andre forsøk. Kontroller utgave, eier og SHA-256 ved omstart, eksport, ny import, sletting og full tilbakeføring. Kjør med og uten eksternt nett. Test visning, spoling, kamera, tilgangsavslag og lagring samtidig i HA. Skille mellom lagringsfeil, manglende støtte for avspilling og en utilgjengelig ekstern lenke skal være synlig.</p>
+<p><strong>Bevis per prøve:</strong> Krav-ID, test-ID, implementasjonsreferanse ved commit, testversjon, miljø, dato, forventet og faktisk resultat, status, operatør og lenke til anonymisert bevis. Før egne resultater for automatisert og manuell prøve. En feil krever ny prøve; fravær av bevis er åpent. Ikke lagre reelle bryggelogger i offentlig Git.</p>
+<p>Gammel AKS-01 dekkes av leveransekontrollene. AKS-02 erstattes av A01–A03, AKS-03 av U02/U07, AKS-04 av J03/J04, AKS-05 av R01–R09, AKS-06 av B01–B11, AKS-07 av A07 og AKS-08 av A05. Dette er sporbarhet for planer, ingen overføring av testresultater.</p>
+</section>
+<section id="part7"><h1 id="part7-d13--verifikasjonsgrunnlag-og-resultater">D13 – Verifikasjonsgrunnlag og resultater</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · 15.12.2026 · AP4b-1 · <strong>til gjennomgang</strong></p>
+<p>Arbeidspakken er en designleveranse på main i <strong>stboee/ha-brewday</strong>, ikke en produksjonsrelease. Bare dokumentasjon, datakilder og kontrollverktøy. Ingen installasjon, HACS-publisering eller endring i gammel drift. <a href="#part2">D01</a> skiller produktbeslutninger fra forslag til gjennomgang. Start med <a href="#part0">plan og status</a>, <a href="#part1">D16</a> for kontrollgrunnlag, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09</a> for brukerflyten og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a> for dataadministrasjon. Ikke behandle eksempler, forslag til format 2.1 eller tabellgenerering som godkjente produksjonsgrensesnitt.</p>
+<p><strong>AP4b-1</strong> bygger på <a href="https://github.com/stboee/ha-brewday/commit/89fa0cf1a6f09c1e45a78b867a2fce8e07556cbd">AP4a-1 · 89fa0cf</a>. <a href="#part5">D08a</a> angir hvilke deler av kravene som skal prøves først. <a href="#part1">D16</a> beskriver gjennomgangen. SQLite-skjemaet og dataversjon 3 er uendret.</p>
+<p><strong>Historisk grunnlag:</strong> <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">AP3.1 – prosedyrer og foto</a> bygger på <a href="https://github.com/stboee/ha-brewday/commit/2717238dba35d57b3ace56746c60ad9681497ce3">AP3-1</a>. Dataversjon 3, forslag til template-, journal-, pakke- og manifestformat 2.1. AP3s format 2.0 og databaseversjon 2 var utkast, ikke utgitte formater. Behold import av Node-RED-template 1.0 via adapter. Ingen migrering av gamle sesjoner.</p>
+<h2 id="part7-reproduser-dokumentkontrollen">Reproduser dokumentkontrollen</h2>
+<p>Fra repositoryroten med Python 3.11+, tidssonedata for Europe/Oslo og SQLite med STRICT-støtte i eget virtuelt miljø:</p>
+<div class="sourceCode" id="part7-cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="part7-cb1-1"><a href="#part7-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install <span class="at">-r</span> tools/requirements.txt</span>
+<span id="part7-cb1-2"><a href="#part7-cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/design.py</span>
+<span id="part7-cb1-3"><a href="#part7-cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> unittest discover <span class="at">-s</span> tools</span></code></pre></div>
+<p>Kjør <code>python3 tools/design.py --write</code> etter en bevisst kildeendring, deretter ordinær kontroll og gjennomgang av diff. Skriveren regenererer D02, D03, D06, D08a, D10, D14a–D14e, D17, D17a og revisjon. Dokumenter som ikke er revidert, kan fortsatt ha sin opprinnelige arbeidspakke i overskriften. Uten --write gir forskjell ikke-null exit. Ingen automatisk releasejobb er etablert.</p>
+<p><strong>HTML:</strong> <a href="https://github.com/stboee/ha-brewday/blob/main/docs/plan-og-kontroller.html">plan-og-kontroller.html</a> er en frittstående leseutgave av overleveringen, D16, D01, D05, D08, D08a, prøveplanen, D13, D17, D17a og D14e. Last ned filen og åpne den i nettleser. Ingen eksterne ressurser kreves for de elleve kapitlene; andre prosjektdokumenter åpnes på GitHub. Den bygges med Pandoc 3.1.11.1. For å gjenskape alle lesesider etter kildeendring, kjør først <code>python3 tools/design.py --write</code>, så <code>python3 tools/review.py --write</code>. Kontroller med <code>python3 tools/design.py</code> og <code>python3 tools/review.py</code> uten skriveflagg. Inspiser endringene før publisering. Ved annen Pandoc-versjon kan formatteringen avvike.</p>
+<p>Valgfri uavhengig kildekontroll mot en separat, uendret utsjekk av den oppgitte referansen:</p>
+<div class="sourceCode" id="part7-cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="part7-cb2-1"><a href="#part7-cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/design.py <span class="at">--reference</span> /sti/til/bryggeassistent</span>
+<span id="part7-cb2-2"><a href="#part7-cb2-2" aria-hidden="true" tabindex="-1"></a><span class="va">TZ</span><span class="op">=</span>Europe/Oslo <span class="ex">node</span> tools/reference-probes.cjs /sti/til/bryggeassistent</span></code></pre></div>
+<p>Første kommando sammenligner ID, kildedokument, linjenummer og ordlyd for 342 krav og kryssjekker gammel matrise. Andre bruker Node 24 og verifiserer de tre inngangsfilenes Git-objekter før isolerte motorprøver. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">forutsetninger og konkrete funn</a>. Ingen nettforbindelse kreves av selve kontrollene.</p>
+<h2 id="part7-hva-er-verifisert">Hva er verifisert?</h2>
+<p>AP4b-1: 342 kildekrav (107 videreføres, 182 revideres, 53 utgår, ingen uavklart klassifisering). 106 nye eller reviderte krav med hver sin planlagte hovedprøve, 55 meldingskontrakter med 316 felt og 26 SQLite-tabeller med 162 felt. I tillegg til synkroniseringskontrollen: 86 beståtte designprøver (24 kontrakt og sporbarhet, 29 isolert lagring og pakker, 18 for kontrollgrunnlaget, 15 for P1-designet). Ingen prøve på ekte data. <strong>Ingen av de 106 produktprøvene er godkjent for en ny integrasjon.</strong> Automatisk analyse kan ikke avgjøre om et krav er godt nok, om alle modulene faktisk bruker feltene eller om en bryggedag fungerer i målmiljøet.</p>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_p1.py">AP4b-prøvene</a> kontrollerer P1-utvalget (67 av 106 krav), 14 operasjoner, tilgangseksempler, kladd, lagring, pause, lukket sesjon, sammenhengen fase/forsøk, versjonsavvik, startreservasjon og oppslag etter simulert COMMIT eller ROLLBACK. Fem tidligere godtatte moteksempler avvises: bekreftelse i pause eller avsluttet visning, fase uten forsøk ved nødavslutning og grønn start med henholdsvis feil klientversjon eller fri port. Ingen av disse prøvene kaller HA eller HACS.</p>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_controls.py">Kontrollprøvene</a> undersøker blant annet manglende mottaker, ufullstendig kontrollsett, manglende forklaring ved null, feil tidsavvik, svekket sperre og endret SQL med uendret objektnavn. Overleveringen kontrolleres for rekkefølge, versjon, kravtall og henvisning til neste aktivitet. Kontrollverktøyet validerer syntetiske svar, det starter ingen HA-prober. 13 kontroller er <strong>definert</strong> (8 ved inspeksjon, 13 før ny start). 27 databasefelt og 90 meldingsfelt har regler for null. 140 kolonner er koblet til et meldingsfelt, 22 har dokumentert intern bruk. Dette er deklarerte koblinger. De tidligere 102 kravforslagene fra AP3.1 ligger fortsatt i grunnlaget.</p>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_storage.py">Lagringsprøvene</a> bruker kun syntetiske data. Vi har tilbakeført en eldre kopi til en prøvedatabase og kontrollert at senere data ikke følger med. Kontrollene dekker også to sesjoner med én eksportert revisjon, og ulike tidspunkter som begge vises som 02:30 ved overgang til vintertid. Prøvene dekker også versjonslås, private bilder med kommentar, avbrutt lagring, enkel ZIP-kontroll i minnet og oppdelt lesing av syntetiske data. Dette prøver ikke ekte Excel-rundtur, bildevisning, kameratilgang, avspilling, store filer, faktisk filbytte, strømtap, HA-tilgang, HTML-nedlasting eller overgang fra en tidligere produktversjon. Se spesielt <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14b.md">D14b</a> om normalisering, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d</a> om sperrer og <a href="#part10">D14e</a> om hvem som skal bruke hvert felt.</p>
+<p>Når implementasjon begynner må designkontrollen utvides fra eksplisitt åpne bevisfelt til kontrollerte referanser til kode, kjøringer og målmiljøresultater. Ikke erstatt åpen status med generell modulregresjon. Systemtest, datamigreringstest og dokumentert tilbakeføring står igjen før produksjonsvalg.</p>
+</section>
+<section id="part8"><h1 id="part8-d17--systemkontroll">D17 – Systemkontroll</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4b-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
 <p>Dette er <strong>forventede prøver</strong>, ikke utførte HA-kontroller. <a href="#part1">D16</a> beskriver beslutningen og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a> beviskravene. Begge = lesekontroll og førkontroll. Start = bare førkontroll. Konsekvens gjelder også hvis prøven ikke kan utføres.</p>
 <div class="grid"><table>
 <thead>
@@ -356,7 +1070,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Sperr</td>
 <td>S01 M11</td>
 <td>Les aktivitet og portens eier for handlingen</td>
-<td>Inaktiv og fri eller reservert for denne starten.</td>
+<td>Inaktiv; fri ved innsyn, reservert for denne starten ved start.</td>
 <td>Vent på pågående operasjon. Pause er ikke inaktivitet.</td>
 </tr>
 <tr class="even">
@@ -366,7 +1080,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Sperr</td>
 <td>A04 A08</td>
 <td>Kontroller bruker og klientens versjon mot tjener</td>
-<td>Denne klienten er kompatibel og har rett til å starte.</td>
+<td>Denne klienten har samme pakkeversjon, støttet API og rett til å starte.</td>
 <td>Koble til på nytt med riktig versjon og tilgang.</td>
 </tr>
 <tr class="odd">
@@ -421,7 +1135,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part2-rolleordbok-for-d06-og-d14e">Rolleordbok for D06 og D14e</h2>
+<h2 id="part8-rolleordbok-for-d06-og-d14e">Rolleordbok for D06 og D14e</h2>
 <p>En rolle navngir brukeren, modulen, funksjonen eller visningen i dataflyten. Ikke et krav om egne kodepakker.</p>
 <div class="grid"><table>
 <thead>
@@ -473,7 +1187,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part2-utvalgte-avhengigheter-som-byggkontrollen-krever">Utvalgte avhengigheter som byggkontrollen krever</h2>
+<h2 id="part8-utvalgte-avhengigheter-som-byggkontrollen-krever">Utvalgte avhengigheter som byggkontrollen krever</h2>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -483,52 +1197,80 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </thead>
 <tbody>
 <tr class="odd">
-<td>Gjenoppretting.delta_ms</td>
-<td>Panel Rapport</td>
+<td>Klient.panel_version</td>
+<td>Applikasjon</td>
 </tr>
 <tr class="even">
-<td>Gjenoppretting.elapsed_ms</td>
-<td>Panel Rapport</td>
-</tr>
-<tr class="odd">
-<td>Kontroll.checks</td>
-<td>Panel Applikasjon</td>
-</tr>
-<tr class="even">
-<td>Prøve.status</td>
-<td>Panel Applikasjon</td>
-</tr>
-<tr class="odd">
-<td>Prøve.blocks_start</td>
-<td>Panel Applikasjon</td>
-</tr>
-<tr class="even">
-<td>Prøve.observed</td>
+<td>Håndtrykk.compatible</td>
 <td>Panel</td>
 </tr>
 <tr class="odd">
+<td>Kladd.base_revision</td>
+<td>Applikasjon</td>
+</tr>
+<tr class="even">
+<td>Oppdatering.stream_seq</td>
+<td>Panel</td>
+</tr>
+<tr class="odd">
+<td>Oppdatering.active</td>
+<td>Panel</td>
+</tr>
+<tr class="even">
+<td>Oppdatering.messages</td>
+<td>Panel</td>
+</tr>
+<tr class="odd">
+<td>Kvitteringsvalg.request_id</td>
+<td>Applikasjon</td>
+</tr>
+<tr class="even">
+<td>Gjenoppretting.delta_ms</td>
+<td>Panel Rapport</td>
+</tr>
+<tr class="odd">
+<td>Gjenoppretting.elapsed_ms</td>
+<td>Panel Rapport</td>
+</tr>
+<tr class="even">
+<td>Kontroll.checks</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="odd">
+<td>Prøve.status</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="even">
+<td>Prøve.blocks_start</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="odd">
+<td>Prøve.observed</td>
+<td>Panel</td>
+</tr>
+<tr class="even">
 <td>Hendelse.due_ms</td>
 <td>Rapport Gjenlesing</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Hendelse.at_ms</td>
 <td>Rapport Gjenlesing</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Data.note</td>
 <td>Rapport</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Data.photos</td>
 <td>Lager</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Medieoriginal.session_id</td>
 <td>Eksport</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="part2-forventet-skjema-fra-designkilden">Forventet skjema fra designkilden</h2>
+<h2 id="part8-forventet-skjema-fra-designkilden">Forventet skjema fra designkilden</h2>
 <p>Referansen er skapt i minnet fra <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQL</a>, ikke fra en installasjon. SHA-256 gjelder UTF-8 av hver CREATE-definisjon slik SQLite lagrer den. Også tekstendringer kan kreve gjennomgang. Interne SQLite-objekter er ikke med.</p>
 <div class="grid"><table>
 <thead>
@@ -893,10 +1635,10 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 </section>
-<section id="part3"><h1 id="part3-d17a--når-er-null-riktig">D17a – Når er null riktig?</h1>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
-<p>27 kolonner i <a href="#part4">D14e</a> og 87 meldingsfelt i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a>. Alle nøkler i en melding er obligatoriske. Null er ikke tallet 0, en tom liste eller et utelatt felt. SQL og kontraktens vilkår gjelder i tillegg til forklaringen.</p>
-<h2 id="part3-sqlite">SQLite</h2>
+<section id="part9"><h1 id="part9-d17a--når-er-null-riktig">D17a – Når er null riktig?</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4b-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p>27 kolonner i <a href="#part10">D14e</a> og 90 meldingsfelt i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a>. Alle nøkler i en melding er obligatoriske. Null er ikke tallet 0, en tom liste eller et utelatt felt. SQL og kontraktens vilkår gjelder i tillegg til forklaringen.</p>
+<h2 id="part9-sqlite">SQLite</h2>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -1043,7 +1785,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part3-meldinger">Meldinger</h2>
+<h2 id="part9-meldinger">Meldinger</h2>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -1354,6 +2096,16 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Usikker slutt eller ukjent måling.</td>
 </tr>
 <tr class="odd">
+<td>Oppdatering.active</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv visning; se kontrollens aktivitet før du tolker det som ledig.</td>
+</tr>
+<tr class="even">
+<td>Oppdatering.last_close</td>
+<td>Ikke aktuelt</td>
+<td>Ingen avslutning å vise i dette øyeblikksbildet.</td>
+</tr>
+<tr class="odd">
 <td>Prøve.observed</td>
 <td>Ukjent</td>
 <td>Prøven er ikke utført. Oppgi årsak i konklusjonen.</td>
@@ -1384,106 +2136,111 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Ingen ferdig sluttrapport tilgjengelig.</td>
 </tr>
 <tr class="odd">
+<td>Startresultat.control</td>
+<td>Ikke aktuelt</td>
+<td>Ingen ny startkontroll ved gjentakelse eller avvisning før reservasjon.</td>
+</tr>
+<tr class="even">
 <td>Svar.error</td>
 <td>Ikke aktuelt</td>
 <td>Bare avvist eller feilet krever feilinformasjon.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Svar.resource_id</td>
 <td>Ukjent</td>
 <td>Ingen kjent ressurs i svaret.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Svar.revision</td>
 <td>Ukjent</td>
 <td>Ingen bekreftet revisjon for svaret.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Tiltaksplan.plan_id</td>
 <td>Ikke ennå</td>
 <td>Ingen godkjennbar plan tilgjengelig ennå.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Tiltaksplan.size_bytes</td>
 <td>Ukjent</td>
 <td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Utveksling.settings</td>
 <td>Ikke aktuelt</td>
 <td>Eksporten gjelder ikke innstillinger.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vedleggsrad.filename</td>
 <td>Annen variant</td>
 <td>Ekstern lenke i stedet for fil.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Vedleggsrad.phase_id</td>
 <td>Ikke aktuelt</td>
 <td>Kobling på templatenivå.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vedleggsrad.point_id</td>
 <td>Ikke aktuelt</td>
 <td>Koblingen gjelder hele templaten eller en fase.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Vedleggsrad.url</td>
 <td>Annen variant</td>
 <td>Fil i stedet for lenke.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vedlikehold.keep</td>
 <td>Ikke aktuelt</td>
 <td>Bare ved rapportopprydding.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Vedlikehold.plan_id</td>
 <td>Ikke ennå</td>
 <td>Ingen godkjennbar plan tilgjengelig ennå.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Vedlikehold.source_revision</td>
 <td>Ikke aktuelt</td>
 <td>Bare ved gjenoppretting eller fjerning av revisjon.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Vedlikehold.upload_id</td>
 <td>Ikke aktuelt</td>
 <td>Ingen opplasting for handlingen.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Visning.attempt</td>
 <td>Ikke aktuelt</td>
 <td>Ingen aktiv fase.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Visning.brew_end_ms</td>
 <td>Ukjent</td>
 <td>Usikker slutt eller ukjent måling.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Visning.confirm_point_id</td>
 <td>Ikke aktuelt</td>
-<td>Ingen åpen manuell oppgave.</td>
+<td>Ingen bekreftelse tilbys i denne tilstanden.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Visning.elapsed_ms</td>
 <td>Ikke aktuelt</td>
 <td>Ingen aktiv fase.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Visning.last_note</td>
 <td>Ikke ennå</td>
 <td>Ingen kommentar lagret ennå.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Visning.phase_end_ms</td>
 <td>Ikke aktuelt</td>
 <td>Ingen aktiv fase.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Visning.phase_id</td>
 <td>Ikke aktuelt</td>
 <td>Ingen aktiv fase.</td>
@@ -1491,10 +2248,10 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 </section>
-<section id="part4"><h1 id="part4-d14e--dataflyt-per-databasefelt">D14e – Dataflyt per databasefelt</h1>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
-<p>26 tabeller · 162 felt. Planlagt, ikke observert bruk. Skriveansvar og krav i overskriften gjelder tabellen. Feltleser er en tiltenkt bruk, ikke nødvendigvis eneste leser. Koblingen angir tilsvarende meldingsfelt (også for import og oppslag), ikke alltid transportretning. Internt betyr at verdien ikke sendes direkte som meldingsfelt. Se <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">koblingskilden</a> og <a href="#part3">fraværsreglene</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene. Alle tidspunkter i ms er Unix-tid, varighet og differanser er intervaller. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> for typer.</p>
-<h2 id="part4-templates">templates</h2>
+<section id="part10"><h1 id="part10-d14e--dataflyt-per-databasefelt">D14e – Dataflyt per databasefelt</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4b-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p>26 tabeller · 162 felt. Planlagt, ikke observert bruk. Skriveansvar og krav i overskriften gjelder tabellen. Feltleser er en tiltenkt bruk, ikke nødvendigvis eneste leser. Koblingen angir tilsvarende meldingsfelt (også for import og oppslag), ikke alltid transportretning. Internt betyr at verdien ikke sendes direkte som meldingsfelt. Se <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">koblingskilden</a> og <a href="#part9">fraværsreglene</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene. Alle tidspunkter i ms er Unix-tid, varighet og differanser er intervaller. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> for typer.</p>
+<h2 id="part10-templates">templates</h2>
 <p>Stabil identitet også etter skjuling og rydding. <strong>Bibliotek → Editor, start</strong> · B03 M01</p>
 <div class="grid"><table>
 <thead>
@@ -1526,7 +2283,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-template_revisions">template_revisions</h2>
+<h2 id="part10-template_revisions">template_revisions</h2>
 <p>En publisert revisjon per template og nummer. <strong>Bibliotek, import → Start, eksport, rapport</strong> · S02 J12</p>
 <div class="grid"><table>
 <thead>
@@ -1582,7 +2339,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-phases">phases</h2>
+<h2 id="part10-phases">phases</h2>
 <p>Fase-ID innen revisjon, rekkefølge er alternativ nøkkel. <strong>Bibliotek → Motor, editor, rapport</strong> · B05 J12</p>
 <div class="grid"><table>
 <thead>
@@ -1632,7 +2389,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-phase_points">phase_points</h2>
+<h2 id="part10-phase_points">phase_points</h2>
 <p>Punktnummer er lokalt for fase og revisjon. <strong>Bibliotek → Motor, editor, rapport</strong> · B06 P01</p>
 <div class="grid"><table>
 <thead>
@@ -1718,7 +2475,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-timers">timers</h2>
+<h2 id="part10-timers">timers</h2>
 <p>Timer-ID innen revisjon, rekkefølge er alternativ nøkkel. <strong>Bibliotek → Tidsmotor, panel</strong> · T04</p>
 <div class="grid"><table>
 <thead>
@@ -1774,7 +2531,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-timer_anchors">timer_anchors</h2>
+<h2 id="part10-timer_anchors">timer_anchors</h2>
 <p>Ett anker per side av timeren, alltid i samme revisjon. <strong>Bibliotek → Tidsmotor, eksport</strong> · T01 T03</p>
 <div class="grid"><table>
 <thead>
@@ -1830,7 +2587,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-sessions">sessions</h2>
+<h2 id="part10-sessions">sessions</h2>
 <p>Ingen skrivbar status eller ekstra plan. <strong>Applikasjon, import → Journal, eksport, rapport</strong> · S01 S02</p>
 <div class="grid"><table>
 <thead>
@@ -1868,7 +2625,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-events">events</h2>
+<h2 id="part10-events">events</h2>
 <p>Én hendelse per sekvens, fase og punkt er kontekst i fast plan. <strong>Lager, validert import → Motor, rapport, eksport</strong> · J01 J05 P03</p>
 <div class="grid"><table>
 <thead>
@@ -1960,7 +2717,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-point_notes">point_notes</h2>
+<h2 id="part10-point_notes">point_notes</h2>
 <p>Kun hendelser av typen noted. <strong>Operatør via motor → Rapport, panel</strong> · P04</p>
 <div class="grid"><table>
 <thead>
@@ -1992,7 +2749,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-restorations">restorations</h2>
+<h2 id="part10-restorations">restorations</h2>
 <p>Én observasjon per omstart og sesjon. <strong>Motor → Teknisk, rapport</strong> · J04</p>
 <div class="grid"><table>
 <thead>
@@ -2054,7 +2811,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-operator_actions">operator_actions</h2>
+<h2 id="part10-operator_actions">operator_actions</h2>
 <p>Faktiske knappetrykk, ikke transportgjentakelser. <strong>Applikasjon → Rapport, operatør</strong> · K03 K05</p>
 <div class="grid"><table>
 <thead>
@@ -2092,7 +2849,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-final_jobs">final_jobs</h2>
+<h2 id="part10-final_jobs">final_jobs</h2>
 <p>En automatisk bestilling per avslutning. <strong>Motor, rapportarbeider → Sluttvisning, drift</strong> · S08 J13</p>
 <div class="grid"><table>
 <thead>
@@ -2136,7 +2893,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-reports">reports</h2>
+<h2 id="part10-reports">reports</h2>
 <p>Rapportidentitet er uavhengig av visningstid. <strong>Rapportmotor → Arkiv, nedlasting</strong> · R06 R09</p>
 <div class="grid"><table>
 <thead>
@@ -2198,7 +2955,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-command_receipts">command_receipts</h2>
+<h2 id="part10-command_receipts">command_receipts</h2>
 <p>En mottakskvittering per global forespørsel. <strong>Applikasjon → Duplikatkontroll, svar</strong> · K02</p>
 <div class="grid"><table>
 <thead>
@@ -2284,7 +3041,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-messages">messages</h2>
+<h2 id="part10-messages">messages</h2>
 <p>En melding med eventuell rettetid. <strong>Drift → Teknisk, eksport</strong> · H02 M10</p>
 <div class="grid"><table>
 <thead>
@@ -2334,7 +3091,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-preferences">preferences</h2>
+<h2 id="part10-preferences">preferences</h2>
 <p>Høyst én rad med eksplisitte valg. <strong>Administrator → Rapportopprydding, eksport</strong> · M05 R07</p>
 <div class="grid"><table>
 <thead>
@@ -2360,7 +3117,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-backup_history">backup_history</h2>
+<h2 id="part10-backup_history">backup_history</h2>
 <p>En rad per verifisert eksport, aldri en kopi av selve databasen. <strong>Lager → Teknisk, kopikontroll</strong> · M06</p>
 <div class="grid"><table>
 <thead>
@@ -2410,7 +3167,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-maintenance_operations">maintenance_operations</h2>
+<h2 id="part10-maintenance_operations">maintenance_operations</h2>
 <p>En utført vedlikeholdsoperasjon, ikke midlertidig plan. <strong>Drift → Teknisk</strong> · J10 M08</p>
 <div class="grid"><table>
 <thead>
@@ -2448,7 +3205,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-maintenance_results">maintenance_results</h2>
+<h2 id="part10-maintenance_results">maintenance_results</h2>
 <p>Ett utfall per berørt objekt eller kontroll. <strong>Drift → Teknisk</strong> · M08 M09</p>
 <div class="grid"><table>
 <thead>
@@ -2498,7 +3255,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-schema_migrations">schema_migrations</h2>
+<h2 id="part10-schema_migrations">schema_migrations</h2>
 <p>En fullført oppgradering per dataversjon. <strong>Skjemaforvaltning → Oppgradering, drift</strong> · A07</p>
 <div class="grid"><table>
 <thead>
@@ -2530,7 +3287,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-media_assets">media_assets</h2>
+<h2 id="part10-media_assets">media_assets</h2>
 <p>Privat eier bare for et sesjonsfoto. <strong>Bibliotek, foto, import → Medievelger, tilgang, opprydding</strong> · V02 V04 V06</p>
 <div class="grid"><table>
 <thead>
@@ -2568,7 +3325,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-media_revisions">media_revisions</h2>
+<h2 id="part10-media_revisions">media_revisions</h2>
 <p>Én uforanderlig original eller ekstern adresse. <strong>Bibliotek, foto, import → Privat lesing, kontroll, eksport</strong> · V02 V03 J11 J15</p>
 <div class="grid"><table>
 <thead>
@@ -2630,7 +3387,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-note_media">note_media</h2>
+<h2 id="part10-note_media">note_media</h2>
 <p>Ett privat bilde knyttet til akkurat én kommentar. <strong>Kommentar, import → Journal, panel, eksport</strong> · V04 V06</p>
 <div class="grid"><table>
 <thead>
@@ -2680,7 +3437,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-template_media">template_media</h2>
+<h2 id="part10-template_media">template_media</h2>
 <p>Én binding til template i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
 <div class="grid"><table>
 <thead>
@@ -2724,7 +3481,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-phase_media">phase_media</h2>
+<h2 id="part10-phase_media">phase_media</h2>
 <p>Én binding til fase i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
 <div class="grid"><table>
 <thead>
@@ -2774,7 +3531,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-phase_point_media">phase_point_media</h2>
+<h2 id="part10-phase_point_media">phase_point_media</h2>
 <p>Én binding til fasepunkt i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
 <div class="grid"><table>
 <thead>
@@ -2830,7 +3587,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-kontrollerte-avledninger">Kontrollerte avledninger</h2>
+<h2 id="part10-kontrollerte-avledninger">Kontrollerte avledninger</h2>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -2903,7 +3660,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
-<h2 id="part4-avledede-verdier-og-meldinger">Avledede verdier og meldinger</h2>
+<h2 id="part10-avledede-verdier-og-meldinger">Avledede verdier og meldinger</h2>
 <ul>
 <li><strong>Templaterevisjon → Template:</strong> rev_key er intern. Ved eksport bygges plan av faser, punkter, timere og de to ankerradene. Bruk modell-ID fra lokal phase_id, point_id eller timer_id. Flagg 0/1 blir boolske. Synlighet og tildelingsteller ligger utenfor planen.</li>
 <li><strong>Hendelse → Data:</strong> I versjon 2.1 av journalen viser started til template_id og template_revision via sessions.rev_key. Navn og plan leses fra samme revisjon. Versjon og tidssone ved start ligger i sessions. Punktnotater, gjenoppretting og operatørhandlinger kommer fra den ene detaljraden med samme sesjon og sekvens. Ubrukte enkeltfelt blir eksplisitt null, bilder blir tom liste.</li>

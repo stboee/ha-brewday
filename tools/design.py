@@ -4,6 +4,7 @@ import json
 import re
 import sqlite3
 
+from p1 import p1_page
 from storage_docs import storage_sections
 from contextlib import closing
 from collections import Counter
@@ -43,7 +44,7 @@ def validate(req, old, schema):
     for ref in re.findall(r'"\$ref": "(.*?)"', json.dumps(schema, ensure_ascii=False)):
         require(ref.startswith("#/$defs/") and ref[8:] in models, ref)
     rows, rules = old["rader"], req["krav"]
-    require(req["versjon"] == "AP4a-1" and req["status"] == "forslag", "Ingen produktakseptanse")
+    require(req["versjon"] == "AP4b-1" and req["status"] == "forslag", "Ingen produktakseptanse")
     require(Counter(x["doc"] for x in rows) == {0: 20, 1: 184, 2: 104, 3: 34}, "Kildetall")
     require(len({x["id"] for x in rows}) == 342, "Kilde-ID")
     ids = {r["id"] for r in rules}
@@ -60,8 +61,8 @@ def validate(req, old, schema):
         require(rule["kontrakter"] or key.startswith("L"), key)
         require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
         require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
-    require({"H04", "K07", "J17", "L05"} <= ids, "AP4a: manglende kontrollkrav")
-    require(not any(x["valg"] == "A" for x in rows), "AP4a: uavklart kilderad")
+    require({"H04", "K07", "J17", "L05"} <= ids, "AP4b: manglende kontrollkrav")
+    require(not any(x["valg"] == "A" for x in rows), "AP4b: uavklart kilderad")
     require("K05" in next(x["til"] for x in rows if x["id"] == "NR-CMD-011"), "Dobbelttrykk")
     require(set(models["Svar"]["properties"]["result"]["enum"]) ==
             set(models["Data"]["properties"]["outcome"]["anyOf"][0]["enum"]), "Loggutfall")
@@ -118,7 +119,7 @@ def human(prop):
 
 
 def page(title, source):
-    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP4a-1 · til gjennomgang** · "
+    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP4b-1 · til gjennomgang** · "
             f"[Datakilde](../spec/{source}) · Generert, ikke rediger tabellen direkte.\n\n")
 
 
@@ -161,10 +162,10 @@ def render(req, old, schema):
     req_names = {}
     for tech, name, title in [(False, "D02", "Funksjonelle krav"), (True, "D03", "Tekniske krav")]:
         content = page(f"{name} – {title}", "requirements.yaml")
-        content += ("P1–P5 angir første planlagte byggetrinn. Full akseptanse kan kreve en senere modul. "
+        content += ("P1–P5 angir første planlagte byggetrinn. Se [P1-utvalget](D08a.md) for delprøver og senere akseptanse. "
                     "Se [tilhørende testplan](D10.md) og [feltdefinisjoner](D06.md).\n\n")
         for module in dict.fromkeys(r["modul"] for r in rules if (r["id"][0] in "JKAL") == tech):
-            subset = [r for r in rules if r["modul"] == module]
+            subset = [r for r in rules if r["modul"] == module and (r["id"][0] in "JKAL") == tech]
             content += f"## {module}\n\n"
             content += table(["Krav", "Fra", "Forventet oppførsel", "Kontrakt i D06"], [
                 (r["id"], "P" + str(r["trinn"]), r["krav"], ", ".join(r["kontrakter"]) or "Pakke")
@@ -174,8 +175,8 @@ def render(req, old, schema):
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
     content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
-                "produktbevis i AP4a.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
-                "tilfelle, ikke en kjørt test. Se [prøveplan](akseptanse.md).\n\n")
+                "produktbevis i AP4b.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
+                "tilfelle, ikke en kjørt test. Se [P1-utvalg](D08a.md) og [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
         content += f"## {module}\n\n"
         group = []
@@ -192,7 +193,7 @@ def render(req, old, schema):
     content += ("Alle nøkler er påkrevd, også ved tillatt null. Se [fraværsreglene](D17a.md). Ukjente felt avvises. Tall er ikke tekst. "
                 "Hver kontrakt arver retning fra overskriften. Velg navngitt definisjon under `$defs`, "
                 "ikke hele roten. Tabellen viser feltene, mens betingede krav i skjemaet og "
-                "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md) · "
+                "[reglene i D05](D05.md) må leses sammen. [P1-operasjoner](D08a.md) · [Tidsregler](D07.md) · "
                 "[lagring og vedlikehold](D14.md) · [medier](D15.md).\n\n")
     for name, model in schema["$defs"].items():
         content += f"## {name}\n\n**{model['x-producer']} → {', '.join(model['x-consumers'])}**. {model['description']}\n\n"
@@ -216,6 +217,8 @@ def render(req, old, schema):
             (f"[{x['id']}]({url}#L{x['line']})", x["title"], x["valg"], ", ".join(x["til"]) or "–", x["grunn"])
             for x in rows if x["doc"] == index])
     pages["revisjon"] = content
+    pages["D08a"] = p1_page(yaml.safe_load((SPEC / "p1.yaml").read_text(encoding="utf8")),
+                             req, schema, page, table)
     pages.update(storage_pages(req, schema))
     return {DOC / (name + ".md"): body for name, body in pages.items()}
 

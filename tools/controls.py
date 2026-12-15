@@ -43,8 +43,8 @@ def check_config(cfg, req):
     for key, source, scope, policy, ids, method, target, remedy in cfg["checks"]:
         ensure(re.fullmatch("SC-[0-9]{2}", key) and key not in seen, key)
         ensure(scope in ("both", "start") and policy in ("block", "warn"), key)
-        if key in ("SC-01", "SC-02", "SC-03", "SC-04", "SC-07", "SC-08"):
-            ensure(scope == "both" and policy == "block", "Startvern: " + key)
+        ensure(scope == ("both" if key <= "SC-08" else "start"), "Kontrollsett: " + key)
+        ensure(policy == ("warn" if key in ("SC-06", "SC-12") else "block"), "Startvern: " + key)
         ensure(all(t.strip() for t in (source, ids, method, target, remedy)) and set(ids.split()) <= rules, key)
         seen.add(key)
     ensure(seen == {f"SC-{x:02}" for x in range(1, 14)}, "Ufullstendig kontrollsett")
@@ -63,19 +63,28 @@ def validate_report(report, cfg, schema, version, expected_scope):
         ensure((row["source"], row["method"], row["target"]) == (source, method, target), key)
         blocked = policy == "block" and row["status"] != "ok"
         level = "ok" if row["status"] == "ok" else ("error" if blocked else "warning")
+        if key == "SC-07" and row["status"] == "deviation" and report["gate"]["activity"] == "active":
+            level = "warning"  # Normal aktivitet sperrer ny start uten å bety korrupsjon.
         ensure(row["level"] == level and row["blocks_start"] == blocked, key)
     if report["data_version"] is None:
         ensure(rows["SC-01"]["status"] != "ok", "SC-01")
     if report["data_version"] != version:
         ensure(rows["SC-02"]["status"] != "ok", "SC-02")
     if report["panel_version"] is None:
+        ensure(rows["SC-08"]["status"] == "not_checked", "SC-08")
+    if report["panel_version"] != report["integration_version"]:
         ensure(rows["SC-08"]["status"] != "ok", "SC-08")
     gate = report["gate"]
-    if gate["activity"] != "idle" or gate["owner"] not in ("free", "start"):
+    if gate["activity"] != "idle" or gate["owner"] != ("start" if expected_scope == "start" else "free"):
         ensure(rows["SC-07"]["status"] != "ok", "SC-07")
     if rows["SC-01"]["status"] != "ok":
         ensure(all(rows[k]["status"] == "not_checked"
                    for k in ("SC-02", "SC-03", "SC-04", "SC-05", "SC-06")), "SC-01")
+    if rows["SC-02"]["status"] != "ok":
+        ensure(all(rows[k]["status"] == "not_checked"
+                   for k in ("SC-04", "SC-05", "SC-06")), "SC-02")
+        if expected_scope == "start":
+            ensure(rows["SC-13"]["status"] == "not_checked", "SC-13")
     allowed = expected_scope == "start" and not any(row["blocks_start"] for row in rows.values())
     ensure(report["allowed"] == allowed, "Feil startbeslutning")
 

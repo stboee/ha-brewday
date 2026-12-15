@@ -1,4 +1,4 @@
-version: AP4a-1
+version: AP4b-1
 # Begreper fra D04, SQL og D06. Rolle er en funksjon, ikke nødvendigvis en kodepakke.
 # En aktør, et skjermbilde og en modul kan stå i samme dataflyt.
 roles:
@@ -22,8 +22,8 @@ checks:
   - [SC-04, Motor, both, block, "S01 J02 J05 J13", "Kontroller revisjoner, journalrekkefølge, overganger og slutt", "Entydig historikk og høyst én aktiv sesjon.", "Stans nye handlinger ved tvil. Ikke rediger historikken."]
   - [SC-05, Lager, both, block, "J12 J15 V02 V04", "Følg revisjoner, ankere, vedlegg og private eiere", "Gyldige plan- og mediekoblinger, størrelser og summer.", "Undersøk navngitt revisjon på kopi."]
   - [SC-06, Rapport, both, warn, "H02 R09 J13", "Sammenlign sluttjobb, journalgrense og arkivsum", "Eksisterende rapporter stemmer. Bevisst sletting er tillatt.", "Undersøk den berørte utgaven. Ikke overskriv originalen."]
-  - [SC-07, Applikasjon, both, block, "S01 M11", "Les aktivitet og portens eier for handlingen", "Inaktiv og fri eller reservert for denne starten.", "Vent på pågående operasjon. Pause er ikke inaktivitet."]
-  - [SC-08, HA, both, block, "A04 A08", "Kontroller bruker og klientens versjon mot tjener", "Denne klienten er kompatibel og har rett til å starte.", "Koble til på nytt med riktig versjon og tilgang."]
+  - [SC-07, Applikasjon, both, block, "S01 M11", "Les aktivitet og portens eier for handlingen", "Inaktiv; fri ved innsyn, reservert for denne starten ved start.", "Vent på pågående operasjon. Pause er ikke inaktivitet."]
+  - [SC-08, HA, both, block, "A04 A08", "Kontroller bruker og klientens versjon mot tjener", "Denne klienten har samme pakkeversjon, støttet API og rett til å starte.", "Koble til på nytt med riktig versjon og tilgang."]
   - [SC-09, Lager, start, block, "J14", "Les innstillinger på den faktiske skriveforbindelsen", "foreign_keys og recursive_triggers på, DELETE og EXTRA.", "Avvis forbindelsen. Kontroller åpning og lagermodus."]
   - [SC-10, Lager, start, block, "J07", "Skriv, les og rydd i eget isolert prøveområde", "Skriving, gjenlesing og opprydding lykkes.", "Kontroller rettigheter, disk og opprydding."]
   - [SC-11, Lager, start, block, "J07", "Mål plass på lagervolumet", "Minst 50 MiB ledig og mindre enn 99 % brukt.", "Frigjør plass før start."]
@@ -33,6 +33,9 @@ checks:
 # Fraværsklasse, forklaring og nøyaktige felt som deler regelen.
 # Prefiks db = SQLite; msg = definisjon i D06. Alle navn sjekkes i begge retninger.
 absence:
+  - [irrelevant, "Ingen ny startkontroll ved gjentakelse eller avvisning før reservasjon.", "msg.Startresultat.control"]
+  - [irrelevant, "Ingen aktiv visning; se kontrollens aktivitet før du tolker det som ledig.", "msg.Oppdatering.active"]
+  - [irrelevant, "Ingen avslutning å vise i dette øyeblikksbildet.", "msg.Oppdatering.last_close"]
   - [irrelevant, "Brygganker uten fase.", "db.timer_anchors.phase_id msg.Anker.phase_id"]
   - [irrelevant, "Ankeret gjelder ikke et fasepunkt.", "db.timer_anchors.point_id msg.Anker.point_id"]
   - [irrelevant, "Ingen tilhørende forespørsel, alltid ved state_restored.", "db.events.request_id msg.Hendelse.request_id"]
@@ -66,7 +69,7 @@ absence:
   - [irrelevant, "Ingen aktiv fase.", "msg.Visning.phase_id msg.Visning.attempt msg.Visning.elapsed_ms msg.Visning.phase_end_ms msg.Sensor.phase_id"]
   - [unknown, "Usikker slutt eller ukjent måling.", "msg.Visning.brew_end_ms msg.Måling.value_ms"]
   - [pending, "Ingen kommentar lagret ennå.", "msg.Visning.last_note"]
-  - [irrelevant, "Ingen åpen manuell oppgave.", "msg.Visning.confirm_point_id"]
+  - [irrelevant, "Ingen bekreftelse tilbys i denne tilstanden.", "msg.Visning.confirm_point_id"]
   - [pending, "Ankeret er ikke kjent ennå.", "msg.Måling.start_ms msg.Måling.end_ms"]
   - [pending, "Klienten har ikke gjennomført versjonssjekk.", "msg.Kontroll.panel_version"]
   - [pending, "Ingen vellykket kommando ennå.", "msg.Kontroll.last_command"]
@@ -175,6 +178,13 @@ derived:
 
 # Disse avhengighetene skal ikke kunne forsvinne ved en ren oppdatering av lesetabellene.
 required_consumers:
+  - [Klient.panel_version, Applikasjon]
+  - [Håndtrykk.compatible, Panel]
+  - [Kladd.base_revision, Applikasjon]
+  - [Oppdatering.stream_seq, Panel]
+  - [Oppdatering.active, Panel]
+  - [Oppdatering.messages, Panel]
+  - [Kvitteringsvalg.request_id, Applikasjon]
   - [Gjenoppretting.delta_ms, "Panel Rapport"]
   - [Gjenoppretting.elapsed_ms, "Panel Rapport"]
   - [Kontroll.checks, "Panel Applikasjon"]
