@@ -1,6 +1,6 @@
 # HA Brewday · dokumentkart
 
-**Arbeidspakke 4b · AP4b-1 · 15.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**P1a · 15.12.2026 · [isolert prototype og resultater](D13.md).** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 
@@ -32,10 +32,10 @@ Dokument-ID er en stabil referanse, ikke leserekkefølge eller versjon. Bokstavv
 | D08 | [HA-grensesnitt](D08.md) · adapter og publisering | Mål for prototype, bruker D04 og D06 |
 | D08a | [P1: omfang og meldinger](D08a.md) · adapter og prøve | Generert fra [P1-kilden](../spec/p1.yaml), prøvd mot D06 og D10 |
 | D09 | [Skjermbilder og rapportmodell](D09.md) · panel og rapport | Planlagt betjening, ikke ferdig grensesnitt |
-| D10 | [Krav → prøve → akseptanse](D10.md) · verifikasjon | Avledet. [Prøveplan og beviskrav](akseptanse.md) |
+| D10 | [Krav → prøve → akseptanse](D10.md) · verifikasjon | Delprøver og åpne akseptansekriterier. [Prøveplan og beviskrav](akseptanse.md) |
 | D11 | Installasjon og vedlikehold · HA | Utsettes til prøvd installasjon; rammer i D08 |
 | D12 | Brukerveiledning · operatør | Utsettes til brukerflyt kan demonstreres |
-| D13 | [Verifikasjonsgrunnlag og resultater](D13.md) · prosjekt | Reproduksjon og begrensninger |
+| D13 | [Verifikasjonsgrunnlag og resultater](D13.md) · prosjekt | Reproduksjon, [P1a-bevis](../tests/p1a-result.json) og begrensninger |
 | D14 | [Lagring, vedlikehold og gjenoppretting](D14.md) · lager og drift | Detaljdesign med regler for import, backup, reparasjon og sletting |
 | D14a | [Tabeller og nøkler](D14a.md) · lager | Genereres fra [SQLite-skjemaet](../spec/storage.sql) |
 | D14b | [Relasjonsdiagram og normalisering](D14b.md) · lager | Primærnøkler, kardinalitet og vurdering av avhengigheter |
@@ -43,7 +43,7 @@ Dokument-ID er en stabil referanse, ikke leserekkefølge eller versjon. Bokstavv
 | D14d | [Transaksjoner og tilbakeføring](D14d.md) · drift | [Regler](../spec/storage-rules.yaml), rekkefølge, avbrudd og retur |
 | D14e | [Felt og dataflyt](D14e.md) · alle moduler | Feltkoblinger, intern bruk og avledninger fra SQL og kontrollkilden |
 | D15 | [Prosedyrer, media og bilder fra bryggedagen](D15.md) · bibliotek og sesjon | Bruk, tilgang, eierskap, Excel, ZIP og opprydding |
-| D16 | [Gjennomføringsplan og kildeansvar](D16.md) · felles | Kildeansvar, designgjennomgang og beslutning før P1 |
+| D16 | [Gjennomføringsplan og kildeansvar](D16.md) · felles | Kildeansvar, designgjennomgang og vei til P1b |
 | D17 | [Systemkontroll](D17.md) · drift | Generert kontrollregister, roller, påkrevde mottakere og skjemareferanse fra [kontrollkilden](../spec/controls.yaml) og SQL |
 | D17a | [Når er null riktig?](D17a.md) · alle moduler | Genereres fra samme kilde og kontrolleres mot D06 og D14a |
 

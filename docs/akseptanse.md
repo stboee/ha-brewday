@@ -15,7 +15,7 @@
 
 ## P1a · isolert, syntetisk gjennomgang
 
-Bruk [D08a](D08a.md) som utvalg og [D10](D10.md) som forventning, ikke som beståttliste. Bruk samme lagrede IPL-revisjon gjennom ett forløp. Ved ny variant: start med ny syntetisk sesjon. Ta vare på koblingen mellom request_id, sesjon, revisjon og sekvens; ikke gi flere knapper samme ID.
+For kjørte delprøver og åpne punkter, se [D13](D13.md). Bruk [D08a](D08a.md) som utvalg og [D10](D10.md) som forventning, ikke som beståttliste. Bruk samme lagrede IPL-revisjon gjennom ett forløp. Ved ny variant: start med ny syntetisk sesjon. Ta vare på koblingen mellom request_id, sesjon, revisjon og sekvens; ikke gi flere knapper samme ID.
 
 | Prøve | Provokasjon | Må kunne observeres |
 |---|---|---|

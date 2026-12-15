@@ -4,6 +4,7 @@ import json
 import re
 import sqlite3
 
+from trial import REPORT, fingerprints
 from p1 import p1_page
 from storage_docs import storage_sections
 from contextlib import closing
@@ -53,6 +54,13 @@ def validate(req, old, schema):
     for row in rows:
         require(row["valg"] in CHOICES and row["grunn"].strip(), row["id"])
         require(set(row["til"]) <= ids and bool(row["til"]) == (row["valg"] != "U"), row["id"])
+    record = json.loads(REPORT.read_bytes())
+    require(record["scope"] == "P1a" and record["sha256"] == fingerprints(),
+            "Foreldet testbevis. Kjør python3 tools/trial.py --write og gjennomgå resultatet.")
+    proofs = {case.rsplit(".", 1)[1] for case in record["python_passed"]}
+    require(len(proofs) == len(record["python_passed"]) and len(record["panel_trial"]) == 2,
+            "Manglende eller tvetydige delprøver")
+    proofs.add("panel_trial")
     for rule in rules:
         key, test = rule["id"], rule["test"]
         require(re.fullmatch("[A-Z][0-9]{2}", key) and rule["trinn"] in range(1, 6), key)
@@ -60,7 +68,13 @@ def validate(req, old, schema):
         require(not (set(rule["kontrakter"]) - models.keys()), key)
         require(rule["kontrakter"] or key.startswith("L"), key)
         require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
-        require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
+        code, cases = rule["implementasjon"], rule["bevis"]
+        require("status" not in rule and isinstance(cases, list), key)
+        if code is None:
+            require(not cases, key)
+        else:
+            require(rule["trinn"] == 1 and code.startswith("prototype/bryggedagsassistent/")
+                    and code in record["sha256"] and cases and set(cases) <= proofs, key)
     require({"H04", "K07", "J17", "L05"} <= ids, "AP4b: manglende kontrollkrav")
     require(not any(x["valg"] == "A" for x in rows), "AP4b: uavklart kilderad")
     require("K05" in next(x["til"] for x in rows if x["id"] == "NR-CMD-011"), "Dobbelttrykk")
@@ -174,9 +188,11 @@ def render(req, old, schema):
                 req_names[r["id"]] = name
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
-    content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
-                "produktbevis i AP4b.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
-                "tilfelle, ikke en kjørt test. Se [P1-utvalg](D08a.md) og [prøveplan](akseptanse.md).\n\n")
+    traced = sum(bool(rule["bevis"]) for rule in rules)
+    content += (f"{len(rules)} krav og like mange planlagte hovedprøver. **Ingen produktakseptanse.** "
+                f"{traced} krav har minst én delprøve i P1a. En delprøve viser bare det konkrete "
+                "tilfellet i [kjøringen](../tests/p1a-result.json), ikke at hele V-prøven består. "
+                "Se [avgrensninger](D13.md), [P1-utvalg](D08a.md) og [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
         content += f"## {module}\n\n"
         group = []
@@ -185,8 +201,16 @@ def render(req, old, schema):
                 continue
             key, test = r["id"], r["test"]
             orig = ", ".join(x["id"] for x in rows if key in x["til"]) or "Nytt"
+            proof = "Åpen / ingen delprøve registrert"
+            if r["bevis"]:
+                links = []
+                for name in r["bevis"]:
+                    path = {"panel_trial": "panel_trial.mjs", "test_lifecycle": "test_adapter.py"}.get(
+                        name, "test_runtime.py")
+                    links.append(f"[{name}](../tests/{path})")
+                proof = f"[P1a · delprøve](../{r['implementasjon']}): " + ", ".join(links)
             group.append((f"[{key}]({req_names[key]}.md) · {orig}", test["id"] + " · " + test["metode"],
-                          test["handling"], test["aksept"], "Åpen / ikke kjørt"))
+                          test["handling"], test["aksept"], proof))
         content += table(["Krav · opphav", "Planlagt test", "Prøve", "Bestått når", "Kode / bevis"], group) + "\n"
     pages["D10"] = content.strip() + "\n"
     content = page("D06 – Datamodell og modulkontrakter", "contracts.schema.json")
@@ -254,7 +278,7 @@ def main():
         require(file.read_bytes() == body.encode(), f"Utdatert: {file}")
     check_links()
     print("Design OK:", len(sources[1]["rader"]), "kilder,", len(sources[0]["krav"]),
-          "forslag,", len(sources[2]["$defs"]), "kontrakter. Ingen produkttester.")
+          "forslag,", len(sources[2]["$defs"]), "kontrakter. Produktakseptanse står åpen.")
 
 
 if __name__ == "__main__":

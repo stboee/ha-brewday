@@ -27,7 +27,9 @@ class Design(unittest.TestCase):
             self.assertIn(target + " · ", pages["D14a"])
 
     def test_broken_evidence(self):
-        for edit in ({"id": "S02"}, {"kontrakter": ["Ukjent"]}, {"bevis": ["passed"]}, {"test": {"id": "X"}}):
+        for edit in ({"id": "S02"}, {"kontrakter": ["Ukjent"]}, {"bevis": ["passed"]},
+                     {"implementasjon": "README.md"}, {"bevis": []}, {"status": "godkjent"},
+                     {"test": {"id": "X"}}):
             changed = copy.deepcopy(self.req)
             changed["krav"][0].update(edit)
             with self.assertRaises(ValueError):

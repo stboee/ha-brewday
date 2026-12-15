@@ -82,7 +82,7 @@ def p1_page(cfg, req, schema, page, table):
     body = page("D08a – Første prøvebrygg: omfang og meldinger", "p1.yaml")
     body += ("[D08 tilgang og retur](D08.md) · [D06 felter](D06.md) · [D05 tilstand](D05.md) · "
              "[Prøveforløp](akseptanse.md) · [D10 akseptanse](D10.md)\n\n"
-             f"**{len(ids)} av {len(source)} krav** har første delprøve her. Ingen av dem er godkjent. "
+             f"**{len(ids)} av {len(source)} krav** er planlagt for P1. Se [kjørte delprøver](D13.md). Ingen er godkjent. "
              "Hver V-ID har samme krav-ID etter bindestreken. En prøve av en del er ikke sluttakseptanse.\n\n")
     body += table(["Område", "Hovedprøver fra D10", "Første del", "Gjenstår"], [
         (name, " ".join(source[k] for k in keys.split()), first, later)

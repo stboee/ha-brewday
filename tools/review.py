@@ -8,7 +8,7 @@ import subprocess
 from design import ROOT, DOC, check_links, read_sources, render, validate
 
 TARGET = DOC / "plan-og-kontroller.html"
-PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Før bygging",
+PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Arbeidsplan",
          "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og HACS",
          "docs/D08a.md": "P1-grenser", "docs/akseptanse.md": "Prøver", "docs/D13.md": "Bevis",
          "docs/D17.md": "Systemkontroll", "docs/D17a.md": "Nullverdier", "docs/D14e.md": "Feltflyt"}
@@ -41,7 +41,7 @@ def generate(sources):
     for name, title in PARTS.items():
         out.append(f'<a href="#{numbers[name]}">{escape(title)}</a>')
     out.append('</nav><main><p>HA BREWDAY · ' + escape(sources[0]["versjon"]) +
-               ' · Design til gjennomgang. Andre dokumenter åpnes på GitHub (main).</p>')
+               ' · P1a · isolert prototype. Andre dokumenter åpnes på GitHub (main).</p>')
     for path, ident in numbers.items():
         def href(match):
             target = match[1]
