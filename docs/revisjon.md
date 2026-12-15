@@ -1,6 +1,6 @@
 # Kravrevisjon – gammel til ny
 
-[Dokumentkart](README.md) · **AP3.1-1 · til gjennomgang** · [Datakilde](../spec/crosswalk.yaml) · Generert, ikke rediger tabellen direkte.
+[Dokumentkart](README.md) · **AP4a-1 · til gjennomgang** · [Datakilde](../spec/crosswalk.yaml) · Generert, ikke rediger tabellen direkte.
 
 Kilde: stboee/bryggeassistent @ 6897c11cb46aab1ed59eacf024d7e4b4bf00764e. Klikk en ID for opprinnelig kontrolltekst. V gjelder behovet, ikke gammelt programnavn. R kan slå sammen flere behov. U betyr at mekanismen ikke skal bygges. A krever beslutning. Ny ID peker til [testplanen](D10.md).
 

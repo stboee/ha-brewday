@@ -2,6 +2,8 @@
 
 [Vurderingsnotat 15.12.2026](README.md) · **Forslag, ikke vedtatte krav.** Ingen endring i datamodellen eller i drift.
 
+> Oppfølging: [AP4a](D16.md) innfører deler av forslaget i designkildene og kontrollverktøyene. Dette notatet beskriver utgangspunktet AP3.1-1. Ingen driftskontroll er installert.
+
 **Ja.** La dokumentasjonen fortelle oss hva systemet skal gjøre, og la en uavhengig kontroll vise hva det faktisk gjør. Behold én original per opplysning. Bruk SQL til å stille kontrollspørsmål på tvers av kildene, uten å flytte alle tekster og tester inn i hver brukers bryggedatabase.
 
 ## Slik gjør Gjæringsassistenten det

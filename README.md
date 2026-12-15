@@ -4,7 +4,7 @@ HA Brewday is a planned Home Assistant integration for planning, running and doc
 
 **Status: requirements and design review.** No integration or HACS release is available yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
-**New chat:** Read the [Norwegian handover and onboarding checklist](OVERLEVERING.md) first.
+**New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
 
 Start with the [Norwegian document map](docs/README.md), [product decisions](docs/D01.md) and [findings in the reference implementation](docs/funn.md). The [verification matrix](docs/D10.md) describes planned tests, not passing product tests. See [project status](docs/D13.md) for reproducible design checks.
 
@@ -24,7 +24,7 @@ A single private SQLite database holds immutable template revisions, session eve
 
 The integration and its user interface will be distributed together through HACS. The planned stack is Python for the brewing engine and JavaScript or TypeScript for the interface. The initial interface and project documentation will be in Norwegian, with the interface prepared for translation.
 
-Module contracts will have a single machine-readable source for the code, tests and human-readable reference tables. The tables will explain field meanings, units, allowed values and which modules produce and consume them.
+Module contracts have a single machine-readable source for the code, tests and human-readable reference tables. The tables explain field meanings, units, allowed values and which modules produce and consume them.
 
 ## License
 

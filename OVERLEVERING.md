@@ -8,9 +8,31 @@
 
 ## Hvor står vi?
 
-Ved siste gjennomgang var [AP3.1-1](https://github.com/stboee/ha-brewday/commit/410c7b64dea08e8f20c61a969af4eefb122754ff) siste **designleveranse**, ikke en installasjonskandidat. Kartlegging av gammel løsning, kravrevisjon, arkitektur, SQLite-modell og tillegg for prosedyrer og foto foreligger. Det finnes ikke en ferdig HA-integrasjon, HACS-pakke eller ny Excel-arbeidsbok her. De 102 planlagte produktprøvene er åpne. Beståtte kontroller av skjema og syntetiske data er ikke bevis på fungerende brygging i HA.
+**Nå: trinn 4 av 12, detaljdesign før første HA-prototype.** AP4a-1 har 71 beståtte designprøver. De viser at kildene og testeksemplene henger sammen, ikke at en bryggedag er prøvd i HA. Neste aktivitet er å gå gjennom kontrollene og lukke åpne grensesnittvalg, ikke å installere noe. Den gamle løsningen forblir separat.
 
-Dette er et øyeblikksbilde. Bruk alltid gjeldende kilde før videre arbeid.
+| Trinn | Planlagt aktivitet | Status og hva som gjenstår |
+|---|---|---|
+| 1 | Opprette eget HA-prosjekt | Gjort. Arbeidet fortsetter i dette repositoryet. |
+| 2 | Kartlegge gammel løsning (AP1) | Gjort for [låst referanse](docs/funn.md). 342 gamle krav er [klassifisert](docs/revisjon.md). |
+| 3 | Revidere krav og akseptanse (AP2, deretter løpende) | Forslag foreligger. 106 krav med [planlagte prøver](docs/D10.md); ingen produktprøver godkjent. Gjennomgang gjenstår. |
+| **4** | **Arkitektur, lager, dataflyt og driftskontroll** | **Pågår.** AP3, AP3.1 og AP4a foreligger som design. Se detaljene under. |
+| 5 | P1 – motor og panel sammen | Ikke startet. Importer IPL, start, kommenter, bekreft tidlig, prøv to klienter, omstart, pause og avslutning i HA. |
+| 6 | P2 – robusthet | Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring. |
+| 7 | P3 – bibliotek og redigering | Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg. |
+| 8 | P4 – betjening | Ikke startet. Prøv brygging, kamera og Teknisk på mobil, nettbrett og PC; editor på stor skjerm. |
+| 9 | P5 – rapport og historikk | Ikke startet. Sammenlign HTML og nedlastede byte med riktig journal, forsøk, tider og vedleggsrevisjoner. |
+| 10 | Samlet verifikasjon og stabilisering | Gjenstår. Prøv ren installasjon, HACS-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik. |
+| 11 | Kontrollert prøvebrygging | Gjenstår. Følg et helt brygg i målmiljøet med avtalt retrettmulighet. Ingen feilinjeksjon under reell brygging. |
+| 12 | Beslutte om HA skal overta | Ikke besluttet. Eieren vurderer bevis og restliste. Ingen automatisk overgang eller utfasing av Node-RED. |
+
+### Trinn 4 – fullført i designet og neste aktivitet
+
+- [AP3](docs/D14.md): normalisert SQLite, journal, HTML-arkiv, vedlikehold og tilbakeføring. [AP3.1](docs/D15.md): prosedyrer, revisjonsbundne vedlegg og private bilder.
+- **AP4a-1:** [Kildeansvar og arbeidsplan](docs/D16.md), [feltkoblinger](docs/D14e.md), [regler for null](docs/D17a.md), [kontrollkatalog](docs/D17.md) og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. [D13](docs/D13.md) viser faktisk testomfang.
+- **Neste forslag – AP4b:** Gå gjennom konsekvensene i D17 med eieren. Avklar valgene nederst i [D01](docs/D01.md). Beskriv roller, endepunkter, samtidige klienter og kladder, versjonssjekk, transaksjoner og feilforløp for P1. Velg HA/HACS-testgrunnlag. Se [sjekklisten i D16](docs/D16.md).
+- **Stopp før P1:** Bekreft omfang og prøver med eieren. Integrasjonskode krever separat klarsignal. Ingen installasjonskandidat, ny Excel-arbeidsbok eller HACS-release foreligger.
+
+Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
 
 ## Første lesing
 
@@ -27,6 +49,7 @@ Dette er et øyeblikksbilde. Bruk alltid gjeldende kilde før videre arbeid.
 | Historisk sporbarhet | [Klassifisering av kildekrav](spec/crosswalk.yaml) | [Revisjon](docs/revisjon.md) |
 | Meldinger mellom moduler | [JSON Schema](spec/contracts.schema.json) | [D06 felt og mottakere](docs/D06.md), [D08 HA](docs/D08.md), [D09 betjening](docs/D09.md) |
 | Lager og drift | [SQLite-skjema](spec/storage.sql) og [lagringsregler](spec/storage-rules.yaml) | [D14](docs/D14.md), [D14d transaksjoner](docs/D14d.md), [D14e felt og dataflyt](docs/D14e.md) |
+| Kontroll og fravær | [Kontroll- og feltkilde](spec/controls.yaml) sammen med D06 og SQLite | [D16 arbeidsplan](docs/D16.md), [D17 kontrollsett](docs/D17.md), [D17a null](docs/D17a.md) |
 | Template, tid og vedlegg | [D07 formatforslag](docs/D07.md) og [D15 mediebruk](docs/D15.md), med tilhørende kontrakter og krav | Les også D06 og D14. Planlagt format er ikke det samme som en utgitt fil. |
 
 Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, et krav og et skjema: vis konkret avvik og konsekvens. Avklar det som endrer funksjonen før du retter kilden og tilhørende prøve.
@@ -45,14 +68,8 @@ Med 7:43 igjen, en lagret kommentar og 126 sekunders nedetid skal sesjon, fasefo
 
 Spor [J03 og J04](docs/D03.md) via [gjenlesing](docs/D05.md), [Hendelse og Visning](docs/D06.md) og `events` / `restorations` i [D14a](docs/D14a.md) til Teknisk og rapport. Det forventes én `state_restored` per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med [V-J03 og V-J04](docs/D10.md). Dette er forventet atferd, ikke et testresultat.
 
-## Videreføring
-
-1. **Før bygging:** Gå gjennom de åpne valgene i D01. Konkretiser endepunkter, roller, samtidige klienter og utkast, versjonssjekk, transaksjoner og feilforløp. Kontroller HA/HACS-forutsetninger. [Notatet om systemkontroll](docs/notat-systemkontroll.md) er et forslag til hvordan kontraktene kan etterprøves, ikke et vedtak om å endre databasen.
-2. **Etter eget klarsignal:** Bygg motor og panel sammen i P1 slik at ett sammenhengende bryggeforløp kan prøves. Fortsett med P2 robusthet, P3 bibliotek og Excel, P4 betjening og P5 rapport. Følg [prøveplanen](docs/akseptanse.md). Første prøve av en funksjon er ikke sluttgodkjenning.
-3. **Før produksjon:** Dokumenter installasjon, oppdatering, tilbakeføring og hel bryggedag. Overgang fra gammel løsning krever en egen beslutning.
-
 ## Arbeidsform og neste overlevering
 
 - Onboarding alene gir ingen tillatelse til endringer. Ved diskusjon, vent på «start». Hold deg til avtalt omfang. Ikke opprett release, installer, start HA på nytt eller endre driftsdata på grunnlag av dette dokumentet.
 - Bruk [kontrollene i D13](docs/D13.md) fra repositoryroten. Kjør først uten `--write`. Etter en avtalt kildeendring: regenerer, se gjennom diff og kjør kontrollene på nytt. Kjør aldri design-SQL mot drift. Målmiljøet er eierens eksisterende HA med separat dataområde. Bruk syntetiske testdata og aldri feilprøver under reell brygging.
-- Etter hver arbeidspakke: oppdater beslutninger i D01, faktisk status og testgrunnlag i D13 og sporbarhet i kravkilden. Oppdater dato, øyeblikksbilde og neste steg her. Bevar stabile krav-ID-er og historiske bevis med riktig versjon. Ikke legg private bilder eller bryggelogger i Git.
+- Etter hver arbeidspakke: oppdater beslutninger i D01, faktisk status og testgrunnlag i D13 og sporbarhet i kravkilden. Oppdater dato, øyeblikksbilde og neste steg her. Regenerer også HTML etter [D13](docs/D13.md). Bevar stabile krav-ID-er og historiske bevis med riktig versjon. Ikke legg private bilder eller bryggelogger i Git.

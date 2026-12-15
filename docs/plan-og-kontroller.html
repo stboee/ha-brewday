@@ -1,0 +1,2917 @@
+<!doctype html><html lang="nb"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HA Brewday – plan og kontroller</title><style>
+:root{color-scheme:light dark;--page:#f7f6f1;--ink:#192f36;--paper:white;--accent:#08675c;--rule:#cedad6}
+@media(prefers-color-scheme:dark){:root{--page:#112428;--ink:#e9f2ef;--paper:#182f35;--accent:#86dfc6;--rule:#486169}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.56 system-ui,sans-serif}
+nav{position:sticky;top:0;background:#103b41;padding:.85rem 4%;display:flex;gap:1.25rem;overflow:auto}
+nav a{white-space:nowrap;color:white;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
+main{max-width:1380px;margin:auto;padding:1em 4%}section{scroll-margin-top:4.5em}
+h1,h2,h3{line-height:1.2;overflow-wrap:anywhere}h1{margin-top:1.6em;font-size:clamp(1.7rem,3vw,2.6rem)}
+h2{margin:1.7em 0 .5em;color:var(--accent)}p,li,blockquote{max-width:85ch;overflow-wrap:anywhere}
+blockquote{margin-left:0;border-left:4px solid var(--accent);padding:.7em 1.2em;background:var(--paper)}
+a{color:var(--accent)}li+li{margin-top:.48em}code{font-size:.94em}
+.grid{overflow:auto;margin:1em 0}table{width:100%;border-collapse:collapse;font-size:.93em;background:var(--paper)}
+th,td{text-align:left;vertical-align:top;padding:.64em .72em;border-bottom:1px solid var(--rule)}
+td{min-width:6em;overflow-wrap:anywhere}th{background:#225759;color:white}tr:nth-child(even){background:var(--page)}
+tr:hover{outline:2px solid var(--accent);outline-offset:-2px}td:first-child{font-weight:600}
+#part0 table tr td:nth-child(2){min-width:13em}#part2 table:first-of-type td{min-width:5em}
+@media print{nav{display:none}.grid{overflow:visible}section{break-before:page}table{font-size:8pt}
+tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
+</style><body><nav>
+<a href="#part0">Plan og status</a>
+<a href="#part1">Før bygging</a>
+<a href="#part2">Systemkontroll</a>
+<a href="#part3">Nullverdier</a>
+<a href="#part4">Feltflyt</a>
+</nav><main><p>HA BREWDAY · AP4a-1 · Design til gjennomgang. Andre dokumenter åpnes på GitHub (main).</p>
+<section id="part0"><h1 id="part0-ha-brewday--overlevering-til-ny-chat">HA Brewday – overlevering til ny chat</h1>
+<p><strong>Sist gjennomgått 15.12.2026.</strong> Prosjekt: <a href="https://github.com/stboee/ha-brewday">stboee/ha-brewday</a>. Arbeidsspråk: norsk. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">Beslutninger</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">Status og kontroller</a></p>
+<h2 id="part0-lim-dette-inn-i-en-ny-chat">Lim dette inn i en ny chat</h2>
+<blockquote>
+<p>Les <a href="https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md">https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md</a> og følg leserekkefølgen der. Kontroller gjeldende main. Oppsummer hvor vi står, hva som er besluttet, hva som fortsatt er forslag, og hva vi bør gjøre først. Forklar omstartseksemplet. Si fra om kilder du ikke fikk lest. Vent med endringer til jeg ber deg starte.</p>
+</blockquote>
+<h2 id="part0-hvor-står-vi">Hvor står vi?</h2>
+<p><strong>Nå: trinn 4 av 12, detaljdesign før første HA-prototype.</strong> AP4a-1 har 71 beståtte designprøver. De viser at kildene og testeksemplene henger sammen, ikke at en bryggedag er prøvd i HA. Neste aktivitet er å gå gjennom kontrollene og lukke åpne grensesnittvalg, ikke å installere noe. Den gamle løsningen forblir separat.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Trinn</th>
+<th>Planlagt aktivitet</th>
+<th>Status og hva som gjenstår</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Opprette eget HA-prosjekt</td>
+<td>Gjort. Arbeidet fortsetter i dette repositoryet.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Kartlegge gammel løsning (AP1)</td>
+<td>Gjort for <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">låst referanse</a>. 342 gamle krav er <a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">klassifisert</a>.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Revidere krav og akseptanse (AP2, deretter løpende)</td>
+<td>Forslag foreligger. 106 krav med <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">planlagte prøver</a>; ingen produktprøver godkjent. Gjennomgang gjenstår.</td>
+</tr>
+<tr class="even">
+<td><strong>4</strong></td>
+<td><strong>Arkitektur, lager, dataflyt og driftskontroll</strong></td>
+<td><strong>Pågår.</strong> AP3, AP3.1 og AP4a foreligger som design. Se detaljene under.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>P1 – motor og panel sammen</td>
+<td>Ikke startet. Importer IPL, start, kommenter, bekreft tidlig, prøv to klienter, omstart, pause og avslutning i HA.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>P2 – robusthet</td>
+<td>Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>P3 – bibliotek og redigering</td>
+<td>Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg.</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>P4 – betjening</td>
+<td>Ikke startet. Prøv brygging, kamera og Teknisk på mobil, nettbrett og PC; editor på stor skjerm.</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>P5 – rapport og historikk</td>
+<td>Ikke startet. Sammenlign HTML og nedlastede byte med riktig journal, forsøk, tider og vedleggsrevisjoner.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Samlet verifikasjon og stabilisering</td>
+<td>Gjenstår. Prøv ren installasjon, HACS-oppdatering, tilbakeføring og langvarig bruk. Lukk eller dokumenter avvik.</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Kontrollert prøvebrygging</td>
+<td>Gjenstår. Følg et helt brygg i målmiljøet med avtalt retrettmulighet. Ingen feilinjeksjon under reell brygging.</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Beslutte om HA skal overta</td>
+<td>Ikke besluttet. Eieren vurderer bevis og restliste. Ingen automatisk overgang eller utfasing av Node-RED.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part0-trinn-4--fullført-i-designet-og-neste-aktivitet">Trinn 4 – fullført i designet og neste aktivitet</h3>
+<ul>
+<li><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">AP3</a>: normalisert SQLite, journal, HTML-arkiv, vedlikehold og tilbakeføring. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">AP3.1</a>: prosedyrer, revisjonsbundne vedlegg og private bilder.</li>
+<li><strong>AP4a-1:</strong> <a href="#part1">Kildeansvar og arbeidsplan</a>, <a href="#part4">feltkoblinger</a>, <a href="#part3">regler for null</a>, <a href="#part2">kontrollkatalog</a> og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a> viser faktisk testomfang.</li>
+<li><strong>Neste forslag – AP4b:</strong> Gå gjennom konsekvensene i D17 med eieren. Avklar valgene nederst i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a>. Beskriv roller, endepunkter, samtidige klienter og kladder, versjonssjekk, transaksjoner og feilforløp for P1. Velg HA/HACS-testgrunnlag. Se <a href="#part1">sjekklisten i D16</a>.</li>
+<li><strong>Stopp før P1:</strong> Bekreft omfang og prøver med eieren. Integrasjonskode krever separat klarsignal. Ingen installasjonskandidat, ny Excel-arbeidsbok eller HACS-release foreligger.</li>
+</ul>
+<p>Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.</p>
+<h2 id="part0-første-lesing">Første lesing</h2>
+<ol type="1">
+<li>Kontroller repository, gren og full commit-ID. Les <a href="https://github.com/stboee/ha-brewday/blob/main/README.md">README</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">D00 – dokumentkart</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13 – status</a> fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.</li>
+<li>Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a> for eierens valg, også siste avsnitt om åpne forslag. Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">funnene</a> før du viderefører gammel oppførsel. <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">Bryggeassistent med Node-RED</a> er låst som historisk funksjonsreferanse. Den er ikke byggekilde. Gjæringsassistenten er et annet produkt.</li>
+<li>Les <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D04.md">D04 – ansvar</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">D05 – sesjon</a>. Finn krav-ID, kontrakt, test og akseptansekriterium for oppgaven i tabellen under. Følg én handling helt frem til resultatet operatøren ser.</li>
+<li>Gi en kort kvittering: <strong>Hva har du lest? Hva er besluttet? Hva kan bevises? Hva er åpent? Hva er neste avgrensede oppgave?</strong> Oppgi hvilke kontroller du selv har kjørt og hvilke som bare er dokumentert. Mangler du tilgang, be om riktig revisjon eller de konkrete filene. Ikke fyll hull med antakelser fra en tidligere chat.</li>
+</ol>
+<h2 id="part0-hvor-skal-endringer-gjøres">Hvor skal endringer gjøres?</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Oppgave</th>
+<th>Rediger kilde ved avtalt endring</th>
+<th>Les resultat og sammenheng</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Krav og akseptanse</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Krav, prøve og forventet resultat</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D02.md">D02 funksjon</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">D03 teknikk</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10 matrise</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">prøveplan</a></td>
+</tr>
+<tr class="even">
+<td>Historisk sporbarhet</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/crosswalk.yaml">Klassifisering av kildekrav</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">Revisjon</a></td>
+</tr>
+<tr class="odd">
+<td>Meldinger mellom moduler</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/contracts.schema.json">JSON Schema</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06 felt og mottakere</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D08.md">D08 HA</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D09.md">D09 betjening</a></td>
+</tr>
+<tr class="even">
+<td>Lager og drift</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQLite-skjema</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage-rules.yaml">lagringsregler</a></td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14.md">D14</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14d.md">D14d transaksjoner</a>, <a href="#part4">D14e felt og dataflyt</a></td>
+</tr>
+<tr class="odd">
+<td>Kontroll og fravær</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Kontroll- og feltkilde</a> sammen med D06 og SQLite</td>
+<td><a href="#part1">D16 arbeidsplan</a>, <a href="#part2">D17 kontrollsett</a>, <a href="#part3">D17a null</a></td>
+</tr>
+<tr class="even">
+<td>Template, tid og vedlegg</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/D07.md">D07 formatforslag</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15 mediebruk</a>, med tilhørende kontrakter og krav</td>
+<td>Les også D06 og D14. Planlagt format er ikke det samme som en utgitt fil.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, et krav og et skjema: vis konkret avvik og konsekvens. Avklar det som endrer funksjonen før du retter kilden og tilhørende prøve.</p>
+<h2 id="part0-rammer-som-må-bevares">Rammer som må bevares</h2>
+<ul>
+<li>Én HA-integrasjon med panel i samme HACS-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.</li>
+<li>Én aktiv brygging. Lås publisert templaterevisjon ved start. Ved ulagret kladd: «Lagre og start», «Forkast og start med lagret versjon» eller «Avbryt». Nummerert identitet er ikke utførelsesrekkefølge. Behold import av JSON-template 1.0, ikke migrering av gamle sesjoner.</li>
+<li>Én knapp for neste manuelle punkt, også før tiden, uten ekstra dialog. Skill mellom fysisk dobbelttrykk innen 2 000 ms og ny sending av samme forespørsel. Se K02, K03 og K05. Brygging må fungere på mobil, nettbrett og PC. Editor kan kreve stor skjerm.</li>
+<li>Én privat, normalisert SQLite-database. Ikke gjem strukturer i tekstfelt. Bevar journalen, revisjonene av prosedyrer og private bilder knyttet til riktig kommentar. Arkiver ved slutt. Ny HTML-rapport er en egen utgave, ikke en overskriving.</li>
+<li>Gjenopptak fra journal ved omstart er ikke tilbakeføring av backup. Backup og full tilbakeføring er bare tillatt mellom brygg. Pause er aktiv brygging. Ved tilbakeføring må både kilde og mål være bekreftet inaktive.</li>
+</ul>
+<h2 id="part0-kontrollspørsmål-hva-skjer-ved-omstart-i-innmesk">Kontrollspørsmål: Hva skjer ved omstart i Innmesk?</h2>
+<p>Med 7:43 igjen, en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis <strong>5:37 igjen</strong> (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå <strong>7:43</strong>. Et forfalt manuelt punkt venter på operatøren.</p>
+<p>Spor <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D03.md">J03 og J04</a> via <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">gjenlesing</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">Hendelse og Visning</a> og <code>events</code> / <code>restorations</code> i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> til Teknisk og rapport. Det forventes én <code>state_restored</code> per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">V-J03 og V-J04</a>. Dette er forventet atferd, ikke et testresultat.</p>
+<h2 id="part0-arbeidsform-og-neste-overlevering">Arbeidsform og neste overlevering</h2>
+<ul>
+<li>Onboarding alene gir ingen tillatelse til endringer. Ved diskusjon, vent på «start». Hold deg til avtalt omfang. Ikke opprett release, installer, start HA på nytt eller endre driftsdata på grunnlag av dette dokumentet.</li>
+<li>Bruk <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">kontrollene i D13</a> fra repositoryroten. Kjør først uten <code>--write</code>. Etter en avtalt kildeendring: regenerer, se gjennom diff og kjør kontrollene på nytt. Kjør aldri design-SQL mot drift. Målmiljøet er eierens eksisterende HA med separat dataområde. Bruk syntetiske testdata og aldri feilprøver under reell brygging.</li>
+<li>Etter hver arbeidspakke: oppdater beslutninger i D01, faktisk status og testgrunnlag i D13 og sporbarhet i kravkilden. Oppdater dato, øyeblikksbilde og neste steg her. Regenerer også HTML etter <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a>. Bevar stabile krav-ID-er og historiske bevis med riktig versjon. Ikke legg private bilder eller bryggelogger i Git.</li>
+</ul>
+</section>
+<section id="part1"><h1 id="part1-d16--gjennomføringsplan-og-kildeansvar">D16 – Gjennomføringsplan og kildeansvar</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part0">Fremdrift i 12 trinn</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">Teststatus</a> · AP4a-1, til gjennomgang</p>
+<p><strong>Målet før P1:</strong> Eieren skal kunne følge en brukerhandling fra krav via data og beslutning til synlig resultat, med en prøve som faktisk kan avsløre en feil. Ikke godkjenn en funksjon fordi alle tabellene finnes.</p>
+<h2 id="part1-hva-ap4a-leverer">Hva AP4a leverer</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Oppgave</th>
+<th>Gjort i design og verktøy</th>
+<th>Ikke bevist ennå</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Kildeansvar</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">D00</a>, kildene under og generert dokumentasjon</td>
+<td>Reproduserbar ferdig produktpakke</td>
+</tr>
+<tr class="even">
+<td>2. Felt og dataflyt</td>
+<td><a href="#part4">D14e</a>: hver lagret kolonne har en kobling eller en intern oppgave. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene.</td>
+<td>At hver mottaker faktisk bruker verdien</td>
+</tr>
+<tr class="odd">
+<td>3. Fravær</td>
+<td><a href="#part3">D17a</a> omfatter alle felt som tillater null, også påkrevde nøkler med null som eneste tillatte verdi.</td>
+<td>Alle betingelser i data fra en virkelig klient</td>
+</tr>
+<tr class="even">
+<td>4. Systemkontroll</td>
+<td><a href="#part2">D17</a> med kontroll-ID, forventning, konsekvens og tiltak. H04 og J17 i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a>.</td>
+<td>Utføring i HA og faktisk sperring av start</td>
+</tr>
+<tr class="odd">
+<td>5. Automatisering</td>
+<td>Kontroll av kataloger, SQL-definisjoner, koblinger, prøvehenvisninger, avvik i lesesider og syntetiske svar. K07 og L05.</td>
+<td>Faktisk kodebruk, installasjon og operatørens akseptanse</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part1-én-kilde-per-opplysning">Én kilde per opplysning</h2>
+<ul>
+<li>Eieren avgjør funksjonen. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a> skiller valg fra forslag. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Kravkilden</a> eier ID, modul, forventning, planlagt prøve og kriterium. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/crosswalk.yaml">Historikken</a> knytter tidligere behov til dagens krav uten å arve testresultater.</li>
+<li><a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQL</a> eier fysisk skjema og feltformål. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage-rules.yaml">Lagringsreglene</a> beskriver transaksjoner og integritetsprøver. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/contracts.schema.json">JSON Schema</a> eier navn, typer, retning og lovlige meldinger. Ikke les inn Markdown-tabeller som produksjonsdata.</li>
+<li><a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Kontrollkilden</a> eier kontrollsett, fraværsklasser, koblinger og utvalgte obligatoriske mottakere. D14e viser en konkret feltleser eller en gruppe lesere. En kobling er ikke nødvendigvis en kopiering: et felt kan være en oppslagsnøkkel, og ved import går verdien motsatt vei. <code>Svar.error/Feil.code</code> betyr at hele feilobjektet kan mangle, men at en feil alltid har kode.</li>
+<li><a href="https://github.com/stboee/ha-brewday/blob/main/tools/controls.py">Kontrollverktøyet</a> setter deklarerte og nødvendige avhengigheter inn i en separat SQLite-katalog i minnet. Visningen <code>gaps</code> skal være tom. Katalogen forkastes etter kontroll. Ingen ekstra driftsdatabase. Maskinell fullstendighet kan ikke avgjøre om betydningen er riktig.</li>
+<li>Lesesidene bygges etter <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D13.md">D13</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/notat-systemkontroll.md">Sammenligningsnotatet</a> dokumenterer inspirasjonskilden, ikke nye krav. Ved konflikt rettes kilden og prøven sammen; ved produktendring avklares forventet funksjon først.</li>
+</ul>
+<h2 id="part1-hvordan-en-kontroll-skal-forstås">Hvordan en kontroll skal forstås</h2>
+<p><strong>Eksempel:</strong> Et brygg kan være helt friskt og likevel sperre <em>ny</em> start. SC-07 skal da forklare at en sesjon er aktiv. Det er ingen grunn til å reparere journalen.</p>
+<ol type="1">
+<li><code>inspect</code> er lesing og kan aldri åpne Start. <code>start</code> er en ny kontroll for den aktuelle operatøren, klienten og planrevisjonen. Den omfatter også egne prøver av skriveforbindelse, plass og midlertidig skriving. Ingen endring av bryggedata ved kontroll. Ingen periodisk fullskann i tomgang.</li>
+<li>Én rad per forventet ID. Ukjent, gjentatt eller manglende rad gjør svaret ugyldig. <code>ok</code> har observasjon. <code>deviation</code> har observasjon og tiltak. <code>not_checked</code> har null observasjon, forklaring og tiltak. Et observert avvik på én rad kan gjøre andre prøver umulige. Ikke fyll inn et tidligere resultat.</li>
+<li>Ved avvik eller uteblitt kontroll betyr <strong>Sperr</strong> at ny start ikke tillates. <strong>Varsle</strong> gjelder kun den avgrensede funksjonen. En rapportfeil er ikke i seg selv en journalfeil. Ved ukjent lagerversjon skal feltet være null; avvik må kunne vises uten vellykket lagring. Vis berørt objekt sammen med forventet og faktisk resultat.</li>
+<li>Kontroll er ikke tillatelse fra klienten. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D05.md">D05</a> krever ny verifikasjon hos tjeneren før endring. Hvis port, lager, bruker eller plan endres før lagring, må forsøket avvises eller kontrolleres på nytt. Ikke bruk gammel grønn status etter omstart.</li>
+<li><a href="#part2">D17</a> viser referansen for nytt, isolert lager. Ved implementasjon skal forventningen følge riktig kodeversjon, aldri hentes fra databasen som skal kontrolleres. Sjekk også uventede objekter. Nøyaktig DDL-sammenligning er streng: en ufarlig formateringsforskjell kan kreve gjennomgang. En kjent forgjenger må gjennom eget migreringsløp på kopi. Ingen automatisk omskriving under åpning.</li>
+<li>Historiske feil og friskmelding per kilde hører til driftsmeldingene. Et eventuelt varig arkiv over <strong>alle</strong> kontrollkjøringer krever egen vurdering av oppbevaring og tilgang. Inspeksjonen skal ikke skrive til databasen som undersøkes. Produktprøver har egne daterte bevis, se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">akseptanse</a>.</li>
+</ol>
+<h2 id="part1-neste-arbeid-før-p1-ap4b">Neste arbeid før P1 (AP4b)</h2>
+<p>Bruk ett forløp: importer IPL → velg lagret revisjon → start → kommenter → bekreft før tiden → pause → omstart → fortsett → avslutt. Test også uten pause. Følg én og samme sesjon, revisjon og kommando-ID gjennom hver relevant grense.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Avklaring</th>
+<th>Ferdig når</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Produktvalg i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D01.md">D01</a></td>
+<td>Åpne spørsmål om pause, klienter, skjermflyt, opprydding og format er besluttet eller tydelig avgrenset fra P1.</td>
+</tr>
+<tr class="even">
+<td>HA og HACS</td>
+<td>Versjoner, pakke, installasjon, oppdatering og retur er spesifisert for eierens HA uten inngrep i gammel løsning.</td>
+</tr>
+<tr class="odd">
+<td>Roller og meldinger</td>
+<td>Hvert P1-endepunkt har avsender, mottaker, rettighet, versjon, forespørsel, svar, feil og virkning ved frakobling.</td>
+</tr>
+<tr class="even">
+<td>Samtidighet og lagring</td>
+<td>Vis hvordan to klienter, eldre kladder, dobbelttrykk, tapt svar, krasj og uviss lagring håndteres i hver transaksjon. Avklar kostnad og gyldighetstid for kontroll av store mediefiler.</td>
+</tr>
+<tr class="odd">
+<td>Kontroll og sporbarhet</td>
+<td>Gå gjennom sperrene i D17. Avtal hvordan faktisk feltbruk, dynamiske feilprøver og implementasjonsbevis erstatter tomme bevisfelt. Bekreft P1-utvalg og hva som må testes senere.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Neste beslutning:</strong> Er P1 avgrenset og etterprøvbart nok til at eieren vil starte bygging? Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/akseptanse.md">prøveplan P1–P5</a>. Verken dette dokumentet eller beståtte designprøver gir klarsignal.</p>
+</section>
+<section id="part2"><h1 id="part2-d17--systemkontroll">D17 – Systemkontroll</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p>Dette er <strong>forventede prøver</strong>, ikke utførte HA-kontroller. <a href="#part1">D16</a> beskriver beslutningen og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D10.md">D10</a> beviskravene. Begge = lesekontroll og førkontroll. Start = bare førkontroll. Konsekvens gjelder også hvis prøven ikke kan utføres.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Kilde</th>
+<th>Sett</th>
+<th>Ved avvik</th>
+<th>Krav</th>
+<th>Metode</th>
+<th>Forventning</th>
+<th>Tiltak</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SC-01</td>
+<td>Lager</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>J02 J09</td>
+<td>Åpne kjent lager uten opprettelse</td>
+<td>Lageret kan leses uten erstatningsfil.</td>
+<td>Kontroller tilgang og bevart original.</td>
+</tr>
+<tr class="even">
+<td>SC-02</td>
+<td>Lager</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>J17 A07</td>
+<td>Sammenlign versjon og hver SQL-definisjon</td>
+<td>Samsvar med medfølgende skjema for denne versjonen.</td>
+<td>Stans endring. Avklar versjon, migrering eller godkjent kopi.</td>
+</tr>
+<tr class="odd">
+<td>SC-03</td>
+<td>Lager</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>J09 J11</td>
+<td>integrity_check og foreign_key_check</td>
+<td>Integritet OK og ingen brutte referanser.</td>
+<td>Bevar originalen og undersøk en kopi.</td>
+</tr>
+<tr class="even">
+<td>SC-04</td>
+<td>Motor</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>S01 J02 J05 J13</td>
+<td>Kontroller revisjoner, journalrekkefølge, overganger og slutt</td>
+<td>Entydig historikk og høyst én aktiv sesjon.</td>
+<td>Stans nye handlinger ved tvil. Ikke rediger historikken.</td>
+</tr>
+<tr class="odd">
+<td>SC-05</td>
+<td>Lager</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>J12 J15 V02 V04</td>
+<td>Følg revisjoner, ankere, vedlegg og private eiere</td>
+<td>Gyldige plan- og mediekoblinger, størrelser og summer.</td>
+<td>Undersøk navngitt revisjon på kopi.</td>
+</tr>
+<tr class="even">
+<td>SC-06</td>
+<td>Rapport</td>
+<td>Begge</td>
+<td>Varsle</td>
+<td>H02 R09 J13</td>
+<td>Sammenlign sluttjobb, journalgrense og arkivsum</td>
+<td>Eksisterende rapporter stemmer. Bevisst sletting er tillatt.</td>
+<td>Undersøk den berørte utgaven. Ikke overskriv originalen.</td>
+</tr>
+<tr class="odd">
+<td>SC-07</td>
+<td>Applikasjon</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>S01 M11</td>
+<td>Les aktivitet og portens eier for handlingen</td>
+<td>Inaktiv og fri eller reservert for denne starten.</td>
+<td>Vent på pågående operasjon. Pause er ikke inaktivitet.</td>
+</tr>
+<tr class="even">
+<td>SC-08</td>
+<td>HA</td>
+<td>Begge</td>
+<td>Sperr</td>
+<td>A04 A08</td>
+<td>Kontroller bruker og klientens versjon mot tjener</td>
+<td>Denne klienten er kompatibel og har rett til å starte.</td>
+<td>Koble til på nytt med riktig versjon og tilgang.</td>
+</tr>
+<tr class="odd">
+<td>SC-09</td>
+<td>Lager</td>
+<td>Start</td>
+<td>Sperr</td>
+<td>J14</td>
+<td>Les innstillinger på den faktiske skriveforbindelsen</td>
+<td>foreign_keys og recursive_triggers på, DELETE og EXTRA.</td>
+<td>Avvis forbindelsen. Kontroller åpning og lagermodus.</td>
+</tr>
+<tr class="even">
+<td>SC-10</td>
+<td>Lager</td>
+<td>Start</td>
+<td>Sperr</td>
+<td>J07</td>
+<td>Skriv, les og rydd i eget isolert prøveområde</td>
+<td>Skriving, gjenlesing og opprydding lykkes.</td>
+<td>Kontroller rettigheter, disk og opprydding.</td>
+</tr>
+<tr class="odd">
+<td>SC-11</td>
+<td>Lager</td>
+<td>Start</td>
+<td>Sperr</td>
+<td>J07</td>
+<td>Mål plass på lagervolumet</td>
+<td>Minst 50 MiB ledig og mindre enn 99 % brukt.</td>
+<td>Frigjør plass før start.</td>
+</tr>
+<tr class="even">
+<td>SC-12</td>
+<td>Lager</td>
+<td>Start</td>
+<td>Varsle</td>
+<td>J07</td>
+<td>Vurder samme plassmåling mot varselgrensen</td>
+<td>Minst 250 MiB ledig og mindre enn 95 % brukt.</td>
+<td>Vurder opprydding og ta kopi mellom brygg.</td>
+</tr>
+<tr class="odd">
+<td>SC-13</td>
+<td>Bibliotek</td>
+<td>Start</td>
+<td>Sperr</td>
+<td>B02 S01 S02</td>
+<td>Kontroller valgt plan under startreservasjonen</td>
+<td>Synlig gyldig revisjon, avklart kladd og uendret utvalg.</td>
+<td>Avklar kladd og velg en gyldig revisjon på nytt.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part2-rolleordbok-for-d06-og-d14e">Rolleordbok for D06 og D14e</h2>
+<p>En rolle navngir brukeren, modulen, funksjonen eller visningen i dataflyten. Ikke et krav om egne kodepakker.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Ansvarsområde</th>
+<th>Roller</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bruker</td>
+<td>Administrator, Operatør, Operatør via motor</td>
+</tr>
+<tr class="even">
+<td>Klient</td>
+<td>Panel, Editor, Teknisk, Sluttvisning, Medievelger</td>
+</tr>
+<tr class="odd">
+<td>HA-adapter</td>
+<td>HA, Automasjon, Tilgang</td>
+</tr>
+<tr class="even">
+<td>Applikasjon</td>
+<td>Applikasjon, Start, Duplikatkontroll, Svar, Foto, Kommentar</td>
+</tr>
+<tr class="odd">
+<td>Bryggemotor</td>
+<td>Motor, Tidsmotor</td>
+</tr>
+<tr class="even">
+<td>Plan og flytting</td>
+<td>Bibliotek, Excel-adapter, Import, Validert import, Eksport</td>
+</tr>
+<tr class="odd">
+<td>Varig lager</td>
+<td>Lager, Journal, Gjenlesing, Oppgradering, Skjemaforvaltning</td>
+</tr>
+<tr class="even">
+<td>Medier</td>
+<td>Mediebibliotek, Medietjeneste, Privat lesing</td>
+</tr>
+<tr class="odd">
+<td>Rapporter</td>
+<td>Rapport, Rapportmotor, Rapportarbeider, Arkiv, Nedlasting</td>
+</tr>
+<tr class="even">
+<td>Drift</td>
+<td>Drift, Kontroll, Kopikontroll, Vedlikehold, Opprydding, Rapportopprydding</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part2-utvalgte-avhengigheter-som-byggkontrollen-krever">Utvalgte avhengigheter som byggkontrollen krever</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Melding.felt</th>
+<th>Må minst leses av</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gjenoppretting.delta_ms</td>
+<td>Panel Rapport</td>
+</tr>
+<tr class="even">
+<td>Gjenoppretting.elapsed_ms</td>
+<td>Panel Rapport</td>
+</tr>
+<tr class="odd">
+<td>Kontroll.checks</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="even">
+<td>Prøve.status</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="odd">
+<td>Prøve.blocks_start</td>
+<td>Panel Applikasjon</td>
+</tr>
+<tr class="even">
+<td>Prøve.observed</td>
+<td>Panel</td>
+</tr>
+<tr class="odd">
+<td>Hendelse.due_ms</td>
+<td>Rapport Gjenlesing</td>
+</tr>
+<tr class="even">
+<td>Hendelse.at_ms</td>
+<td>Rapport Gjenlesing</td>
+</tr>
+<tr class="odd">
+<td>Data.note</td>
+<td>Rapport</td>
+</tr>
+<tr class="even">
+<td>Data.photos</td>
+<td>Lager</td>
+</tr>
+<tr class="odd">
+<td>Medieoriginal.session_id</td>
+<td>Eksport</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part2-forventet-skjema-fra-designkilden">Forventet skjema fra designkilden</h2>
+<p>Referansen er skapt i minnet fra <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">SQL</a>, ikke fra en installasjon. SHA-256 gjelder UTF-8 av hver CREATE-definisjon slik SQLite lagrer den. Også tekstendringer kan kreve gjennomgang. Interne SQLite-objekter er ikke med.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Objekt</th>
+<th>Versjon eller SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>user_version</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>index:attempt_edge</td>
+<td>c08ebdb2387e5f5d8b29cf7af935e79a4170763be3e36d3626eb02011a30e50d</td>
+</tr>
+<tr class="odd">
+<td>index:one_final</td>
+<td>dbb0b05f7526b37a6eb03d760219fe0603b48d4906d7118ec31eea9b08509b47</td>
+</tr>
+<tr class="even">
+<td>index:point_result</td>
+<td>5fd53edd95f2aacef974c070fb8a7ebd3e2727196693d10c9268b099993c078d</td>
+</tr>
+<tr class="odd">
+<td>table:backup_history</td>
+<td>154e1b3fc81a4ff4de9b5580c47846dfad79068570fb01292efcf0be3377f94b</td>
+</tr>
+<tr class="even">
+<td>table:command_receipts</td>
+<td>da1999bb967260bf9c117b4abb6ff529f29ea74a985ffd0769e10c850d16a930</td>
+</tr>
+<tr class="odd">
+<td>table:events</td>
+<td>2f64d30bdfab80ad25231b72567d9a1f35806e8662d1bf865f4e420aa37d91e5</td>
+</tr>
+<tr class="even">
+<td>table:final_jobs</td>
+<td>5085166974bc4979b5bbea36db343794da183a43e933035e9d8e406220385018</td>
+</tr>
+<tr class="odd">
+<td>table:maintenance_operations</td>
+<td>512e16058f08acec8d053844b341b6618deddd658853d6295218df20146561ce</td>
+</tr>
+<tr class="even">
+<td>table:maintenance_results</td>
+<td>2b454f67b8d4d6c398e669cef8d969a283ed42a299d5ecde14e56461617abb6b</td>
+</tr>
+<tr class="odd">
+<td>table:media_assets</td>
+<td>dcf8ef29cdf3eb868386455dde947ead85f2bf45222a367764de8e33d670a8e0</td>
+</tr>
+<tr class="even">
+<td>table:media_revisions</td>
+<td>453401b5d69b6a49d37bd748f140e9f8882d14f3cfb78fb8b1eb07c939ed71a6</td>
+</tr>
+<tr class="odd">
+<td>table:messages</td>
+<td>ecac3f8a7bdf9d977ffc1afa0a2fb2df15bafeea04be35149bf36864d1bd6a8c</td>
+</tr>
+<tr class="even">
+<td>table:note_media</td>
+<td>ed2bd27da27a991aa66a8b0ed1287b4e1bf75b15d69ae12a3d1748d65c805173</td>
+</tr>
+<tr class="odd">
+<td>table:operator_actions</td>
+<td>7c8a2ef7a600fb4344aee80012791372a118746f84e0a1605c36a1b22ff5e329</td>
+</tr>
+<tr class="even">
+<td>table:phase_media</td>
+<td>dc946b54d3db576aecd89d88d01ee45e54d7cf0474f86f2af20e97f66d789f5a</td>
+</tr>
+<tr class="odd">
+<td>table:phase_point_media</td>
+<td>20a984547c955cf00107172dda53fb75fff2b61c04ba572aa604fe3d44588229</td>
+</tr>
+<tr class="even">
+<td>table:phase_points</td>
+<td>2005a3684c81ab57dcffd0d721cd6040f6eb1644e022f7fd64b3a4f20a70170f</td>
+</tr>
+<tr class="odd">
+<td>table:phases</td>
+<td>e223e4b0c633bb801fbbe3ea5550cb5a30b94c5f0e7c9484f961950bee8366b8</td>
+</tr>
+<tr class="even">
+<td>table:point_notes</td>
+<td>9bea28013738c4a4bda4789a1c932cfdbd518f771188a1fc0ee1690e031f5e6e</td>
+</tr>
+<tr class="odd">
+<td>table:preferences</td>
+<td>bbdfe7970deebbdc2efcec0896d2e0d00dea961f2eaec22c704d3504124d45a7</td>
+</tr>
+<tr class="even">
+<td>table:reports</td>
+<td>e3ce45e0722b2fec9338fec7a55d399cb1cf03920d40d2344da6bd2215eaa67b</td>
+</tr>
+<tr class="odd">
+<td>table:restorations</td>
+<td>5cd8cfba5f985ed99ac955cb3146644fc0076b4afea93dbfabe8e5f971563484</td>
+</tr>
+<tr class="even">
+<td>table:schema_migrations</td>
+<td>1c8788342b788c7d1619e7760166079d0f33ba1e07db12764906c812f0f7c084</td>
+</tr>
+<tr class="odd">
+<td>table:sessions</td>
+<td>063592a5106250ef44c9b25efa56aec1de79d0a2f22abbcb60c51cd9189d4f9f</td>
+</tr>
+<tr class="even">
+<td>table:template_media</td>
+<td>68537aa7323ef985f49264ea7456830e7bb20125a07f14e1b827b4e36ea06223</td>
+</tr>
+<tr class="odd">
+<td>table:template_revisions</td>
+<td>21523df215e0a63c37b850958dcd0d0374733f7994ea36a9707059df8008f5e8</td>
+</tr>
+<tr class="even">
+<td>table:templates</td>
+<td>9ef37dab147f4c32560e9e7b047ac822b383947234f5a041f7afdafeca325834</td>
+</tr>
+<tr class="odd">
+<td>table:timer_anchors</td>
+<td>c47514b93f5b55c47b431650d5d0723b794c1e27098612efb556555646425cf0</td>
+</tr>
+<tr class="even">
+<td>table:timers</td>
+<td>dc8c68254b0f2293d18a690a0c2ed4aaf64356b78916ec92a328e939755cda78</td>
+</tr>
+<tr class="odd">
+<td>trigger:check_media</td>
+<td>21aa4000f016900f911e9281b1d6aac4fd04e23566170698d3ae3ce7e064929f</td>
+</tr>
+<tr class="even">
+<td>trigger:count_media</td>
+<td>a0862a8d59d311781920159097c54ca930b88e2b7e3cbb61451f2d8467f59659</td>
+</tr>
+<tr class="odd">
+<td>trigger:count_revision</td>
+<td>e5460cf55643cde2d5370b31e18c85e2acc3a5eb99ba8776db6a116d9fc42736</td>
+</tr>
+<tr class="even">
+<td>trigger:final_only</td>
+<td>72ab510772dfa64a469981278aabca0a6c0952cdfcb4d16b53ce8ecea23fd780</td>
+</tr>
+<tr class="odd">
+<td>trigger:fixed_media</td>
+<td>b65e1f60cb2fa44120d343b8a8086b931abb6e2ea0fe67a0c7133031b329594b</td>
+</tr>
+<tr class="even">
+<td>trigger:fixed_phase_media</td>
+<td>b4965d24c0ee35c3875b88d6dcc55e1c1c624ba0f216afd6ab03ad29be8e36d6</td>
+</tr>
+<tr class="odd">
+<td>trigger:fixed_phase_point_media</td>
+<td>52e930508eb817191317184e506c4d005f228f455b2a56b6e00dc1d0ed19f081</td>
+</tr>
+<tr class="even">
+<td>trigger:fixed_photo</td>
+<td>97fa8fb4511a6dcbeaa95116c898452de4d73b913ec533a5bcf115871b986374</td>
+</tr>
+<tr class="odd">
+<td>trigger:fixed_template_media</td>
+<td>8a94207dec2230e33c81092faea9eaf81b8db55b93be037cc28cea4e4a29d514</td>
+</tr>
+<tr class="even">
+<td>trigger:freeze_phase_points</td>
+<td>9dd67bc577c6a418f1dc8718ec6949da5b66dc062e62e3602fb99bbe81b68bbf</td>
+</tr>
+<tr class="odd">
+<td>trigger:freeze_phases</td>
+<td>abc8515f3d3118e78be334d081dbea47e96a6861408a950555ec7a5d53865047</td>
+</tr>
+<tr class="even">
+<td>trigger:freeze_timer_anchors</td>
+<td>0f745eccc6629c1dbfc688ad7353b197aea262c5a7ecab495866578d548c7c68</td>
+</tr>
+<tr class="odd">
+<td>trigger:freeze_timers</td>
+<td>c4079e7ede8f16608f673e57333f414da2d95a8b1daf5d30daa60d7a8610c841</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_event</td>
+<td>221604f0b7190696569f43d47f5af0bf0dc27ca6c9e8684dfec06b2374a9e8b9</td>
+</tr>
+<tr class="odd">
+<td>trigger:immutable_operator_actions</td>
+<td>ef1f865bc6414e8b0adc8ec7cba922d8521dc6a27a2fd230dc0256ba6825953c</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_phase_points</td>
+<td>0edcb74b209c7862c6df26af594deaab21b17f063a55a23ab6bedebf54f8936e</td>
+</tr>
+<tr class="odd">
+<td>trigger:immutable_phases</td>
+<td>4708dc0862ccd90712cbecd6e1223b9b0b5a49123975469d3c7b210f6daedbe9</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_plan</td>
+<td>a1b35f58f9ecebbd4bd87357aca0fee5039a85112b5a60434148dd0b43fd01e2</td>
+</tr>
+<tr class="odd">
+<td>trigger:immutable_point_notes</td>
+<td>b3b1ece4a4f5354df9d3c806fc8bd857bc01f398b16dd3dbbd2e87e4a54697d2</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_report</td>
+<td>d289325cee9e3baf20d91dd1615304af43501fc8092bd7ef621d8e232a20e507</td>
+</tr>
+<tr class="odd">
+<td>trigger:immutable_restorations</td>
+<td>e57e3d791cc3b154a0fb14fdf680060c523590977b23e9d6b78854f8b123fd97</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_session</td>
+<td>516476512dde3df7a4a9cddd4232a6dbec8e7328d93e6247f3c222c1b7ef8d9a</td>
+</tr>
+<tr class="odd">
+<td>trigger:immutable_timer_anchors</td>
+<td>8776c19759d71dbb9e6b36f8fb262f1806bae75d363a4a3bf030bf7dfcfcc61f</td>
+</tr>
+<tr class="even">
+<td>trigger:immutable_timers</td>
+<td>ba9b393d4e35bda38bdab1ff54dbae7107247d5b850ddde9ff12649bff5d9a6c</td>
+</tr>
+<tr class="odd">
+<td>trigger:job_transition</td>
+<td>a8441306ac458347a672c142f54ed25e2f46fa745ef25871d22ebd347c795a6d</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_media_asset</td>
+<td>c0af0c7c95d9af0807f443655985893b2100e8f425ee69d4571ab82c48126623</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_media_identity</td>
+<td>bdd6491de3b19233c7e184613af0d57d6bc55ba98f807530fa382aa5557fbfc7</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_number</td>
+<td>9ee620fcc1d43cd59670fb72fe467a0cb8c4926c53eb84232a2ce1c0cde91cf3</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_operator_actions</td>
+<td>a5656309997772351e860dbcef24625e059f66c6247241413d7a486c7a294fc7</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_phase_media</td>
+<td>2825afc9326df098dc1f689d4b519e51b64c86a500c87aa0461c308b7d0e0f2c</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_phase_point_media</td>
+<td>5a76ee3faa66a4406fc418592d2f71e7fb99a961a0d1cbcdaf731f2f175fee8b</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_phase_points</td>
+<td>657e6bd14fe56e4680229c1393c83404f683e69cc36cb2c899be38778b8e2086</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_phases</td>
+<td>1bf7dfb565ed11e93d54de0b5880d487825a7b969206fca8fdb6e19fe3bcd5cb</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_photo</td>
+<td>a91d87f28895a4b57ae19c5c6208aa40ba41fcfcede09d05214f92602c5d33bc</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_point_notes</td>
+<td>43847ac1ac105e12b205a6e901c9835b48f80a78a3e496f41853ee7edfe85175</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_restorations</td>
+<td>9d49e57b69ffc136c060fcbf0af57275322a39303ae184bc08db31e38a6eeae6</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_template_media</td>
+<td>bb951fa5aa03e69ce9a1b0d482442493b8331ae02f1b2629b07f444a2a42dd96</td>
+</tr>
+<tr class="even">
+<td>trigger:keep_timer_anchors</td>
+<td>4d922bc6f1b30fbcb74fa31eca22fb50d65c75791a55faabaa2e9b17865dd1d8</td>
+</tr>
+<tr class="odd">
+<td>trigger:keep_timers</td>
+<td>6b207e4e59c5e9c6630a4ac2a97459494158ab235315abf0f00cf3da143ee890</td>
+</tr>
+<tr class="even">
+<td>trigger:no_partial_delete</td>
+<td>81573c84deae7ece8b2b85f9b5ca54e077a4815d41ff16859e0252add2333a1b</td>
+</tr>
+<tr class="odd">
+<td>trigger:on_final</td>
+<td>ae7c2b4acbe3934e20a08e6d0f65c5c6cd2387062ff1c59f8dcc99f203c8aad5</td>
+</tr>
+<tr class="even">
+<td>trigger:one_open</td>
+<td>6d170f96364f80785fe459419fb2661ce61add0e4761b5b9083c0f9e8af0d5a9</td>
+</tr>
+<tr class="odd">
+<td>trigger:preserve_job</td>
+<td>c450fa583e1bbe661d34f3d01fe3c58d60dfabe515810ee486cad00d0d480474</td>
+</tr>
+<tr class="even">
+<td>trigger:protect_current</td>
+<td>0b31fb60859c5a09047bef17283a8ad5dc441d0ee879b68bfb1c001d0f726239</td>
+</tr>
+<tr class="odd">
+<td>trigger:removed_final</td>
+<td>4067a26606c1b104bba102451027d4ce6d86a5f8d9bd5684d7f60d1d8a3a530b</td>
+</tr>
+<tr class="even">
+<td>trigger:report_scope</td>
+<td>9d12bf397f66e6ddbfff80d741af18f15e903c1ebfa8155742b844170907fa74</td>
+</tr>
+<tr class="odd">
+<td>trigger:require_terminal</td>
+<td>4cdb960b355f3d69c735ca0d26bd10192de7a052bc37cf54660292a437d43e80</td>
+</tr>
+<tr class="even">
+<td>trigger:seal_operator_actions</td>
+<td>f6a239593d5935f3efaf1098ef89f5dc4b489cfb2e66553a3deab7f2c5036be7</td>
+</tr>
+<tr class="odd">
+<td>trigger:seal_phase_media</td>
+<td>74405d2a640076e4a12acb8d27edd034812346e8f66c4be21f9824dfaf04e428</td>
+</tr>
+<tr class="even">
+<td>trigger:seal_phase_point_media</td>
+<td>625df9d65f9d240211faf449c51369af4b07b32079e51695ebdeb87b7214b013</td>
+</tr>
+<tr class="odd">
+<td>trigger:seal_photo</td>
+<td>86ecf2276044b98f18d3e7720777684cf99370cc0ced4db6e14c2207145bc3bd</td>
+</tr>
+<tr class="even">
+<td>trigger:seal_plan</td>
+<td>0d6c358bf305d3df3b09f02baabac782158fe6bacf1c6a2e7e34b564f5170e17</td>
+</tr>
+<tr class="odd">
+<td>trigger:seal_point_notes</td>
+<td>532277cc59d4431ab44c31661413d0daba9efbba6b8c1045f19beeb73cfefab0</td>
+</tr>
+<tr class="even">
+<td>trigger:seal_restorations</td>
+<td>4b0e9f0f32b59af50e4b5dade5420abb3310fa41c877717915e317cfa04bf079</td>
+</tr>
+<tr class="odd">
+<td>trigger:seal_template_media</td>
+<td>24b90df23636de536731ba2b95cd337d39e59e2bc31525594d9f915565f4a561</td>
+</tr>
+<tr class="even">
+<td>trigger:validate_event</td>
+<td>27bfb2a49e0e6434485e64ff48c2eb14e75dfc3b236ed05f9c6238e053c26a91</td>
+</tr>
+<tr class="odd">
+<td>view:open_sessions</td>
+<td>1a0e209e48e47cba48f4aba29dc8c295f4e599f51119cc1f70a00ae030ad844e</td>
+</tr>
+<tr class="even">
+<td>view:terminal</td>
+<td>364077d9bcd2173c45f0da0ed5c600884a1622f5c4a397b3ab7ab6c5588ff0e3</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="part3"><h1 id="part3-d17a--når-er-null-riktig">D17a – Når er null riktig?</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p>27 kolonner i <a href="#part4">D14e</a> og 87 meldingsfelt i <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a>. Alle nøkler i en melding er obligatoriske. Null er ikke tallet 0, en tom liste eller et utelatt felt. SQL og kontraktens vilkår gjelder i tillegg til forklaringen.</p>
+<h2 id="part3-sqlite">SQLite</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Fravær</th>
+<th>Vilkår</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>command_receipts.error_code</td>
+<td>Ikke aktuelt</td>
+<td>Bare avvist eller feilet krever feilinformasjon.</td>
+</tr>
+<tr class="even">
+<td>command_receipts.error_column</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="odd">
+<td>command_receipts.error_message</td>
+<td>Ikke aktuelt</td>
+<td>Bare avvist eller feilet krever feilinformasjon.</td>
+</tr>
+<tr class="even">
+<td>command_receipts.error_path</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil på et konkret felt.</td>
+</tr>
+<tr class="odd">
+<td>command_receipts.error_row</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="even">
+<td>command_receipts.error_sheet</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="odd">
+<td>command_receipts.resource_id</td>
+<td>Ukjent</td>
+<td>Ingen kjent ressurs i svaret.</td>
+</tr>
+<tr class="even">
+<td>command_receipts.revision</td>
+<td>Ukjent</td>
+<td>Ingen bekreftet revisjon for svaret.</td>
+</tr>
+<tr class="odd">
+<td>events.attempt</td>
+<td>Ikke aktuelt</td>
+<td>Hendelse uten fase; fase og forsøk mangler sammen.</td>
+</tr>
+<tr class="even">
+<td>events.delayed</td>
+<td>Ikke aktuelt</td>
+<td>Kun reached har forsinkelsesflagg. Usann betyr registrert normalt.</td>
+</tr>
+<tr class="odd">
+<td>events.due_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilknyttet punkt eller frist. Ved omstart må begge mangle akkurat når relation er none.</td>
+</tr>
+<tr class="even">
+<td>events.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Hendelse uten fase; fase og forsøk mangler sammen.</td>
+</tr>
+<tr class="odd">
+<td>events.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilknyttet punkt eller frist. Ved omstart må begge mangle akkurat når relation er none.</td>
+</tr>
+<tr class="even">
+<td>events.reason</td>
+<td>Ikke aktuelt</td>
+<td>Kun phase_closed, skipped, interrupted og diagnostic skal ha årsak.</td>
+</tr>
+<tr class="odd">
+<td>events.request_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilhørende forespørsel, alltid ved state_restored.</td>
+</tr>
+<tr class="even">
+<td>final_jobs.error_code</td>
+<td>Ikke aktuelt</td>
+<td>Sluttjobben er ikke feilet.</td>
+</tr>
+<tr class="odd">
+<td>final_jobs.error_message</td>
+<td>Ikke aktuelt</td>
+<td>Sluttjobben er ikke feilet.</td>
+</tr>
+<tr class="even">
+<td>maintenance_results.target</td>
+<td>Ikke aktuelt</td>
+<td>Generelt funn uten objekt.</td>
+</tr>
+<tr class="odd">
+<td>media_assets.session_id</td>
+<td>Annen variant</td>
+<td>Delt prosedyre, ikke et privat sesjonsfoto.</td>
+</tr>
+<tr class="even">
+<td>media_revisions.content</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="odd">
+<td>media_revisions.digest</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="even">
+<td>media_revisions.filename</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="odd">
+<td>media_revisions.mime</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="even">
+<td>media_revisions.url</td>
+<td>Annen variant</td>
+<td>Lokal original i stedet for lenke.</td>
+</tr>
+<tr class="odd">
+<td>messages.resolved_ms</td>
+<td>Ikke ennå</td>
+<td>Meldingen er fremdeles aktiv.</td>
+</tr>
+<tr class="even">
+<td>timer_anchors.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Brygganker uten fase.</td>
+</tr>
+<tr class="odd">
+<td>timer_anchors.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Ankeret gjelder ikke et fasepunkt.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part3-meldinger">Meldinger</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Fravær</th>
+<th>Vilkår</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Anker.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Brygganker uten fase.</td>
+</tr>
+<tr class="even">
+<td>Anker.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Ankeret gjelder ikke et fasepunkt.</td>
+</tr>
+<tr class="odd">
+<td>Bibliotek.base_revision</td>
+<td>Første revisjon</td>
+<td>Ny template eller import uten eksisterende revisjon.</td>
+</tr>
+<tr class="even">
+<td>Bibliotek.candidate</td>
+<td>Ikke aktuelt</td>
+<td>Duplisering bruker eksisterende plan.</td>
+</tr>
+<tr class="odd">
+<td>Bibliotek.name</td>
+<td>Valgfritt</td>
+<td>Ved lagring kan navnet beholdes.</td>
+</tr>
+<tr class="even">
+<td>Bibliotek.template_id</td>
+<td>Første revisjon</td>
+<td>Ny template eller import uten eksisterende revisjon.</td>
+</tr>
+<tr class="odd">
+<td>Data.command</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved operator_action.</td>
+</tr>
+<tr class="even">
+<td>Data.delayed</td>
+<td>Ikke aktuelt</td>
+<td>Kun reached har forsinkelsesflagg. Usann betyr registrert normalt.</td>
+</tr>
+<tr class="odd">
+<td>Data.note</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved noted.</td>
+</tr>
+<tr class="even">
+<td>Data.outcome</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved operator_action.</td>
+</tr>
+<tr class="odd">
+<td>Data.reason</td>
+<td>Ikke aktuelt</td>
+<td>Kun phase_closed, skipped, interrupted og diagnostic skal ha årsak.</td>
+</tr>
+<tr class="even">
+<td>Data.restored</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved state_restored.</td>
+</tr>
+<tr class="odd">
+<td>Data.template_id</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved started.</td>
+</tr>
+<tr class="even">
+<td>Data.template_revision</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved started.</td>
+</tr>
+<tr class="odd">
+<td>Data.timezone</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved started.</td>
+</tr>
+<tr class="even">
+<td>Data.version</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved started og state_restored.</td>
+</tr>
+<tr class="odd">
+<td>Driftsmelding.resolved_ms</td>
+<td>Ikke ennå</td>
+<td>Meldingen er fremdeles aktiv.</td>
+</tr>
+<tr class="even">
+<td>Feil.column</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="odd">
+<td>Feil.path</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil på et konkret felt.</td>
+</tr>
+<tr class="even">
+<td>Feil.row</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="odd">
+<td>Feil.sheet</td>
+<td>Ikke aktuelt</td>
+<td>Ingen feil med denne Excel-posisjonen.</td>
+</tr>
+<tr class="even">
+<td>Funn.target</td>
+<td>Ikke aktuelt</td>
+<td>Generelt funn uten objekt.</td>
+</tr>
+<tr class="odd">
+<td>Gjenoppretting.delta_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen punktfrist. Null er ikke 0 ms.</td>
+</tr>
+<tr class="even">
+<td>Hendelse.attempt</td>
+<td>Ikke aktuelt</td>
+<td>Hendelse uten fase; fase og forsøk mangler sammen.</td>
+</tr>
+<tr class="odd">
+<td>Hendelse.due_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilknyttet punkt eller frist. Ved omstart må begge mangle akkurat når relation er none.</td>
+</tr>
+<tr class="even">
+<td>Hendelse.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Hendelse uten fase; fase og forsøk mangler sammen.</td>
+</tr>
+<tr class="odd">
+<td>Hendelse.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilknyttet punkt eller frist. Ved omstart må begge mangle akkurat når relation er none.</td>
+</tr>
+<tr class="even">
+<td>Hendelse.request_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tilhørende forespørsel, alltid ved state_restored.</td>
+</tr>
+<tr class="odd">
+<td>Kommando.attempt</td>
+<td>Ukjent</td>
+<td>Nødavslutning uten verifisert fase eller forsøk.</td>
+</tr>
+<tr class="even">
+<td>Kommando.note</td>
+<td>Ikke aktuelt</td>
+<td>Handlingen er ikke kommentar.</td>
+</tr>
+<tr class="odd">
+<td>Kommando.phase_id</td>
+<td>Ukjent</td>
+<td>Nødavslutning uten verifisert fase eller forsøk.</td>
+</tr>
+<tr class="even">
+<td>Kommando.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Verken bekreftelse eller kommentar.</td>
+</tr>
+<tr class="odd">
+<td>Kontroll.data_version</td>
+<td>Ukjent</td>
+<td>Ingen lesbar lagerversjon. Start sperret.</td>
+</tr>
+<tr class="even">
+<td>Kontroll.last_command</td>
+<td>Ikke ennå</td>
+<td>Ingen vellykket kommando ennå.</td>
+</tr>
+<tr class="odd">
+<td>Kontroll.panel_version</td>
+<td>Ikke ennå</td>
+<td>Klienten har ikke gjennomført versjonssjekk.</td>
+</tr>
+<tr class="even">
+<td>Kopimanifest.active_session_id</td>
+<td>Ikke aktuelt</td>
+<td>Gyldig fullkopi er alltid inaktiv.</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.active_session_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv sesjon.</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.free_bytes</td>
+<td>Ukjent</td>
+<td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.last_backup</td>
+<td>Ikke ennå</td>
+<td>Ingen verifisert kopi ennå.</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.last_restore</td>
+<td>Ikke ennå</td>
+<td>Ingen registrert gjenoppretting i sesjonen.</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.last_seq</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv sesjon.</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.photo_bytes</td>
+<td>Ukjent</td>
+<td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.procedure_bytes</td>
+<td>Ukjent</td>
+<td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.report_bytes</td>
+<td>Ukjent</td>
+<td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
+</tr>
+<tr class="odd">
+<td>Mediebruk.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Kobling på templatenivå.</td>
+</tr>
+<tr class="even">
+<td>Mediebruk.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Koblingen gjelder hele templaten eller en fase.</td>
+</tr>
+<tr class="odd">
+<td>Medieoriginal.digest</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="even">
+<td>Medieoriginal.filename</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="odd">
+<td>Medieoriginal.mime</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="even">
+<td>Medieoriginal.session_id</td>
+<td>Annen variant</td>
+<td>Delt prosedyre, ikke et privat sesjonsfoto.</td>
+</tr>
+<tr class="odd">
+<td>Medieoriginal.size_bytes</td>
+<td>Annen variant</td>
+<td>Ekstern adresse i stedet for lokal original.</td>
+</tr>
+<tr class="even">
+<td>Medieoriginal.url</td>
+<td>Annen variant</td>
+<td>Lokal original i stedet for lenke.</td>
+</tr>
+<tr class="odd">
+<td>Mediepakke.document_digest</td>
+<td>Ikke aktuelt</td>
+<td>Egen mediepakke uten plandokument.</td>
+</tr>
+<tr class="even">
+<td>Medievalg.base_revision</td>
+<td>Første revisjon</td>
+<td>Første medierevisjon.</td>
+</tr>
+<tr class="odd">
+<td>Medievalg.media_id</td>
+<td>Første revisjon</td>
+<td>Første medierevisjon.</td>
+</tr>
+<tr class="even">
+<td>Medievalg.upload_id</td>
+<td>Annen variant</td>
+<td>Ekstern lenke i stedet for fil.</td>
+</tr>
+<tr class="odd">
+<td>Medievalg.url</td>
+<td>Annen variant</td>
+<td>Fil i stedet for lenke.</td>
+</tr>
+<tr class="even">
+<td>Måling.end_ms</td>
+<td>Ikke ennå</td>
+<td>Ankeret er ikke kjent ennå.</td>
+</tr>
+<tr class="odd">
+<td>Måling.start_ms</td>
+<td>Ikke ennå</td>
+<td>Ankeret er ikke kjent ennå.</td>
+</tr>
+<tr class="even">
+<td>Måling.value_ms</td>
+<td>Ukjent</td>
+<td>Usikker slutt eller ukjent måling.</td>
+</tr>
+<tr class="odd">
+<td>Prøve.observed</td>
+<td>Ukjent</td>
+<td>Prøven er ikke utført. Oppgi årsak i konklusjonen.</td>
+</tr>
+<tr class="even">
+<td>Prøve.remedy</td>
+<td>Ikke aktuelt</td>
+<td>Ingen tiltak ved OK.</td>
+</tr>
+<tr class="odd">
+<td>Sensor.next_due_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen kommende frist.</td>
+</tr>
+<tr class="even">
+<td>Sensor.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv fase.</td>
+</tr>
+<tr class="odd">
+<td>Sluttvisning.error</td>
+<td>Ikke aktuelt</td>
+<td>Sluttjobben er ikke feilet.</td>
+</tr>
+<tr class="even">
+<td>Sluttvisning.report</td>
+<td>Ikke aktuelt</td>
+<td>Ingen ferdig sluttrapport tilgjengelig.</td>
+</tr>
+<tr class="odd">
+<td>Svar.error</td>
+<td>Ikke aktuelt</td>
+<td>Bare avvist eller feilet krever feilinformasjon.</td>
+</tr>
+<tr class="even">
+<td>Svar.resource_id</td>
+<td>Ukjent</td>
+<td>Ingen kjent ressurs i svaret.</td>
+</tr>
+<tr class="odd">
+<td>Svar.revision</td>
+<td>Ukjent</td>
+<td>Ingen bekreftet revisjon for svaret.</td>
+</tr>
+<tr class="even">
+<td>Tiltaksplan.plan_id</td>
+<td>Ikke ennå</td>
+<td>Ingen godkjennbar plan tilgjengelig ennå.</td>
+</tr>
+<tr class="odd">
+<td>Tiltaksplan.size_bytes</td>
+<td>Ukjent</td>
+<td>Størrelsen er ikke kjent. Ikke vis null byte.</td>
+</tr>
+<tr class="even">
+<td>Utveksling.settings</td>
+<td>Ikke aktuelt</td>
+<td>Eksporten gjelder ikke innstillinger.</td>
+</tr>
+<tr class="odd">
+<td>Vedleggsrad.filename</td>
+<td>Annen variant</td>
+<td>Ekstern lenke i stedet for fil.</td>
+</tr>
+<tr class="even">
+<td>Vedleggsrad.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Kobling på templatenivå.</td>
+</tr>
+<tr class="odd">
+<td>Vedleggsrad.point_id</td>
+<td>Ikke aktuelt</td>
+<td>Koblingen gjelder hele templaten eller en fase.</td>
+</tr>
+<tr class="even">
+<td>Vedleggsrad.url</td>
+<td>Annen variant</td>
+<td>Fil i stedet for lenke.</td>
+</tr>
+<tr class="odd">
+<td>Vedlikehold.keep</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved rapportopprydding.</td>
+</tr>
+<tr class="even">
+<td>Vedlikehold.plan_id</td>
+<td>Ikke ennå</td>
+<td>Ingen godkjennbar plan tilgjengelig ennå.</td>
+</tr>
+<tr class="odd">
+<td>Vedlikehold.source_revision</td>
+<td>Ikke aktuelt</td>
+<td>Bare ved gjenoppretting eller fjerning av revisjon.</td>
+</tr>
+<tr class="even">
+<td>Vedlikehold.upload_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen opplasting for handlingen.</td>
+</tr>
+<tr class="odd">
+<td>Visning.attempt</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv fase.</td>
+</tr>
+<tr class="even">
+<td>Visning.brew_end_ms</td>
+<td>Ukjent</td>
+<td>Usikker slutt eller ukjent måling.</td>
+</tr>
+<tr class="odd">
+<td>Visning.confirm_point_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen åpen manuell oppgave.</td>
+</tr>
+<tr class="even">
+<td>Visning.elapsed_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv fase.</td>
+</tr>
+<tr class="odd">
+<td>Visning.last_note</td>
+<td>Ikke ennå</td>
+<td>Ingen kommentar lagret ennå.</td>
+</tr>
+<tr class="even">
+<td>Visning.phase_end_ms</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv fase.</td>
+</tr>
+<tr class="odd">
+<td>Visning.phase_id</td>
+<td>Ikke aktuelt</td>
+<td>Ingen aktiv fase.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="part4"><h1 id="part4-d14e--dataflyt-per-databasefelt">D14e – Dataflyt per databasefelt</h1>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <strong>AP4a-1 · til gjennomgang</strong> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/storage.sql">Datakilde</a> · Generert, ikke rediger tabellen direkte.</p>
+<p>26 tabeller · 162 felt. Planlagt, ikke observert bruk. Skriveansvar og krav i overskriften gjelder tabellen. Feltleser er en tiltenkt bruk, ikke nødvendigvis eneste leser. Koblingen angir tilsvarende meldingsfelt (også for import og oppslag), ikke alltid transportretning. Internt betyr at verdien ikke sendes direkte som meldingsfelt. Se <a href="https://github.com/stboee/ha-brewday/blob/main/spec/controls.yaml">koblingskilden</a> og <a href="#part3">fraværsreglene</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D06.md">D06</a> beskriver meldingene. Alle tidspunkter i ms er Unix-tid, varighet og differanser er intervaller. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D14a.md">D14a</a> for typer.</p>
+<h2 id="part4-templates">templates</h2>
+<p>Stabil identitet også etter skjuling og rydding. <strong>Bibliotek → Editor, start</strong> · B03 M01</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>template_id</code></td>
+<td>Biblioteknøkkel, ikke filnavn</td>
+<td>Bibliotek</td>
+<td>Templaterevisjon.template_id</td>
+</tr>
+<tr class="even">
+<td><code>visible</code></td>
+<td>Valgbar i biblioteket</td>
+<td>Start</td>
+<td>Internt: Valgbarhet ved start og skjuling</td>
+</tr>
+<tr class="odd">
+<td><code>last_number</code></td>
+<td>Høyeste tildelte revisjon, aldri reduser ved rydding</td>
+<td>Bibliotek</td>
+<td>Internt: Tildel neste revisjon uten gjenbruk</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-template_revisions">template_revisions</h2>
+<p>En publisert revisjon per template og nummer. <strong>Bibliotek, import → Start, eksport, rapport</strong> · S02 J12</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Lokal nøkkel for alle definisjoner og sesjoner</td>
+<td>Lager</td>
+<td>Internt: Lokal kobling fra plan og sesjon</td>
+</tr>
+<tr class="even">
+<td><code>template_id</code></td>
+<td>Stabil identitet i utveksling</td>
+<td>Bibliotek, eksport</td>
+<td>Templaterevisjon.template_id</td>
+</tr>
+<tr class="odd">
+<td><code>revision</code></td>
+<td>Nummer innen samme template</td>
+<td>Bibliotek, eksport</td>
+<td>Templaterevisjon.revision</td>
+</tr>
+<tr class="even">
+<td><code>saved_ms</code></td>
+<td>Opprinnelig lagringstid</td>
+<td>Bibliotek, eksport</td>
+<td>Templaterevisjon.saved_ms</td>
+</tr>
+<tr class="odd">
+<td><code>name</code></td>
+<td>Navn ved publisering</td>
+<td>Bibliotek, eksport</td>
+<td>Templaterevisjon.name</td>
+</tr>
+<tr class="even">
+<td><code>note</code></td>
+<td>Fritekst på forsiden</td>
+<td>Bibliotek, eksport</td>
+<td>Template.note</td>
+</tr>
+<tr class="odd">
+<td><code>schema_version</code></td>
+<td>Modellversjon for template</td>
+<td>Bibliotek, eksport</td>
+<td>Template.schema_version</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-phases">phases</h2>
+<p>Fase-ID innen revisjon, rekkefølge er alternativ nøkkel. <strong>Bibliotek → Motor, editor, rapport</strong> · B05 J12</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Eier av fasen</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>phase_id</code></td>
+<td>Stabilt fasenummer</td>
+<td>Motor, editor, rapport</td>
+<td>Fase.id</td>
+</tr>
+<tr class="odd">
+<td><code>order_id</code></td>
+<td>Visnings- og kjørerekkefølge</td>
+<td>Motor, editor, rapport</td>
+<td>Fase.order_id</td>
+</tr>
+<tr class="even">
+<td><code>enabled</code></td>
+<td>Om fasen inngår</td>
+<td>Motor, editor, rapport</td>
+<td>Fase.enabled</td>
+</tr>
+<tr class="odd">
+<td><code>title</code></td>
+<td>Fasenavn</td>
+<td>Motor, editor, rapport</td>
+<td>Fase.title</td>
+</tr>
+<tr class="even">
+<td><code>duration_min</code></td>
+<td>Planlagte minutter</td>
+<td>Motor, editor, rapport</td>
+<td>Fase.duration_min</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-phase_points">phase_points</h2>
+<p>Punktnummer er lokalt for fase og revisjon. <strong>Bibliotek → Motor, editor, rapport</strong> · B06 P01</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Eier av planen</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>phase_id</code></td>
+<td>Fasen punktet tilhører</td>
+<td>Motor, editor</td>
+<td>Fase.id</td>
+</tr>
+<tr class="odd">
+<td><code>point_id</code></td>
+<td>Stabilt lokalt nummer</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.id</td>
+</tr>
+<tr class="even">
+<td><code>enabled</code></td>
+<td>Punktets eget aktivflagg</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.enabled</td>
+</tr>
+<tr class="odd">
+<td><code>priority</code></td>
+<td>Sortering ved likt forfall</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.priority</td>
+</tr>
+<tr class="even">
+<td><code>type</code></td>
+<td>Aktivitetstype</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.type</td>
+</tr>
+<tr class="odd">
+<td><code>name</code></td>
+<td>Navn på punkt</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.name</td>
+</tr>
+<tr class="even">
+<td><code>description</code></td>
+<td>Instruks</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.description</td>
+</tr>
+<tr class="odd">
+<td><code>expected_value</code></td>
+<td>Forventning som visningstekst, ikke en måleserie</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.expected_value</td>
+</tr>
+<tr class="even">
+<td><code>reference</code></td>
+<td>Tidsreferanse</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.reference</td>
+</tr>
+<tr class="odd">
+<td><code>offset_min</code></td>
+<td>Signert forskyvning</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.offset_min</td>
+</tr>
+<tr class="even">
+<td><code>requires_confirmation</code></td>
+<td>Manuell bekreftelse</td>
+<td>Motor, editor, rapport</td>
+<td>Punkt.requires_confirmation</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-timers">timers</h2>
+<p>Timer-ID innen revisjon, rekkefølge er alternativ nøkkel. <strong>Bibliotek → Tidsmotor, panel</strong> · T04</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Samme revisjon som ankrene</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>timer_id</code></td>
+<td>Stabilt timernummer</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.id</td>
+</tr>
+<tr class="odd">
+<td><code>order_id</code></td>
+<td>Visningsplass</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.order_id</td>
+</tr>
+<tr class="even">
+<td><code>enabled</code></td>
+<td>Måling aktivert</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.enabled</td>
+</tr>
+<tr class="odd">
+<td><code>text</code></td>
+<td>Timerens navn</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.text</td>
+</tr>
+<tr class="even">
+<td><code>mode</code></td>
+<td>Telleretning</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.mode</td>
+</tr>
+<tr class="odd">
+<td><code>pause_behavior</code></td>
+<td>Veggtid eller prosesstid</td>
+<td>Tidsmotor, panel</td>
+<td>Timer.pause_behavior</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-timer_anchors">timer_anchors</h2>
+<p>Ett anker per side av timeren, alltid i samme revisjon. <strong>Bibliotek → Tidsmotor, eksport</strong> · T01 T03</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Felles revisjonsgrense</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>timer_id</code></td>
+<td>Eier av ankeret</td>
+<td>Tidsmotor, eksport</td>
+<td>Timer.id</td>
+</tr>
+<tr class="odd">
+<td><code>side</code></td>
+<td>Start eller slutt</td>
+<td>Tidsmotor</td>
+<td>Internt: Velger start eller end i Timer</td>
+</tr>
+<tr class="even">
+<td><code>event</code></td>
+<td>Navngitt hendelse for tidsberegning</td>
+<td>Tidsmotor, eksport</td>
+<td>Anker.event</td>
+</tr>
+<tr class="odd">
+<td><code>phase_id</code></td>
+<td>Null for brygghendelse</td>
+<td>Tidsmotor, eksport</td>
+<td>Anker.phase_id</td>
+</tr>
+<tr class="even">
+<td><code>point_id</code></td>
+<td>Kun ved punktanker</td>
+<td>Tidsmotor, eksport</td>
+<td>Anker.point_id</td>
+</tr>
+<tr class="odd">
+<td><code>offset_min</code></td>
+<td>Forskyvning i minutter</td>
+<td>Tidsmotor, eksport</td>
+<td>Anker.offset_min</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-sessions">sessions</h2>
+<p>Ingen skrivbar status eller ekstra plan. <strong>Applikasjon, import → Journal, eksport, rapport</strong> · S01 S02</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Bryggedagens identitet</td>
+<td>Journal, eksport</td>
+<td>Sesjonspakke.session_id</td>
+</tr>
+<tr class="even">
+<td><code>rev_key</code></td>
+<td>Uforanderlig plan brukt ved start</td>
+<td>Lager</td>
+<td>Internt: Slå opp opprinnelig revisjon</td>
+</tr>
+<tr class="odd">
+<td><code>timezone</code></td>
+<td>IANA-sone ved start</td>
+<td>Journal, rapport</td>
+<td>Data.timezone</td>
+</tr>
+<tr class="even">
+<td><code>version</code></td>
+<td>Motorversjon ved start</td>
+<td>Journal, rapport</td>
+<td>Data.version</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-events">events</h2>
+<p>Én hendelse per sekvens, fase og punkt er kontekst i fast plan. <strong>Lager, validert import → Motor, rapport, eksport</strong> · J01 J05 P03</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Journalens eier</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.session_id</td>
+</tr>
+<tr class="even">
+<td><code>seq</code></td>
+<td>Sammenhengende rekkefølge</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.seq</td>
+</tr>
+<tr class="odd">
+<td><code>revision</code></td>
+<td>Transaksjonsnummer innen brygg</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.revision</td>
+</tr>
+<tr class="even">
+<td><code>kind</code></td>
+<td>Hendelsestype</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.kind</td>
+</tr>
+<tr class="odd">
+<td><code>at_ms</code></td>
+<td>Faktisk hendelsestid</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.at_ms</td>
+</tr>
+<tr class="even">
+<td><code>source</code></td>
+<td>Opprinnelse fra autentisert kontekst</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.source</td>
+</tr>
+<tr class="odd">
+<td><code>request_id</code></td>
+<td>Korrelasjon til kommando, også i importert historikk</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.request_id</td>
+</tr>
+<tr class="even">
+<td><code>phase_id</code></td>
+<td>Fase i den refererte revisjonen</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.phase_id</td>
+</tr>
+<tr class="odd">
+<td><code>attempt</code></td>
+<td>Forsøk innen fase</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.attempt</td>
+</tr>
+<tr class="even">
+<td><code>point_id</code></td>
+<td>Punkt i forsøket</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.point_id</td>
+</tr>
+<tr class="odd">
+<td><code>due_ms</code></td>
+<td>Justert frist på hendelsestidspunktet</td>
+<td>Motor, rapport, eksport</td>
+<td>Hendelse.due_ms</td>
+</tr>
+<tr class="even">
+<td><code>reason</code></td>
+<td>Forklaring ved avvik eller lukking</td>
+<td>Rapport, eksport</td>
+<td>Data.reason</td>
+</tr>
+<tr class="odd">
+<td><code>delayed</code></td>
+<td>Automatisk forfall registrert i etterkant</td>
+<td>Rapport, eksport</td>
+<td>Data.delayed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-point_notes">point_notes</h2>
+<p>Kun hendelser av typen noted. <strong>Operatør via motor → Rapport, panel</strong> · P04</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Journalnøkkel</td>
+<td>Journal</td>
+<td>Hendelse.session_id</td>
+</tr>
+<tr class="even">
+<td><code>seq</code></td>
+<td>Notathendelsen</td>
+<td>Journal</td>
+<td>Hendelse.seq</td>
+</tr>
+<tr class="odd">
+<td><code>note</code></td>
+<td>Original kommentar</td>
+<td>Rapport, panel</td>
+<td>Data.note</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-restorations">restorations</h2>
+<p>Én observasjon per omstart og sesjon. <strong>Motor → Teknisk, rapport</strong> · J04</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Journalnøkkel</td>
+<td>Journal</td>
+<td>Hendelse.session_id</td>
+</tr>
+<tr class="even">
+<td><code>seq</code></td>
+<td>Gjenopprettingshendelsen</td>
+<td>Journal</td>
+<td>Hendelse.seq</td>
+</tr>
+<tr class="odd">
+<td><code>boot_id</code></td>
+<td>Identitet for oppstart</td>
+<td>Teknisk, rapport</td>
+<td>Gjenoppretting.boot_id</td>
+</tr>
+<tr class="even">
+<td><code>source</code></td>
+<td>Kilde etter kontroll</td>
+<td>Teknisk, rapport</td>
+<td>Gjenoppretting.source</td>
+</tr>
+<tr class="odd">
+<td><code>status</code></td>
+<td>Observert tilstand</td>
+<td>Teknisk, rapport</td>
+<td>Gjenoppretting.status</td>
+</tr>
+<tr class="even">
+<td><code>elapsed_ms</code></td>
+<td>Forløpt prosesstid ved omstart</td>
+<td>Teknisk, rapport</td>
+<td>Gjenoppretting.elapsed_ms</td>
+</tr>
+<tr class="odd">
+<td><code>relation</code></td>
+<td>Punktets forhold til tidspunktet</td>
+<td>Teknisk, rapport</td>
+<td>Gjenoppretting.relation</td>
+</tr>
+<tr class="even">
+<td><code>version</code></td>
+<td>Versjon som leste journalen</td>
+<td>Teknisk, rapport</td>
+<td>Data.version</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-operator_actions">operator_actions</h2>
+<p>Faktiske knappetrykk, ikke transportgjentakelser. <strong>Applikasjon → Rapport, operatør</strong> · K03 K05</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Journalnøkkel</td>
+<td>Journal</td>
+<td>Hendelse.session_id</td>
+</tr>
+<tr class="even">
+<td><code>seq</code></td>
+<td>Operatørhendelsen</td>
+<td>Journal</td>
+<td>Hendelse.seq</td>
+</tr>
+<tr class="odd">
+<td><code>command</code></td>
+<td>Logisk knapp</td>
+<td>Rapport</td>
+<td>Data.command</td>
+</tr>
+<tr class="even">
+<td><code>outcome</code></td>
+<td>Faktisk utfall</td>
+<td>Rapport</td>
+<td>Data.outcome</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-final_jobs">final_jobs</h2>
+<p>En automatisk bestilling per avslutning. <strong>Motor, rapportarbeider → Sluttvisning, drift</strong> · S08 J13</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Brygg som ble avsluttet</td>
+<td>Sluttvisning</td>
+<td>Sluttvisning.session_id</td>
+</tr>
+<tr class="even">
+<td><code>through_seq</code></td>
+<td>Faktisk sluttsekvens</td>
+<td>Rapportmotor</td>
+<td>Rapport.through_seq</td>
+</tr>
+<tr class="odd">
+<td><code>state</code></td>
+<td>Livsløp for automatisk rapport</td>
+<td>Sluttvisning</td>
+<td>Sluttvisning.report_state</td>
+</tr>
+<tr class="even">
+<td><code>error_code</code></td>
+<td>Feilklasse ved failed</td>
+<td>Sluttvisning</td>
+<td>Sluttvisning.error/Feil.code</td>
+</tr>
+<tr class="odd">
+<td><code>error_message</code></td>
+<td>Lesbar årsak ved failed</td>
+<td>Sluttvisning</td>
+<td>Sluttvisning.error/Feil.message</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-reports">reports</h2>
+<p>Rapportidentitet er uavhengig av visningstid. <strong>Rapportmotor → Arkiv, nedlasting</strong> · R06 R09</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>report_id</code></td>
+<td>Unik utgave, også ved likt klokkeslett</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.report_id</td>
+</tr>
+<tr class="even">
+<td><code>session_id</code></td>
+<td>Kildesesjon</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.session_id</td>
+</tr>
+<tr class="odd">
+<td><code>through_seq</code></td>
+<td>Siste inkluderte rad</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.through_seq</td>
+</tr>
+<tr class="even">
+<td><code>type</code></td>
+<td>Underveis, slutt eller ny historisk utgave</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.type</td>
+</tr>
+<tr class="odd">
+<td><code>generated_ms</code></td>
+<td>Felles genereringstid for arkiv, dokument og filnavn</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.generated_ms</td>
+</tr>
+<tr class="even">
+<td><code>generator_version</code></td>
+<td>Versjon som laget dokumentet</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.generator_version</td>
+</tr>
+<tr class="odd">
+<td><code>digest</code></td>
+<td>SHA-256 av opprinnelige byte</td>
+<td>Arkiv, nedlasting</td>
+<td>Rapport.digest</td>
+</tr>
+<tr class="even">
+<td><code>html</code></td>
+<td>Selvstendig UTF-8-dokument, aldri motorens kilde</td>
+<td>Nedlasting</td>
+<td>Internt: Originalbyte leveres direkte etter tilgangskontroll</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-command_receipts">command_receipts</h2>
+<p>En mottakskvittering per global forespørsel. <strong>Applikasjon → Duplikatkontroll, svar</strong> · K02</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>request_id</code></td>
+<td>Stabil nøkkel ved ny sending</td>
+<td>Applikasjon</td>
+<td>Svar.request_id</td>
+</tr>
+<tr class="even">
+<td><code>actor_key</code></td>
+<td>Ugjennomsiktig operatørbinding</td>
+<td>Duplikatkontroll</td>
+<td>Internt: Kontroller aktør og innhold før gjenbruk</td>
+</tr>
+<tr class="odd">
+<td><code>request_hash</code></td>
+<td>Innholdsavtrykk, ikke kommando</td>
+<td>Duplikatkontroll</td>
+<td>Internt: Kontroller aktør og innhold før gjenbruk</td>
+</tr>
+<tr class="even">
+<td><code>result</code></td>
+<td>Opprinnelig resultat</td>
+<td>Applikasjon</td>
+<td>Svar.result</td>
+</tr>
+<tr class="odd">
+<td><code>resource_id</code></td>
+<td>Historisk svar-ID, ikke levende objektreferanse</td>
+<td>Applikasjon</td>
+<td>Svar.resource_id</td>
+</tr>
+<tr class="even">
+<td><code>revision</code></td>
+<td>Bekreftet revisjon ved svaret</td>
+<td>Applikasjon</td>
+<td>Svar.revision</td>
+</tr>
+<tr class="odd">
+<td><code>error_code</code></td>
+<td>Feilklasse</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.code</td>
+</tr>
+<tr class="even">
+<td><code>error_message</code></td>
+<td>Renset forklaring uten forespørselsinnhold</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.message</td>
+</tr>
+<tr class="odd">
+<td><code>error_path</code></td>
+<td>Feltsti ved valideringsfeil</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.path</td>
+</tr>
+<tr class="even">
+<td><code>error_sheet</code></td>
+<td>Ark ved Excel-feil</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.sheet</td>
+</tr>
+<tr class="odd">
+<td><code>error_row</code></td>
+<td>Rad fra 1</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.row</td>
+</tr>
+<tr class="even">
+<td><code>error_column</code></td>
+<td>Kolonnereferanse</td>
+<td>Applikasjon</td>
+<td>Svar.error/Feil.column</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-messages">messages</h2>
+<p>En melding med eventuell rettetid. <strong>Drift → Teknisk, eksport</strong> · H02 M10</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>message_id</code></td>
+<td>Stabil meldingsnøkkel</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.message_id</td>
+</tr>
+<tr class="even">
+<td><code>at_ms</code></td>
+<td>Observert tid</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.at_ms</td>
+</tr>
+<tr class="odd">
+<td><code>level</code></td>
+<td>Alvorlighet</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.level</td>
+</tr>
+<tr class="even">
+<td><code>source</code></td>
+<td>Ansvarlig modul</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.source</td>
+</tr>
+<tr class="odd">
+<td><code>message</code></td>
+<td>Lesbar driftsmelding</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.message</td>
+</tr>
+<tr class="even">
+<td><code>resolved_ms</code></td>
+<td>Tidspunkt for friskmelding</td>
+<td>Teknisk, eksport</td>
+<td>Driftsmelding.resolved_ms</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-preferences">preferences</h2>
+<p>Høyst én rad med eksplisitte valg. <strong>Administrator → Rapportopprydding, eksport</strong> · M05 R07</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>singleton</code></td>
+<td>Fast nøkkel, ingen generisk innstillingstabell</td>
+<td>Lager</td>
+<td>Internt: Maksimalt én innstillingsrad</td>
+</tr>
+<tr class="even">
+<td><code>default_keep</code></td>
+<td>Foreslått antall rapporter ved manuell rydding</td>
+<td>Rapportopprydding</td>
+<td>Innstillinger.default_keep</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-backup_history">backup_history</h2>
+<p>En rad per verifisert eksport, aldri en kopi av selve databasen. <strong>Lager → Teknisk, kopikontroll</strong> · M06</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>backup_id</code></td>
+<td>Identitet på kopien</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.backup_id</td>
+</tr>
+<tr class="even">
+<td><code>created_ms</code></td>
+<td>Kopitidspunkt</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.created_ms</td>
+</tr>
+<tr class="odd">
+<td><code>data_version</code></td>
+<td>Lagerversjon da kopien ble laget</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.data_version</td>
+</tr>
+<tr class="even">
+<td><code>integration_version</code></td>
+<td>Kodeversjon ved kopiering</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.integration_version</td>
+</tr>
+<tr class="odd">
+<td><code>size_bytes</code></td>
+<td>Kopiens størrelse</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.size_bytes</td>
+</tr>
+<tr class="even">
+<td><code>digest</code></td>
+<td>SHA-256 målt etter lukking</td>
+<td>Teknisk, kopikontroll</td>
+<td>Kopimanifest.digest</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-maintenance_operations">maintenance_operations</h2>
+<p>En utført vedlikeholdsoperasjon, ikke midlertidig plan. <strong>Drift → Teknisk</strong> · J10 M08</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>request_id</code></td>
+<td>Operasjonens identitet</td>
+<td>Teknisk</td>
+<td>Vedlikehold.request_id</td>
+</tr>
+<tr class="even">
+<td><code>action</code></td>
+<td>Utført handling</td>
+<td>Teknisk</td>
+<td>Vedlikehold.action</td>
+</tr>
+<tr class="odd">
+<td><code>scope</code></td>
+<td>Berørt gruppe</td>
+<td>Teknisk</td>
+<td>Vedlikehold.group</td>
+</tr>
+<tr class="even">
+<td><code>at_ms</code></td>
+<td>Avgjørelsestid</td>
+<td>Teknisk</td>
+<td>Internt: Tid for vedtaket i tiltaksloggen</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-maintenance_results">maintenance_results</h2>
+<p>Ett utfall per berørt objekt eller kontroll. <strong>Drift → Teknisk</strong> · M08 M09</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>request_id</code></td>
+<td>Eieroperasjon</td>
+<td>Teknisk</td>
+<td>Vedlikehold.request_id</td>
+</tr>
+<tr class="even">
+<td><code>ordinal</code></td>
+<td>Nummer innen operasjonen</td>
+<td>Teknisk</td>
+<td>Internt: Stabil rekkefølge i tiltaksloggen</td>
+</tr>
+<tr class="odd">
+<td><code>code</code></td>
+<td>Funnkode</td>
+<td>Teknisk</td>
+<td>Funn.code</td>
+</tr>
+<tr class="even">
+<td><code>target</code></td>
+<td>Historisk objekt-ID, ikke levende referanse</td>
+<td>Teknisk</td>
+<td>Funn.target</td>
+</tr>
+<tr class="odd">
+<td><code>state</code></td>
+<td>Utfallet</td>
+<td>Teknisk</td>
+<td>Funn.state</td>
+</tr>
+<tr class="even">
+<td><code>detail</code></td>
+<td>Lesbar begrunnelse</td>
+<td>Teknisk</td>
+<td>Funn.detail</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-schema_migrations">schema_migrations</h2>
+<p>En fullført oppgradering per dataversjon. <strong>Skjemaforvaltning → Oppgradering, drift</strong> · A07</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>data_version</code></td>
+<td>Resulterende dataversjon</td>
+<td>Oppgradering, drift</td>
+<td>Internt: Kontroll av utførte migreringer</td>
+</tr>
+<tr class="even">
+<td><code>applied_ms</code></td>
+<td>Tidspunkt for publisering av skjema</td>
+<td>Oppgradering, drift</td>
+<td>Internt: Kontroll av utførte migreringer</td>
+</tr>
+<tr class="odd">
+<td><code>integration_version</code></td>
+<td>Kodeversjon som gjennomførte oppgraderingen</td>
+<td>Oppgradering, drift</td>
+<td>Internt: Kontroll av utførte migreringer</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-media_assets">media_assets</h2>
+<p>Privat eier bare for et sesjonsfoto. <strong>Bibliotek, foto, import → Medievelger, tilgang, opprydding</strong> · V02 V04 V06</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>media_id</code></td>
+<td>Stabil identitet, aldri en sti</td>
+<td>Medievelger, tilgang</td>
+<td>Medieoriginal.media_id</td>
+</tr>
+<tr class="even">
+<td><code>session_id</code></td>
+<td>Null for prosedyre, ellers eier av privat foto</td>
+<td>Medievelger, tilgang</td>
+<td>Medieoriginal.session_id</td>
+</tr>
+<tr class="odd">
+<td><code>name</code></td>
+<td>Internt biblioteknavn, ikke historisk visningstekst</td>
+<td>Medievelger, tilgang</td>
+<td>Medieoriginal.name</td>
+</tr>
+<tr class="even">
+<td><code>last_number</code></td>
+<td>Høyeste tildelte revisjon, behold ved rydding</td>
+<td>Mediebibliotek</td>
+<td>Medierad.last_number</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-media_revisions">media_revisions</h2>
+<p>Én uforanderlig original eller ekstern adresse. <strong>Bibliotek, foto, import → Privat lesing, kontroll, eksport</strong> · V02 V03 J11 J15</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>media_id</code></td>
+<td>Mediets identitet</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.media_id</td>
+</tr>
+<tr class="even">
+<td><code>revision</code></td>
+<td>Publisert nummer, ikke gjeldende-peker</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.revision</td>
+</tr>
+<tr class="odd">
+<td><code>saved_ms</code></td>
+<td>Lagringstid i UTC</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.saved_ms</td>
+</tr>
+<tr class="even">
+<td><code>filename</code></td>
+<td>Opprinnelig filnavn uten mappe, aldri brukt som sti</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.filename</td>
+</tr>
+<tr class="odd">
+<td><code>mime</code></td>
+<td>Kontrollert innholdstype</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.mime</td>
+</tr>
+<tr class="even">
+<td><code>digest</code></td>
+<td>SHA-256 av originalbyte</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.digest</td>
+</tr>
+<tr class="odd">
+<td><code>content</code></td>
+<td>Kun lokal original, størrelse avledes av byteantall</td>
+<td>Medietjeneste</td>
+<td>Internt: Autorisert lesing og sjekksum av original</td>
+</tr>
+<tr class="even">
+<td><code>url</code></td>
+<td>Kun ekstern HTTPS-adresse, ingen nedlasting i motoren</td>
+<td>Privat lesing, kontroll, eksport</td>
+<td>Medieoriginal.url</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-note_media">note_media</h2>
+<p>Ett privat bilde knyttet til akkurat én kommentar. <strong>Kommentar, import → Journal, panel, eksport</strong> · V04 V06</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code></td>
+<td>Eier av kommentaren</td>
+<td>Journal</td>
+<td>Hendelse.session_id</td>
+</tr>
+<tr class="even">
+<td><code>seq</code></td>
+<td>Sekvensen til noted, ikke et punktnummer</td>
+<td>Journal</td>
+<td>Hendelse.seq</td>
+</tr>
+<tr class="odd">
+<td><code>position</code></td>
+<td>Stabil visningsrekkefølge i kommentaren</td>
+<td>Panel, eksport</td>
+<td>Vedlegg.position</td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td>Bildetekst ved lagring</td>
+<td>Panel, eksport</td>
+<td>Vedlegg.title</td>
+</tr>
+<tr class="odd">
+<td><code>media_id</code></td>
+<td>Privat engangs-ID i samme sesjon</td>
+<td>Panel, eksport</td>
+<td>Vedlegg.media_id</td>
+</tr>
+<tr class="even">
+<td><code>revision</code></td>
+<td>Fast original, ingen senere redigering</td>
+<td>Panel, eksport</td>
+<td>Vedlegg.revision</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-template_media">template_media</h2>
+<p>Én binding til template i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Låst planrevisjon</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>position</code></td>
+<td>Rekkefølge innen målet</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.position</td>
+</tr>
+<tr class="odd">
+<td><code>title</code></td>
+<td>Visningsnavn slik det var ved publisering</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.title</td>
+</tr>
+<tr class="even">
+<td><code>media_id</code></td>
+<td>Delt prosedyremedium</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.media_id</td>
+</tr>
+<tr class="odd">
+<td><code>revision</code></td>
+<td>Eksakt revisjon, aldri siste tilgjengelige</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.revision</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-phase_media">phase_media</h2>
+<p>Én binding til fase i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Låst planrevisjon</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>phase_id</code></td>
+<td>Lokal fase</td>
+<td>Bibliotek</td>
+<td>Fase.id</td>
+</tr>
+<tr class="odd">
+<td><code>position</code></td>
+<td>Rekkefølge innen målet</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.position</td>
+</tr>
+<tr class="even">
+<td><code>title</code></td>
+<td>Visningsnavn slik det var ved publisering</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.title</td>
+</tr>
+<tr class="odd">
+<td><code>media_id</code></td>
+<td>Delt prosedyremedium</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.media_id</td>
+</tr>
+<tr class="even">
+<td><code>revision</code></td>
+<td>Eksakt revisjon, aldri siste tilgjengelige</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.revision</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-phase_point_media">phase_point_media</h2>
+<p>Én binding til fasepunkt i en bestemt plan. <strong>Bibliotek, import → Panel, rapport, eksport</strong> · V01 V02 J12</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Felt</th>
+<th>Betydning</th>
+<th>Feltleser</th>
+<th>Kobling eller teknisk bruk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rev_key</code></td>
+<td>Låst planrevisjon</td>
+<td>Lager</td>
+<td>Internt: Lokal planreferanse</td>
+</tr>
+<tr class="even">
+<td><code>phase_id</code></td>
+<td>Lokal fase</td>
+<td>Bibliotek</td>
+<td>Fase.id</td>
+</tr>
+<tr class="odd">
+<td><code>point_id</code></td>
+<td>Lokalt fasepunkt</td>
+<td>Bibliotek</td>
+<td>Punkt.id</td>
+</tr>
+<tr class="even">
+<td><code>position</code></td>
+<td>Rekkefølge innen målet</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.position</td>
+</tr>
+<tr class="odd">
+<td><code>title</code></td>
+<td>Visningsnavn slik det var ved publisering</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.title</td>
+</tr>
+<tr class="even">
+<td><code>media_id</code></td>
+<td>Delt prosedyremedium</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.media_id</td>
+</tr>
+<tr class="odd">
+<td><code>revision</code></td>
+<td>Eksakt revisjon, aldri siste tilgjengelige</td>
+<td>Panel, rapport, eksport</td>
+<td>Vedlegg.revision</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-kontrollerte-avledninger">Kontrollerte avledninger</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Mål</th>
+<th>Grunnlag</th>
+<th>Beregning</th>
+<th>Krav</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gjenoppretting.delta_ms</td>
+<td>events.at_ms events.due_ms restorations.relation</td>
+<td>at_ms − due_ms; null ved none</td>
+<td>J03 J04 K07</td>
+</tr>
+<tr class="even">
+<td>Gjenoppretting.phase_duration_ms</td>
+<td>sessions.rev_key events.phase_id phases.duration_min</td>
+<td>Planens varighet × 60 000</td>
+<td>J04</td>
+</tr>
+<tr class="odd">
+<td>Rapport.timezone</td>
+<td>reports.session_id sessions.timezone</td>
+<td>Les sesjonens låste tidssone</td>
+<td>R09</td>
+</tr>
+<tr class="even">
+<td>Rapport.filename</td>
+<td>reports.generated_ms reports.session_id sessions.timezone reports.report_id</td>
+<td>Lokal tid og utgave, se D14</td>
+<td>R09</td>
+</tr>
+<tr class="odd">
+<td>Medieoriginal.size_bytes</td>
+<td>media_revisions.content</td>
+<td>Byteantall for lokal original; ellers null</td>
+<td>J15</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.procedure_bytes</td>
+<td>media_assets.session_id media_revisions.content</td>
+<td>Sum av alle delte lokale utgaver før koblinger</td>
+<td>V06</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.photo_bytes</td>
+<td>media_assets.session_id media_revisions.content</td>
+<td>Sum av private originaler før koblinger</td>
+<td>V06</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.report_bytes</td>
+<td>reports.html</td>
+<td>Sum av lagret HTML i byte</td>
+<td>R08</td>
+</tr>
+<tr class="odd">
+<td>Lagerstatus.last_seq</td>
+<td>events.session_id events.seq</td>
+<td>Høyeste sekvens i entydig aktiv journal</td>
+<td>M10</td>
+</tr>
+<tr class="even">
+<td>Lagerstatus.last_restore</td>
+<td>events.session_id events.seq restorations.seq</td>
+<td>Siste gjenoppretting etter sekvens for aktiv sesjon</td>
+<td>J04</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part4-avledede-verdier-og-meldinger">Avledede verdier og meldinger</h2>
+<ul>
+<li><strong>Templaterevisjon → Template:</strong> rev_key er intern. Ved eksport bygges plan av faser, punkter, timere og de to ankerradene. Bruk modell-ID fra lokal phase_id, point_id eller timer_id. Flagg 0/1 blir boolske. Synlighet og tildelingsteller ligger utenfor planen.</li>
+<li><strong>Hendelse → Data:</strong> I versjon 2.1 av journalen viser started til template_id og template_revision via sessions.rev_key. Navn og plan leses fra samme revisjon. Versjon og tidssone ved start ligger i sessions. Punktnotater, gjenoppretting og operatørhandlinger kommer fra den ene detaljraden med samme sesjon og sekvens. Ubrukte enkeltfelt blir eksplisitt null, bilder blir tom liste.</li>
+<li><strong>Gjenoppretting:</strong> phase_duration_ms = duration_min × 60 000. delta_ms = at_ms − due_ms eller null uten punkt. Ikke lagre disse to utregningene. Sesjonsrevisjon leses fra siste hendelse. Status beregnes etter D05. terminal og open_sessions er SQL-visninger, ikke lagrede statuskopier.</li>
+<li><strong>Svar:</strong> command_receipts leverer utfall og eventuelle Feil-felt. replayed bestemmes ved forespørselen. Ved rapportjobb er fil-, rad- og kolonnefelter i Feil null. Jobb uten rad ved ren import vises som absent. Rapportens tidssone hentes fra sessions, filnavn avledes som i D14.</li>
+<li><strong>Administrasjon:</strong> scope er Vedlikehold.group. Funn kommer fra maintenance_results. Forslag før kjøring og Driftsport er flyktige. Manifestformat 2.1 og null aktiv sesjon følger av eksportregelen, ikke av en påstand om aktivitet i en tekstkolonne.</li>
+<li><strong>Vedlegg:</strong> Les koblinger fra template_media, phase_media og phase_point_media i position-rekkefølge. Data.photos kommer kun fra note_media på noted. Vedlegg peker på (media_id, revision). Medieoriginal bruker navn og eier fra media_assets, størrelse fra length(content), resten fra media_revisions. Ingen binærdata følger Visning. Se <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">D15</a>.</li>
+<li><strong>Medierad:</strong> Finn Mediebruk fra alle tre prosedyretabeller på (media_id, revision). Slå opp template_id og revision via rev_key og knytt til sesjons-ID-er fra sessions, også for skjulte planer. Ingen privat original i denne projeksjonen. Lagerstatus summerer length(content) per utgave før koblinger, delt og privat hver for seg. Rapportbyte summeres fra reports.html; ledig plass måles på volumet.</li>
+</ul>
+</section>
+</main></body></html>

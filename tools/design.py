@@ -32,6 +32,7 @@ def read_sources():
 
 def validate(req, old, schema):
     Validator.check_schema(schema)
+    require(schema["title"].endswith(" · " + req["versjon"]), "Kontraktversjon")
     models = schema["$defs"]
     for name, model in models.items():
         require(model["x-producer"] and all(model["x-consumers"]) and model["x-consumers"], name)
@@ -42,7 +43,7 @@ def validate(req, old, schema):
     for ref in re.findall(r'"\$ref": "(.*?)"', json.dumps(schema, ensure_ascii=False)):
         require(ref.startswith("#/$defs/") and ref[8:] in models, ref)
     rows, rules = old["rader"], req["krav"]
-    require(req["versjon"] == "AP3.1-1" and req["status"] == "forslag", "Ingen produktakseptanse")
+    require(req["versjon"] == "AP4a-1" and req["status"] == "forslag", "Ingen produktakseptanse")
     require(Counter(x["doc"] for x in rows) == {0: 20, 1: 184, 2: 104, 3: 34}, "Kildetall")
     require(len({x["id"] for x in rows}) == 342, "Kilde-ID")
     ids = {r["id"] for r in rules}
@@ -59,7 +60,8 @@ def validate(req, old, schema):
         require(rule["kontrakter"] or key.startswith("L"), key)
         require(test["id"] == "V-" + key and all(test[f].strip() for f in ("handling", "aksept", "metode")), key)
         require(rule["implementasjon"] is None and rule["bevis"] == [] and "status" not in rule, key)
-    require(not any(x["valg"] == "A" for x in rows), "AP3.1: uavklart kilderad")
+    require({"H04", "K07", "J17", "L05"} <= ids, "AP4a: manglende kontrollkrav")
+    require(not any(x["valg"] == "A" for x in rows), "AP4a: uavklart kilderad")
     require("K05" in next(x["til"] for x in rows if x["id"] == "NR-CMD-011"), "Dobbelttrykk")
     require(set(models["Svar"]["properties"]["result"]["enum"]) ==
             set(models["Data"]["properties"]["outcome"]["anyOf"][0]["enum"]), "Loggutfall")
@@ -116,7 +118,7 @@ def human(prop):
 
 
 def page(title, source):
-    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP3.1-1 · til gjennomgang** · "
+    return (f"# {title}\n\n[Dokumentkart](README.md) · **AP4a-1 · til gjennomgang** · "
             f"[Datakilde](../spec/{source}) · Generert, ikke rediger tabellen direkte.\n\n")
 
 
@@ -172,7 +174,7 @@ def render(req, old, schema):
         pages[name] = content.strip() + "\n"
     content = page("D10 – Verifikasjon og akseptanse", "requirements.yaml")
     content += (f"{len(rules)} krav, like mange planlagte hovedtester. **Ingen implementasjon eller "
-                "produktbevis i AP3.1.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
+                "produktbevis i AP4a.** Kolonnen «Kode / bevis» står åpen. Test-ID er et planlagt "
                 "tilfelle, ikke en kjørt test. Se [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
         content += f"## {module}\n\n"
@@ -187,7 +189,7 @@ def render(req, old, schema):
         content += table(["Krav · opphav", "Planlagt test", "Prøve", "Bestått når", "Kode / bevis"], group) + "\n"
     pages["D10"] = content.strip() + "\n"
     content = page("D06 – Datamodell og modulkontrakter", "contracts.schema.json")
-    content += ("Alle nøkler er påkrevd, også ved tillatt null. Ukjente felt avvises. Tall er ikke tekst. "
+    content += ("Alle nøkler er påkrevd, også ved tillatt null. Se [fraværsreglene](D17a.md). Ukjente felt avvises. Tall er ikke tekst. "
                 "Hver kontrakt arver retning fra overskriften. Velg navngitt definisjon under `$defs`, "
                 "ikke hele roten. Tabellen viser feltene, mens betingede krav i skjemaet og "
                 "[reglene i D05](D05.md) må leses sammen. [Tidsregler](D07.md) · "
@@ -219,11 +221,18 @@ def render(req, old, schema):
 
 
 def check_links():
-    for file in [ROOT / "README.md", *DOC.glob("*.md")]:
+    for file in [ROOT / "README.md", ROOT / "OVERLEVERING.md", *DOC.glob("*.md")]:
         for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf8")):
             if not target.startswith("https://"):
                 path = (file.parent / target.split("#")[0]).resolve()
                 require(ROOT in path.parents and path.is_file(), f"{file}: {target}")
+
+
+def check_plan(req, text):
+    rows = re.findall(r"^\| (?:\*\*)?(\d+)(?:\*\*)? \|", text, re.M)
+    require(rows == [str(i) for i in range(1, 13)], "Overlevering: mangler trinn eller feil orden")
+    require(req["versjon"] in text and f"{len(req['krav'])} krav" in text, "Overlevering: foreldet status")
+    require("Neste forslag" in text and "[D13]" in text, "Overlevering: neste aktivitet eller bevis mangler")
 
 
 def main():
@@ -233,6 +242,7 @@ def main():
     args = parser.parse_args()
     sources = read_sources()
     validate(*sources)
+    check_plan(sources[0], (ROOT / "OVERLEVERING.md").read_text(encoding="utf8"))
     if args.reference:
         check_reference(sources[1], args.reference)
     for file, body in render(*sources).items():

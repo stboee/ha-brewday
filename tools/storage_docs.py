@@ -3,10 +3,7 @@ import re
 from collections import defaultdict
 import yaml
 
-
-def ensure(condition, message):
-    if not condition:
-        raise ValueError(message)
+from controls import control_pages, ensure, read_controls
 
 
 def catalog(db, sql, rules):
@@ -129,14 +126,26 @@ def storage_sections(db, spec, req, schema, page, table):
     d = page("D14d – Transaksjoner og tilbakeføring", "storage-rules.yaml")
     d += cfg["locking"].strip() + "\n\n" + policies("transactions") + "\n"
     d += cfg["recovery"].strip() + "\n"
+    controls = read_controls(spec)
+    bindings, pages = control_pages(db, cols, controls, req, schema, page, table)
     e = page("D14e – Dataflyt per databasefelt", "storage.sql")
     e += (f"{len(cols)} tabeller · {sum(len(v[-1]) for v in cols.values())} felt. "
-          "Ansvar er planlagt, ikke bevis for implementert bruk. Produsent og mottaker gjelder alle "
-          "feltene under overskriften; formålet beskriver bruken per felt. "
+          "Planlagt, ikke observert bruk. Skriveansvar og krav i overskriften gjelder tabellen. "
+          "Feltleser er en tiltenkt bruk, ikke nødvendigvis eneste leser. Koblingen angir "
+          "tilsvarende meldingsfelt (også for import og oppslag), ikke alltid transportretning. "
+          "Internt betyr at verdien ikke sendes direkte som meldingsfelt. "
+          "Se [koblingskilden](../spec/controls.yaml) og [fraværsreglene](D17a.md). "
           "[D06](D06.md) beskriver meldingene. Alle tidspunkter i ms er Unix-tid, "
           "varighet og differanser er intervaller. Se [D14a](D14a.md) for typer.\n")
     for name, (_, writer, reader, ids, purpose, notes) in cols.items():
         e += f"\n## {name}\n\n{purpose}. **{writer} → {reader}** · {ids}\n\n"
-        e += table(["Felt", "Betydning og bruk"], [(f"`{key}`", note) for key, note in notes.items()])
+        rows = []
+        for key, note in notes.items():
+            target, readers = bindings[name + "." + key]
+            label = "Internt: " + target[1:] if target.startswith("@") else target
+            rows.append((f"`{key}`", note, readers, label))
+        e += table(["Felt", "Betydning", "Feltleser", "Kobling eller teknisk bruk"], rows)
+    e += "\n## Kontrollerte avledninger\n\n"
+    e += table(["Mål", "Grunnlag", "Beregning", "Krav"], controls["derived"])
     e += "\n## Avledede verdier og meldinger\n\n" + cfg["mapping"].strip() + "\n"
-    return {"D14b": b, "D14c": c, "D14d": d, "D14e": e}
+    return {"D14b": b, "D14c": c, "D14d": d, "D14e": e, **pages}

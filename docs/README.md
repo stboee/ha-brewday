@@ -1,10 +1,10 @@
 # HA Brewday · dokumentkart
 
-**Arbeidspakke 3.1 · AP3.1-1 · 14.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**Arbeidspakke 4a · AP4a-1 · 15.12.2026 · til gjennomgang.** Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 
-Nytt i AP3.1: [D15 – prosedyrer, media og bilder fra bryggedagen](D15.md). Se [Excel-eksemplet](D07.md) og [datamodellen](D14b.md).
+**[Plan og status i 12 trinn](../OVERLEVERING.md)** · [Arbeidsplan](D16.md) · [Kontrollkatalog](D17.md) · [Når er null riktig?](D17a.md) · [Samlet leseutgave](plan-og-kontroller.html) (last ned og åpne i nettleser).
 
 Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [sesjonsforløp](D05.md) og [lagring og vedlikehold](D14.md). For eksempel: søk etter **J03** i [D10](D10.md) for å se nøyaktig hvordan en omstart med 7:43 igjen skal prøves.
 
@@ -29,8 +29,11 @@ Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [s
 | D14b | [Relasjonsdiagram og normalisering](D14b.md) · lager | Primærnøkler, kardinalitet og vurdering av avhengigheter |
 | D14c | [Relasjoner og slettingsregler](D14c.md) · lager | Koblinger i SQL, livsløp og tilhørende kontroller |
 | D14d | [Transaksjoner og tilbakeføring](D14d.md) · drift | [Regler](../spec/storage-rules.yaml), rekkefølge, avbrudd og retur |
-| D14e | [Felt og dataflyt](D14e.md) · alle moduler | Formål, produsent, mottaker og krav for lagrede felt |
+| D14e | [Felt og dataflyt](D14e.md) · alle moduler | Feltkoblinger, intern bruk og avledninger fra SQL og kontrollkilden |
 | D15 | [Prosedyrer, media og bilder fra bryggedagen](D15.md) · bibliotek og sesjon | Bruk, tilgang, eierskap, Excel, ZIP og opprydding |
+| D16 | [Gjennomføringsplan og kildeansvar](D16.md) · felles | Fem leveranser i AP4a og sjekkliste for AP4b |
+| D17 | [Systemkontroll](D17.md) · drift | Generert kontrollregister, roller, påkrevde mottakere og skjemareferanse fra [kontrollkilden](../spec/controls.yaml) og SQL |
+| D17a | [Når er null riktig?](D17a.md) · alle moduler | Genereres fra samme kilde og kontrolleres mot D06 og D14a |
 
 **Sporbarhet:** [342 opprinnelige krav med vurdering](revisjon.md) fra [kilderegister](../spec/crosswalk.yaml). [Kontroll mot faktisk løsning](funn.md). Kilder fra gammelt prosjekt er historisk grunnlag, ikke bindende for integrasjonen. Eksterne lenker til kilder krever nett. Lokale tabeller kan leses uten nett.
 

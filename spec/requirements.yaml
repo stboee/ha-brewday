@@ -1,4 +1,4 @@
-versjon: AP3.1-1
+versjon: AP4a-1
 status: forslag
 krav:
   - id: S01
@@ -1536,5 +1536,53 @@ krav:
       metode: automatisk + målmiljø
       handling: "Simuler feil før commit, ny sending etter commit, gjenbruk av fremmed opplasting og forsøk på å legge til bilde i ettertid."
       aksept: "Ingen foreldreløse private filer. Ny sending gir opprinnelig svar. Avvist handling påvirker ikke bekreftelse eller progresjon."
+    implementasjon: null
+    bevis: []
+  - id: H04
+    modul: Drift
+    trinn: 1
+    krav: "Vis én rad per forventet kontroll-ID i riktig kontrollsett. Skill OK, avvik og ikke kontrollert. Ved uavklart startvilkår er Start sperret. Vis konkret årsak og tiltak også når lageret er utilgjengelig."
+    kontrakter: [Kontroll, Prøve, Driftsport]
+    test:
+      id: V-H04
+      metode: automatisk + målmiljø
+      handling: "Fjern og dupliser en rad, oppgi ukjent ID og bland to kontrollsett. Stans lageret og prøv en gammel grønn kvittering. Gjenta med bare en isolert rapportfeil."
+      aksept: "Ufullstendig eller motstridende kontroll godtas aldri. Uavklart nødvendig prøve sperrer. Tidligere resultat kan ikke åpne Start. Rapportavvik alene sperrer ikke. Vis forventning, observasjon eller fravær, årsak og tiltak."
+    implementasjon: null
+    bevis: []
+  - id: K07
+    modul: Grense
+    trinn: 1
+    krav: "Hvert felt som tillater null har en eksplisitt fraværsregel. Spor lagrede, interne og beregnede verdier til produsent, mottaker, krav og prøve. Skill deklarert og observert bruk."
+    kontrakter: [Hendelse, Gjenoppretting, Prøve]
+    test:
+      id: V-K07
+      metode: automatisk + målmiljø
+      handling: "Fjern regel og mottaker i hver sin testkopi. La deretter en mottaker ignorere tidsavvik selv om katalogen er komplett. Prøv omstart før frist, på frist og uten punkt."
+      aksept: "Bygg stopper ved katalogfeil. Dynamisk prøve oppdager ignorert felt. Panel og rapport skiller −337 000 ms, 0 og null. Ingen oppdiktet frist eller dobbeltlagring."
+    implementasjon: null
+    bevis: []
+  - id: J17
+    modul: Lager
+    trinn: 1
+    krav: "Kontroller virkelig struktur mot integrasjonens versjonsbundne skjema før bruk og etter tilbakeføring. Sammenlign også innhold i begrensninger, indekser, visninger og triggere. Avvik skal aldri repareres ved vanlig åpning."
+    kontrakter: [Kontroll, Prøve, Feil]
+    test:
+      id: V-J17
+      metode: automatisk + målmiljø
+      handling: "Endre bare vilkåret i immutable_event på en testkopi. Prøv feil dataversjon, en ukjent visning og en eldre, støttet migreringskilde."
+      aksept: "Identifiser objektet selv ved like navn og antall. Ingen ordinær skriving før avklaring. Kjente eldre versjoner går kun til kontrollert migrering. Uendret gyldig skjema godtas."
+    implementasjon: null
+    bevis: []
+  - id: L05
+    modul: Leveranse
+    trinn: 1
+    krav: "Generer feltoversikt og kontrollkatalog fra versjonerte kilder. Prøv at hver påstått kodekobling og testreferanse finnes. Dokumentkontroll, teknisk drift og produktakseptanse rapporteres hver for seg."
+    kontrakter: []
+    test:
+      id: V-L05
+      metode: automatisk + gjennomgang
+      handling: "Regenerer ved ren utsjekk. Fjern en referanse, flytt et resultat fra annen versjon og sammenlign status før og etter vellykket systemkontroll."
+      aksept: "Brutt referanse og feilplassert bevis avvises. Markering av produktakseptanse krever prøveresultat for riktig versjon og miljø. Lesetabeller kan gjenskapes."
     implementasjon: null
     bevis: []
