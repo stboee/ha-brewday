@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
+from unittest.mock import patch
 
 import aiohttp
 from homeassistant import bootstrap, core, loader
@@ -60,7 +61,10 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     flow = hass.config_entries.flow
     form = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert form["type"] == "form", form["type"]
-    created = await flow.async_configure(form["flow_id"], {})
+    # Bootstrap the previous installation in isolation. All subsequent reloads
+    # use the real read-only open-session check, including the changeover.
+    with patch("custom_components." + DOMAIN + ".has_open_p1", return_value=True):
+        created = await flow.async_configure(form["flow_id"], {})
     assert created["type"] == "create_entry", created["type"]
     entry = created["result"]
     assert entry.state is ConfigEntryState.LOADED, entry.state
@@ -131,7 +135,92 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert DOMAIN not in hass.data[frontend.DATA_PANELS]
     assert not hass.data[DOMAIN]["bindings"]
     await ws.close()
+    await original(hass, entry, owner, other, session)
     print("OK: version gate, subscribe, IPL, start, Innmesk, note, reload, one restoration, end, unload")
+
+
+async def original(hass, entry, owner, other, session):
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
+    from homeassistant.helpers.template import Template
+    import re
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED, entry.state
+    print("OK: switched from closed P1 to Lovelace")
+    dashboard = hass.data[LOVELACE_DATA].dashboards[DOMAIN]
+    config = await dashboard.async_load(True)
+    assert [view["title"] for view in config["views"]] == ["Bryggedag", "Faser", "Fasepunkter", "Timere", "Teknisk"]
+    assert hass.data[frontend.DATA_PANELS][DOMAIN].require_admin
+    raw = json.dumps(config, ensure_ascii=False)
+    ids = set(re.findall(r"\w+\." + DOMAIN + r"_\w+", raw))
+    missing = [uid for uid in ids if hass.states.get(uid) is None]
+    assert len(ids) == 230 and not missing and ".brygging_" not in raw, (len(ids), missing)
+    print("OK: original YAML loaded, 5 tabs, 230 actual entities")
+    def state(key):
+        return hass.states.get("sensor." + DOMAIN + "_" + key)
+
+    async def call(ws, mid, kind, key, value=None, denied=False):
+        service = {"button": "press", "select": "select_option", "text": "set_value", "number": "set_value"}[kind]
+        data = {} if value is None else {"option" if kind == "select" else "value": value}
+        await ws.send_json(dict(id=mid, type="call_service", domain=kind, service=service,
+                                target={"entity_id": kind + "." + DOMAIN + "_" + key}, service_data=data))
+        async with asyncio.timeout(15):
+            while True:
+                reply = await ws.receive_json()
+                if reply.get("id") == mid and reply.get("type") == "result":
+                    assert reply["success"] != denied, reply
+                    return
+
+    sample = "referansetemplate-2026-09-26-IPL-schema-1.0.json"
+    guest = await connect(session, other)
+    await call(guest, 1, "select", "template", sample, denied=True)
+    assert state("aktiv_template").state == "Ingen valgt"
+    await guest.close()
+    ws = await connect(session, owner)
+    await call(ws, 1, "select", "template", sample)
+    assert state("aktiv_template").state == sample, state("kommandoresultat")
+    await call(ws, 2, "number", "fase_01_varighet_min", 42)
+    assert state("aktiv_template").attributes["dirty"]
+    await call(ws, 3, "button", "forkast_templateendringer")
+    await call(ws, 4, "button", "start")
+    assert state("aktiv_fase").attributes["planned_duration_min"] == 150, state("kommandoresultat")
+    await call(ws, 5, "button", "neste_fase")
+    assert state("aktiv_fase").state == "Innmesk", state("kommandoresultat")
+    await call(ws, 6, "text", "fasepunktkommentar", "Måling 76,5")
+    await call(ws, 7, "button", "lagre_fasepunktkommentar")
+    await call(ws, 8, "button", "pause")
+    assert state("status").state == "paused"
+    for n in (0, 1):
+        if n:
+            assert await hass.config_entries.async_reload(entry.entry_id)
+        assert state("siste_fasepunktkommentar").attributes["comment_text"] == "Måling 76,5"
+        assert state("neste_fasepunkt").attributes["phasepoint_name"] == "Fyll meskevann"
+    print("OK: HA service calls, edits, discard, Innmesk, note and paused recovery")
+    await call(ws, 9, "button", "fortsett")
+    await call(ws, 10, "button", "bekreft_fasepunkt")
+    assert state("fasepunktoversikt").attributes["phasepoints"][0]["status"] == "Bekreftet"
+    for group in config["views"][0]["cards"]:
+        if group.get("title") == "Tidslinje":
+            rendered = Template(group["cards"][1]["content"], hass).async_render()
+            assert "Innmesk" in rendered and "15 min" in rendered, rendered
+    await call(ws, 11, "button", "tilbake")
+    assert state("aktiv_fase").state == "Oppvarming av bryggevann"
+    await call(ws, 12, "button", "avslutt")
+    await call(ws, 13, "button", "klargjor_ny_bryggedag")
+    assert state("status").state == "idle", state("kommandoresultat")
+    await call(ws, 14, "button", "generer_historisk_rapport")
+    for kind in ("ordinary", "historical"):
+        url = state("rapportarkiv").attributes[kind + "_latest_url"]
+        assert url, state("kommandoresultat")
+        async with session.get(BASE + url.split("?")[0]) as resp:
+            assert resp.status == 401, resp.status
+        async with session.get(BASE + url) as resp:
+            assert resp.status == 200, resp.status
+            assert "Måling 76,5" in await resp.text()
+    await ws.close()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert DOMAIN not in hass.data[LOVELACE_DATA].dashboards
+    assert DOMAIN not in hass.data[frontend.DATA_PANELS]
+    print("OK: native HA markdown, back, ordinary and historical report, signed links, unload")
 
 
 async def main(folder, meta, panel_bytes, ipl):

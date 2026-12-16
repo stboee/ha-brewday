@@ -2,6 +2,9 @@
 
 ## Ikke utgitt
 
+- Tilbake til originaldashboardet fra Bryggeassistent 2026.11.07-1 med fem faner. Egne HA-entiteter og JSON-filer holder utprøvingen adskilt fra Node-RED og P1.
+- Testversjon. Ingen automatisk konvertering av eldre sesjoner. Et åpent P1-brygg beholder P1-panelet til det er avsluttet og integrasjonen lastet inn på nytt.
+
 ## v2026.12.16 – Første utgave av Bryggedagsassistent for Home Assistant
 
 ### Før installasjon

@@ -13,6 +13,9 @@ from sources import generate, sources
 DOMAIN = COMPONENT.name
 ASSET = DOMAIN + ".zip"
 NAMES = {"__init__.py", "config_flow.py", "contracts.py", "engine.py", "service.py",
+         "archive.py", "brew.py", "button.py", "dashboard.py", "editor.py", "entity.py", "number.py",
+         "p1_adapter.py", "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
+         "dashboard.yaml", "referansetemplate-2026-09-26-IPL-schema-1.0.json",
          "checks.py", "plans.py", "storage.py", "worker.py", "transport.py", "runtime.json",
          "panel.js", "manifest.json", "translations/en.json", "translations/nb.json", "brand/icon.png"}
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, validators
 
 DOMAIN = "bryggedagsassistent"
-VERSION = "2026.12.16"
+VERSION = "2026.12.16a2"
 ROOT = Path(__file__).parent
 STRICT = validators.extend(Draft202012Validator, type_checker=(
     Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)))

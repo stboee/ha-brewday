@@ -3,12 +3,12 @@
   "name": "Bryggedagsassistent",
   "codeowners": ["@stboee"],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "dependencies": ["frontend", "lovelace", "http", "panel_custom", "websocket_api"],
   "documentation": "https://github.com/stboee/ha-brewday",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/stboee/ha-brewday/issues",
   "requirements": ["jsonschema==4.26.0"],
   "single_config_entry": true,
-  "version": "2026.12.16"
+  "version": "2026.12.16a2"
 }

@@ -1,47 +1,30 @@
-"""P1. Loading the domain does not open a database or import HA in the test runner."""
+"""Prefer the original Lovelace workflow. Keep an open P1 brew reachable."""
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 
 from .contracts import DOMAIN, VERSION
-from .worker import Worker
+
+
+def has_open_p1(path):
+    if not path.exists():
+        return False
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        return db.execute("SELECT 1 FROM open_sessions LIMIT 1").fetchone() is not None
 
 
 async def async_setup_entry(hass, entry):
-    from homeassistant.components import panel_custom
-    from homeassistant.components.http import StaticPathConfig
-    from .transport import register
-
-    state = hass.data.setdefault(DOMAIN, {})
-    if state.get("worker"):
-        return False
-    worker = Worker()
-    try:
-        path = Path(hass.config.path(".storage", DOMAIN, "brewday.sqlite"))
-        await worker.open(path, create=entry.data.get("initialize", False), timezone=hass.config.time_zone)
-        if entry.data.get("initialize"):
-            hass.config_entries.async_update_entry(entry, data={"initialize": False})
-        url = f"/{DOMAIN}/panel.js"
-        if not state.get("registered"):
-            await hass.http.async_register_static_paths(
-                [StaticPathConfig(url, str(Path(__file__).with_name("panel.js")), False)])
-            register(hass, state, worker.service.contracts.spec)
-            state["registered"] = True
-        await panel_custom.async_register_panel(
-            hass, frontend_url_path=DOMAIN, webcomponent_name="brewday-panel",
-            sidebar_title="Bryggedag", sidebar_icon="mdi:barley", require_admin=True,
-            module_url=f"{url}?v={VERSION}")
-        state["worker"] = worker
-        return True
-    except BaseException:
-        await worker.shutdown()
-        raise
+    path = Path(hass.config.path(".storage", DOMAIN, "brewday.sqlite"))
+    if await hass.async_add_executor_job(has_open_p1, path):
+        from . import p1_adapter
+        return await p1_adapter.async_setup_entry(hass, entry)
+    from . import dashboard
+    return await dashboard.setup(hass, entry, path.parent / "lovelace")
 
 
 async def async_unload_entry(hass, entry):
-    from homeassistant.components import frontend
-    state = hass.data[DOMAIN]
-    worker = state.pop("worker")
-    for binding in tuple(state.get("bindings", ())):
-        binding.release()
-    frontend.async_remove_panel(hass, DOMAIN)
-    await worker.shutdown()
-    return True
+    if hass.data[DOMAIN].get("worker"):
+        from . import p1_adapter
+        return await p1_adapter.async_unload_entry(hass, entry)
+    from . import dashboard
+    return await dashboard.unload(hass, entry)

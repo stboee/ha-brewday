@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from test_runtime import CLIENT, IPL, VERSION
 
-from bryggedagsassistent import DOMAIN, async_setup_entry, async_unload_entry
+from bryggedagsassistent.p1_adapter import DOMAIN, async_setup_entry, async_unload_entry
 
 
 @contextmanager

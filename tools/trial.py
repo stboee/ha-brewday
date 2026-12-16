@@ -31,7 +31,7 @@ def fingerprints():
                                                 "tools/controls.py", "tools/design.py"]]
     for folder in (ROOT / "custom_components", ROOT / "tests"):
         paths.extend(p for p in folder.rglob("*") if p.is_file() and p != REPORT and
-                     p.suffix in {".py", ".js", ".mjs", ".json", ".png"})
+                     p.suffix in {".py", ".js", ".mjs", ".json", ".yaml", ".png"})
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
