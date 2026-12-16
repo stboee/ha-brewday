@@ -1,6 +1,6 @@
 # HA Brewday · dokumentkart
 
-**P1 · 16.12.2026 · [prøver og status](D13.md).** [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md). Kandidat, ingen utgivelse. Ingen endring av den gamle løsningen.
+**P1 · 16.12.2026 · [prøver og status](D13.md).** [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md). Ordinær utgave [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16) for kontrollert utprøving. Ingen endring av den gamle løsningen.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 

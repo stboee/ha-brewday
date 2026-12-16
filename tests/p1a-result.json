@@ -123,10 +123,10 @@
     "Panel → Python → SQLite → panel: pause 463 s OK"
   ],
   "temporary_archive": {
-    "version": "2026.12.16a1",
+    "version": "2026.12.16",
     "asset": "bryggedagsassistent.zip",
     "layout": "domain-root",
-    "sha256": "c0a79e43cb5544b4fa9e671b81f1f7a2cd65770c406020ab4f50ce09e898d359",
+    "sha256": "4e5bf6beec43e5965d8d8f4147d873bb3c798cb7ab7538e3f36d0619aabffb26",
     "files": [
       "__init__.py",
       "brand/icon.png",
@@ -148,15 +148,15 @@
     "extracted_start": "ok"
   },
   "sha256": {
-    "CHANGELOG.md": "98e32087868a238827520bdb273312812cf81bfb32148814f1b48a6dffbe58ba",
+    "CHANGELOG.md": "5166e4a5b0ec08964481d4cc5f8c459cb35127f370b9eaad6f06d615a9516618",
     "custom_components/bryggedagsassistent/__init__.py": "f6a21e477b49274ea076221e808ddfa39375b3d1eb1cbd87869215c9ab1970ba",
     "custom_components/bryggedagsassistent/brand/icon.png": "e26bf9cba8b51f9367ca4a979b18f1420ff015cc30bde2c21320e5583a8e4ee3",
     "custom_components/bryggedagsassistent/checks.py": "afa0034000b6c006bd92470bda90042085fdab6d58eb886d3342d3765b2d1cd4",
     "custom_components/bryggedagsassistent/config_flow.py": "7c9cd30bb64ff646e220dc6e58c4054f8dffe480794611bb2efca15c00410f70",
-    "custom_components/bryggedagsassistent/contracts.py": "ebf421c755d5aba0e48e936e42ed6b67a34d4896d7f8154993fb3c4eaf26b58c",
+    "custom_components/bryggedagsassistent/contracts.py": "8c1a7e0463738532b8065b4bdd2044ae80aff38bb8a244435a70ea491175b292",
     "custom_components/bryggedagsassistent/engine.py": "79c081ab8fcd7d7d041e34a07291e59356b2f55e022d3728b640f262ddfcdd09",
-    "custom_components/bryggedagsassistent/manifest.json": "f3aada4ccc6bebc3d8259d5cec44dc047d4af5f1fe0dcb53db623d1800229554",
-    "custom_components/bryggedagsassistent/panel.js": "f8bef4c5676198385cae093cc5cd7da3e4fdfe38188a92ec69c9407b7c0ed5cf",
+    "custom_components/bryggedagsassistent/manifest.json": "4583c44797c7fc9cf667cadafd5855e61e6961635a8e7acaf631ac4a23532c0e",
+    "custom_components/bryggedagsassistent/panel.js": "67d55a7e4ab281cbc3a18f1688642e848b8463eb07db0fe083b564889b2a4b39",
     "custom_components/bryggedagsassistent/plans.py": "d958a96c4ce1ea0bb4dc78ab922c496ebfc89ddd98f537e8e24acdf4692c269f",
     "custom_components/bryggedagsassistent/runtime.json": "0e655d60225fbf66d726df04f7444f157345bf5cb6012ee842fb73c92cf41988",
     "custom_components/bryggedagsassistent/service.py": "07a54b6571b9904df81df722fa8724f7d0ff8c23f14eda1c5e82e9d11ec4f635",

@@ -78,3 +78,55 @@ jobs:
             evidence/*.png
             tests/p1a-result.json
           retention-days: 7
+
+  # Only the explicitly approved release push from the verified P1 parent.
+  # Normal pushes and workflow_dispatch never publish a release.
+  publish_2026_12_16:
+    needs: check
+    if: >-
+      github.repository == 'stboee/ha-brewday' &&
+      github.event_name == 'push' && github.run_attempt == 1 && github.ref == 'refs/heads/main' &&
+      github.event.before == '5bc4d6c7256e76da6a2a2196166b60d1d9b3073c' &&
+      github.event.head_commit.message == 'Publiser v2026.12.16 som ordinær P1-utgave'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: v2026.12.16
+      PROJECT: ha-brewday-2026.12.16-project.zip
+    steps:
+      - name: Retrieve the tested files from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -n "p1-candidate-$GITHUB_SHA" -D dist
+          cd dist
+          jq -e --arg sha "$GITHUB_SHA" --arg version "${TAG#v}" \
+            '.commit == $sha and .version == $version and (.archives | length == 2)' build.json
+          for file in bryggedagsassistent.zip "$PROJECT"; do
+            test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(jq -er --arg f "$file" '.archives[$f]' build.json)"
+          done
+          unzip -p "$PROJECT" CHANGELOG.md > ../changelog.md
+          sed -n 's/^## v2026\.12\.16 – /v2026.12.16 – /p' ../changelog.md > ../title.txt
+          sed '1,/^## v2026\.12\.16 – /d; /^## /,$d' ../changelog.md | sed '1{/^$/d;}' > ../notes.md
+          test -s ../title.txt && test -s ../notes.md
+      - name: Publish the ordinary release and compare the downloaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq length)" = 0
+          gh release create "$TAG" --target "$GITHUB_SHA" --latest \
+            --title "$(cat title.txt)" --notes-file notes.md \
+            dist/bryggedagsassistent.zip "dist/$PROJECT" dist/build.json
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/releases/latest" | jq -e --arg tag "$TAG" \
+            '.tag_name == $tag and .draft == false and .prerelease == false and (.assets | length == 3)'
+          gh release download "$TAG" --dir downloaded
+          diff -qr dist downloaded
+          sha256sum downloaded/*

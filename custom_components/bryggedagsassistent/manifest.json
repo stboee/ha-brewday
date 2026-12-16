@@ -10,5 +10,5 @@
   "issue_tracker": "https://github.com/stboee/ha-brewday/issues",
   "requirements": ["jsonschema==4.26.0"],
   "single_config_entry": true,
-  "version": "2026.12.16a1"
+  "version": "2026.12.16"
 }

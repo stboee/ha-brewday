@@ -1,5 +1,5 @@
 // P1: only a view of the server clock and journal. No client-side brewing events.
-const VERSION = "2026.12.16a1";
+const VERSION = "2026.12.16";
 const PREFIX = "bryggedagsassistent/v1/";
 const labels = {
   running:"Pågår", waiting_event:"Venter på punkt", waiting_confirmation:"Bekreft faseslutt",

@@ -2,11 +2,11 @@
 
 HA Brewday is a prototype Home Assistant integration for planning, running and documenting a brew day. The goal is to follow the brew from mash-in to the final report without a separate Node-RED runtime or a custom installer.
 
-**Status: P1 test candidate, not released.** [Source](custom_components/bryggedagsassistent/service.py) · [Verification on GitHub](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) · [Changelog](CHANGELOG.md) · [Installation and rollback plan (Norwegian)](docs/D11.md).
+**P1 · [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16) · First release for controlled testing** [Source](custom_components/bryggedagsassistent/service.py) · [Verification on GitHub](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) · [Changelog](CHANGELOG.md) · [Installation and rollback plan (Norwegian)](docs/D11.md).
 
 The [isolated HA Container check](https://github.com/stboee/ha-brewday/actions/runs/49756981925) passed on [fdd629b](https://github.com/stboee/ha-brewday/commit/fdd629b469e718e083dc1d60cc7dbc3b6bbb4c4b), including import, access checks and recovery after reloading the integration. The [verification record](docs/D13.md) explains the remaining checks. Marketplace installation and a full Home Assistant restart are still pending.
 
-Do not install from main. The intended distribution is a versioned Marketplace ZIP for Home Assistant Container 2026.12.2. CI uses temporary test data only. The owner's system has not been used. P1 supports the IPL test flow and session recovery, not a full template editor, media, backup UI, Excel or finished HTML reports. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
+For Home Assistant Container 2026.12.2, add `https://github.com/stboee/ha-brewday` as a custom integration repository in Marketplace. Select the regular release `v2026.12.16`. Only `bryggedagsassistent.zip` is the installable integration. Leave pre-releases disabled. Do not install from main. CI uses temporary test data only. The owner's system has not been used. P1 supports the IPL test flow and session recovery, not a full template editor, media, backup UI, Excel or finished HTML reports. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
 **New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [first trial scope and interfaces](docs/D08a.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
 
