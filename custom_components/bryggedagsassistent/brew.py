@@ -15,7 +15,7 @@ COMMANDS = dict(start="START", pause="PAUSE", fortsett="RESUME", tilbake="PREVIO
                 lagre_template="SAVE_TEMPLATE", forkast_templateendringer="LOAD_TEMPLATE",
                 oppdater_templateliste="REFRESH_TEMPLATE_LIST", oppdater_systemkontroll="STORAGE_REFRESH",
                 behold_siste_100_rapporter="CLEAN_REPORTS", generer_historisk_rapport="HISTORICAL_REPORT")
-LABELS = dict(start="Start bryggedag", template="Last template", tilbake="Tilbake",
+LABELS = dict(avslutt="Avslutt bryggedag", start="Start bryggedag", template="Last template", tilbake="Tilbake",
               template_notat="Oppdater templatenotat", behold_siste_100_rapporter="Rydd rapportarkiv",
               forkast_templateendringer="Last template")
 ERRORS = (ValueError, KeyError, IndexError, TypeError, Fault, OSError)
@@ -305,4 +305,8 @@ class Brew:
             self.receipt(label, now, "Sperret", str(exc))
         except OSError as exc:
             self.receipt(label, now, "Feilet", str(exc))
-        return self.project(now)
+        result = self.project(now)
+        if self.active and key in ("start", "neste_fase", "tilbake") and self.result == "Utført":
+            # Node-RED sets running on entry. Only the following TICK tests due points.
+            self.values["status"] = "running"
+        return result

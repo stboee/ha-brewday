@@ -1,0 +1,81 @@
+"""Compare the original and bound dashboards in the same disposable HA frontend."""
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE = "http://127.0.0.1:18123"
+DOMAIN = "bryggedagsassistent"
+OUT = Path("evidence")
+VIEWS = {"bryggedag": "Start bryggedag", "faser": "Fase 01", "fasepunkter": "Fasepunkt 01",
+         "timere": "Timerplass", "teknisk": "Systemkontroll"}
+
+
+def capture(browser, auth, route, view, marker, width, stage):
+    page = browser.new_page(viewport={"width": width, "height": 960}, locale="nb-NO", timezone_id="Europe/Oslo")
+    page.set_default_timeout(12000)
+    page.add_init_script("localStorage.setItem('hassTokens',JSON.stringify(" + json.dumps(auth) + "));")
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(BASE + "/") else r.abort())
+    path = OUT / f"{stage}-{view}-{width}-{route}.png"
+    try:
+        page.goto(f"{BASE}/{route}/{view}", wait_until="domcontentloaded")
+        page.get_by_text(marker, exact=False).first.wait_for(state="visible")
+        if stage == "active":
+            page.get_by_text("Fyll meskevann", exact=False).first.wait_for(state="visible")
+            page.get_by_text("Aktive timere", exact=False).first.wait_for(state="visible")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(500)
+        assert page.locator("hui-error-card").count() == 0
+        cards = page.locator("hui-masonry-view").first
+        return cards.screenshot(path=path, animations="disabled")
+    except Exception:
+        page.screenshot(path=path, animations="disabled")
+        print("Failed view", stage, view, width, route, flush=True)
+        raise
+    finally:
+        page.close()
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    with TemporaryDirectory() as folder, sync_playwright() as playwright:
+        proc = subprocess.Popen(["docker", "run", "--rm", "--network", "host", "--entrypoint", "python3",
+            "-v", f"{Path('dist').resolve()}:/trial:ro", "-v", f"{folder}:/screen",
+            "ghcr.io/home-assistant/home-assistant:2026.12.2", "-I", "-B", "-u", "/trial/ha_trial.py"])
+        try:
+            browser = playwright.chromium.launch()
+            differences = []
+            for stage in ("edit", "active"):
+                signal = Path(folder) / stage
+                deadline = time.monotonic() + 220
+                while not signal.exists() or not signal.stat().st_size:
+                    if proc.poll() is not None or time.monotonic() > deadline:
+                        raise RuntimeError("HA did not reach " + stage)
+                    time.sleep(.25)
+                auth = dict(hassUrl=BASE, access_token=signal.read_text(), expires_in=600,
+                            expires=int(time.time() * 1000) + 600000, token_type="Bearer")
+                cases = [(view, marker, 1440) for view, marker in VIEWS.items()] if stage == "edit" else [
+                    ("bryggedag", "Innmesk", width) for width in (1440, 768, 390)]
+                for view, marker, width in cases:
+                    screenshots = [capture(browser, auth, route, view, marker, width, stage)
+                                   for route in (DOMAIN, "brygging-original")]
+                    match = screenshots[0] == screenshots[1]
+                    print("HA Lovelace", stage, view, width, "identical PNG" if match else "different PNG", flush=True)
+                    if not match:
+                        differences.append((stage, view, width))
+                signal.with_suffix(".done").touch()
+            browser.close()
+            if proc.wait(timeout=60):
+                raise RuntimeError("HA trial failed")
+            assert not differences, differences
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=30)
+
+
+if __name__ == "__main__":
+    main()

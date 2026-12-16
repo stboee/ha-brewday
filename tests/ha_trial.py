@@ -178,6 +178,29 @@ async def original(hass, entry, owner, other, session):
     ws = await connect(session, owner)
     await call(ws, 1, "select", "template", sample)
     assert state("aktiv_template").state == sample, state("kommandoresultat")
+    # Only the disposable Docker test has a host-side browser rendezvous.
+    if Path("/screen").is_dir():
+        from homeassistant.components.lovelace.dashboard import LovelaceYAML
+        from homeassistant.components.lovelace.const import LOVELACE_DATA
+        original_path = "brygging-original"
+        reference = LovelaceYAML(hass, original_path, dict(title="Bryggedag", mode="yaml", show_in_sidebar=False,
+            require_admin=True, filename=f"custom_components/{DOMAIN}/dashboard.yaml"))
+        hass.data[LOVELACE_DATA].dashboards[original_path] = reference
+        frontend.async_register_built_in_panel(hass, "lovelace", frontend_url_path=original_path,
+            sidebar_title="Bryggedag", show_in_sidebar=False, require_admin=True, config={"mode":"yaml"})
+
+        async def compare(stage):
+            # Give both dashboards identical readings, including the seconds in the countdown.
+            for uid in ids:
+                item = hass.states.get(uid)
+                hass.states.async_set(uid.replace("." + DOMAIN + "_", ".brygging_"), item.state, dict(item.attributes))
+            signal = Path("/screen") / stage
+            await hass.async_add_executor_job(signal.write_text, owner)
+            async with asyncio.timeout(115):
+                while not await hass.async_add_executor_job(signal.with_suffix(".done").exists):
+                    await asyncio.sleep(.25)
+
+        await compare("edit")
     await call(ws, 2, "number", "fase_01_varighet_min", 42)
     assert state("aktiv_template").attributes["dirty"]
     await call(ws, 3, "button", "forkast_templateendringer")
@@ -186,6 +209,11 @@ async def original(hass, entry, owner, other, session):
     await call(ws, 5, "button", "neste_fase")
     assert state("aktiv_fase").state == "Innmesk", state("kommandoresultat")
     await call(ws, 6, "text", "fasepunktkommentar", "Måling 76,5")
+    if Path("/screen").is_dir():
+        # Hold displayed readings still during the pixel comparison only.
+        hass.data[DOMAIN]["controller"].cancel()
+        hass.data[DOMAIN]["controller"].cancel = lambda: None
+        await compare("active")
     await call(ws, 7, "button", "lagre_fasepunktkommentar")
     await call(ws, 8, "button", "pause")
     assert state("status").state == "paused"
@@ -197,7 +225,10 @@ async def original(hass, entry, owner, other, session):
     print("OK: HA service calls, edits, discard, Innmesk, note and paused recovery")
     await call(ws, 9, "button", "fortsett")
     await call(ws, 10, "button", "bekreft_fasepunkt")
-    assert state("fasepunktoversikt").attributes["phasepoints"][0]["status"] == "Bekreftet"
+    points = state("fasepunktoversikt").attributes["phasepoints"]
+    assert points[0]["name"] == "Fyll meskevann" and not points[0]["requires_confirmation"]
+    assert points[0]["status"] != "Bekreftet"
+    assert points[1]["name"] == "Temperatur innmesk." and points[1]["status"] == "Bekreftet", points[:2]
     for group in config["views"][0]["cards"]:
         if group.get("title") == "Tidslinje":
             rendered = Template(group["cards"][1]["content"], hass).async_render()
@@ -232,7 +263,7 @@ async def main(folder, meta, panel_bytes, ipl):
     # Let HA load panel_custom through the integration manifest. An explicit
     # empty mapping is an invalid YAML panel (missing name), not an empty list.
     try:
-        async with asyncio.timeout(240):
+        async with asyncio.timeout(340):
             assert await bootstrap.async_from_config_dict(config, hass) is hass
             await hass.async_start()
             async with aiohttp.ClientSession() as session:

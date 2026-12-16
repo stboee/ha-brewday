@@ -58,8 +58,7 @@ jobs:
       - name: Home Assistant Container with disposable configuration
         run: |
           cp tests/ha_trial.py tests/ipl-1.0.json dist/
-          docker run --rm --entrypoint python3 -v "$PWD/dist:/trial:ro" \
-            ghcr.io/home-assistant/home-assistant:2026.12.2 -I -B -u /trial/ha_trial.py
+          python -B tests/lovelace_browser.py
       - name: Verified candidate, not a release
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

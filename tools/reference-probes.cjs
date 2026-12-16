@@ -58,3 +58,31 @@ for (const count of [0,4,15,16]) {
   assert.equal(check.valid, count <= 15);
   console.log(count, "timere:", check.valid);
 }
+
+// Optional operator-facing sensor snapshots. Re-evaluate only the pinned legacy functions.
+if (process.argv[3] === "--snapshots") {
+  process.env.TZ = 'Europe/Oslo';
+  let timestamp = 1797410000000;
+  class Clock extends Date {
+    static now() { return timestamp; }
+    constructor(...args) { super(...(args.length ? args : [timestamp])); }
+  }
+  const ref = vm.runInNewContext(helpers + "\n({setupTemplate,startReference,commandPipeline,flow})",
+      {vm,byId,template,Buffer,URL,console,setTimeout,clearTimeout,Date:Clock});
+  ref.setupTemplate();
+  const rows = [];
+  for (const [delay, command] of [
+      [0,"START"], [9000,"CONFIRM_DONE"], [77000,"TICK"], [0,"PHASE_NOTE"], [0,"PAUSE"],
+      [126000,"TICK"], [0,"RESUME"], [126000,"TICK"], [0,"CONFIRM_EVENT"], [451000,"TICK"],
+      [5000,"CONFIRM_DONE"], [5000,"PREVIOUS"], [905000,"TICK"], ...[...Array(10)].flatMap(() => [[6000,"CONFIRM_DONE"],[60000,"TICK"]]),
+      [0,"END_BREWDAY"]]) {
+    timestamp += delay;
+    if(command === "START") ref.startReference();
+    else ref.commandPipeline({command,note:"Måling 76,5"});
+    const values = ref.flow.get("brew_engine_lib").buildHaProjection(ref.flow.get("brew_state"), {});
+    delete values.template;
+    delete values.status.attributes.flow_version;
+    rows.push({timestamp,command,values});
+  }
+  console.log(JSON.stringify(rows));
+}
