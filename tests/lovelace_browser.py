@@ -30,6 +30,12 @@ def capture(browser, auth, route, view, marker, width, stage):
         page.wait_for_timeout(500)
         assert page.locator("hui-error-card").count() == 0
         cards = page.locator("hui-masonry-view").first
+        # Increase only height so the sticky HA toolbar does not cover the top
+        # row when Playwright scrolls tall masonry layouts into view.
+        height = int(cards.bounding_box()["height"]) + 150
+        page.set_viewport_size({"width": width, "height": max(height, 960)})
+        page.wait_for_timeout(400)
+        assert not page.get_by_text("Bekreft ny HTTP-serverkonfigurasjon", exact=True).count()
         return cards.screenshot(path=path, animations="disabled")
     except Exception as exc:
         print(type(exc).__name__, str(exc).splitlines()[0][:130], flush=True)
@@ -59,7 +65,7 @@ def main():
                 auth = dict(hassUrl=BASE, access_token=signal.read_text(), expires_in=600,
                             expires=int(time.time() * 1000) + 600000, token_type="Bearer")
                 cases = [(view, marker, 1440) for view, marker in VIEWS.items()] if stage == "edit" else [
-                    ("bryggedag", "Innmesk", width) for width in (1440, 768, 390)]
+                    ("bryggedag", "Innmesk", width) for width in (1800, 1440, 768, 390)]
                 for view, marker, width in cases:
                     screenshots = [capture(browser, auth, route, view, marker, width, stage)
                                    for route in (DOMAIN, "brygging-original")]

@@ -176,6 +176,16 @@ async def original(hass, entry, owner, other, session):
     assert state("aktiv_template").state == "Ingen valgt"
     await guest.close()
     ws = await connect(session, owner)
+    # /screen exists only in this throwaway loopback test. Confirm its working
+    # HTTP endpoint before taking screenshots (HA otherwise covers the cards).
+    if Path("/screen").is_dir():
+        async with await connect(session, owner) as admin:
+            await admin.send_json(dict(id=1, type="http/config"))
+            response = await admin.receive_json()
+            assert response["success"]
+            if response["result"]["pending"] is not None:
+                await admin.send_json(dict(id=2, type="http/config/promote"))
+                assert (await admin.receive_json())["success"]
     await call(ws, 1, "select", "template", sample)
     assert state("aktiv_template").state == sample, state("kommandoresultat")
     # Only the disposable Docker test has a host-side browser rendezvous.
