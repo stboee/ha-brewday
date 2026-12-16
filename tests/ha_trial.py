@@ -3,6 +3,7 @@ import asyncio
 from hashlib import sha256
 from importlib.metadata import version
 import json
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -63,6 +64,7 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert created["type"] == "create_entry", created["type"]
     entry = created["result"]
     assert entry.state is ConfigEntryState.LOADED, entry.state
+    assert "panel_custom" in hass.config.components
     assert hass.data[frontend.DATA_PANELS][DOMAIN].require_admin
     duplicate = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert duplicate["type"] == "abort" and duplicate["reason"] == "already_configured"
@@ -119,7 +121,9 @@ async def main(folder, meta, panel_bytes, ipl):
     loader.async_setup(hass)
     config = {"homeassistant": {"time_zone": "Europe/Oslo", "country": "NO"},
               "http": {"server_host": ["127.0.0.1"], "server_port": 18123},
-              "frontend": {}, "panel_custom": {}}
+              "frontend": {}}
+    # Let HA load panel_custom through the integration manifest. An explicit
+    # empty mapping is an invalid YAML panel (missing name), not an empty list.
     try:
         async with asyncio.timeout(240):
             assert await bootstrap.async_from_config_dict(config, hass) is hass
@@ -131,6 +135,7 @@ async def main(folder, meta, panel_bytes, ipl):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING)
     assert __debug__, "Run with assertions enabled"
     build = json.loads((HERE / "build.json").read_bytes())
     assert version("homeassistant") == build["target"]["core"]

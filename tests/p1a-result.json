@@ -173,7 +173,7 @@
     "spec/requirements.yaml": "fc37a7a152fa67d84726cfc13ba38715b29f74ca4da07841654fa8d5d6cb5363",
     "spec/storage.sql": "25004c69e41ad24c1e3b652eceb37f0a3faf6611a9f8723ee6d533100c79b77f",
     "tests/browser_trial.py": "96999af78acac8169db99f705d7877461613da09b50e3466def5e96ff360e044",
-    "tests/ha_trial.py": "837ef46d4b659692aedaad7aaa3c457905ac288cfccfd42e38e403639d660c11",
+    "tests/ha_trial.py": "54bde107143a1b2674f0e13a6af0df3d51860f7387214861fb6b1924277718a4",
     "tests/ipl-1.0.json": "33e73c83d35f2f188434992a81a6d73f3f31c40b1ac6850fbda464f07c0c66b5",
     "tests/panel_backend.py": "b7ec93ffd2ed2c987b45944ae3f135a1ee5bb73a41be0bd361807951f709afe3",
     "tests/panel_trial.mjs": "16f465ccff38c7b368ffe89afb4f0c82dc47dc5ce0126a15e78a48fb6dfe4ae8",
