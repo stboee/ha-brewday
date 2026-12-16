@@ -5,10 +5,17 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, validators
 
 DOMAIN = "bryggedagsassistent"
-VERSION = "2026.12.16a2"
+NAME = "Brew Day Assistant"
+SIDEBAR_ICON = "mdi:hops"
+VERSION = "2026.12.16.1"
 ROOT = Path(__file__).parent
 STRICT = validators.extend(Draft202012Validator, type_checker=(
     Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)))
+
+
+def sidebar_title(language):
+    """HA registers one sidebar label for the whole installation."""
+    return "Bryggedag" if language.split("-")[0] in ("nb", "nn", "no") else "Brew Day"
 
 
 class Fault(Exception):

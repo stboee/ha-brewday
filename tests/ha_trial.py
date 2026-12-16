@@ -57,7 +57,7 @@ async def request(ws, mid, name, data=None, *, rejected=False):
     return response.get("result")
 
 
-async def exercise(hass, version_id, session, ipl, panel_bytes):
+async def exercise(hass, version_id, session, ipl, panel_bytes, icons):
     flow = hass.config_entries.flow
     form = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert form["type"] == "form", form["type"]
@@ -68,6 +68,7 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert created["type"] == "create_entry", created["type"]
     entry = created["result"]
     assert entry.state is ConfigEntryState.LOADED, entry.state
+    assert entry.title == "Brew Day Assistant"
     assert "panel_custom" in hass.config.components
     assert hass.data[frontend.DATA_PANELS][DOMAIN].require_admin
     duplicate = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
@@ -78,6 +79,12 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert entry.state is ConfigEntryState.LOADED
     print("OK: config flow, administrator panel, duplicate blocked")
     owner = await token(hass, GROUP_ID_ADMIN)
+    for endpoint in ("integration", "marketplace"):
+        for file in ("icon.png", "icon@2x.png"):
+            url = f"{BASE}/api/brands/{endpoint}/{DOMAIN}/{file}?placeholder=no"
+            async with session.get(url, headers={"Authorization": "Bearer " + owner}) as resp:
+                assert resp.status == 200 and await resp.read() == icons[file], (url, resp.status)
+    print("OK: Brew Day Assistant, HA and Marketplace both serve the packaged icons")
     other = await token(hass, GROUP_ID_USER)
     hello = dict(api=1, panel_version=version_id)
     async with session.get(BASE + "/" + DOMAIN + "/panel.js?v=" + version_id) as response:
@@ -114,7 +121,9 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
                           attempt=1, point_id=1, note=note, photos=[], confirmed=False))
     assert saved["result"] == "applied", saved
     await ws.close()
+    hass.config_entries.async_update_entry(entry, title="Bryggedagsassistent")
     assert await hass.config_entries.async_reload(entry.entry_id)
+    assert entry.title == "Brew Day Assistant"
     ws = await connect(session, owner)
     assert (await request(ws, 1, "hello", hello))["compatible"]
     restored = (await request(ws, 2, "subscribe"))["active"]
@@ -145,7 +154,9 @@ async def original(hass, entry, owner, other, session):
     import re
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED, entry.state
-    print("OK: switched from closed P1 to Lovelace")
+    panel = hass.data[frontend.DATA_PANELS][DOMAIN]
+    assert panel.sidebar_icon == "mdi:hops" and panel.sidebar_title == "Brew Day"
+    print("OK: migrated default name and switched from closed P1 to Lovelace")
     dashboard = hass.data[LOVELACE_DATA].dashboards[DOMAIN]
     config = await dashboard.async_load(True)
     assert [view["title"] for view in config["views"]] == ["Bryggedag", "Faser", "Fasepunkter", "Timere", "Teknisk"]
@@ -229,7 +240,9 @@ async def original(hass, entry, owner, other, session):
     assert state("status").state == "paused"
     for n in (0, 1):
         if n:
+            hass.config_entries.async_update_entry(entry, title="Prøvebryggeri")
             assert await hass.config_entries.async_reload(entry.entry_id)
+            assert entry.title == "Prøvebryggeri"
         assert state("siste_fasepunktkommentar").attributes["comment_text"] == "Måling 76,5"
         assert state("neste_fasepunkt").attributes["phasepoint_name"] == "Fyll meskevann"
     print("OK: HA service calls, edits, discard, Innmesk, note and paused recovery")
@@ -264,12 +277,12 @@ async def original(hass, entry, owner, other, session):
     print("OK: native HA markdown, back, ordinary and historical report, signed links, unload")
 
 
-async def main(folder, meta, panel_bytes, ipl):
+async def main(folder, meta, panel_bytes, ipl, icons):
     hass = core.HomeAssistant(str(folder))
     loader.async_setup(hass)
     config = {"homeassistant": {"time_zone": "Europe/Oslo", "country": "NO"},
               "http": {"server_host": ["127.0.0.1"], "server_port": 18123},
-              "frontend": {}}
+              "frontend": {}, "brands": {}}
     # Let HA load panel_custom through the integration manifest. An explicit
     # empty mapping is an invalid YAML panel (missing name), not an empty list.
     try:
@@ -277,7 +290,7 @@ async def main(folder, meta, panel_bytes, ipl):
             assert await bootstrap.async_from_config_dict(config, hass) is hass
             await hass.async_start()
             async with aiohttp.ClientSession() as session:
-                await exercise(hass, meta["version"], session, ipl, panel_bytes)
+                await exercise(hass, meta["version"], session, ipl, panel_bytes, icons)
     finally:
         await hass.async_stop(force=True)
 
@@ -289,6 +302,9 @@ if __name__ == "__main__":
     assert version("homeassistant") == build["target"]["core"]
     asset = HERE / (DOMAIN + ".zip")
     assert sha256(asset.read_bytes()).hexdigest() == build["archives"][asset.name]
+    with ZipFile(asset) as archive:
+        assert json.loads(archive.read("manifest.json"))["name"] == "Brew Day Assistant"
+        icons = {name: archive.read("brand/" + name) for name in ("icon.png", "icon@2x.png")}
     with TemporaryDirectory() as work:
         root = Path(work)
         # A fresh config normally redirects all frontend requests to the setup wizard.
@@ -302,4 +318,4 @@ if __name__ == "__main__":
             archive.extractall(component)
         _check_loadable_manifest(component, DOMAIN)
         print("OK: Marketplace manifest", build["version"], "on HA", version("homeassistant"))
-        asyncio.run(main(root, build, (component / "panel.js").read_bytes(), (HERE / "ipl-1.0.json").read_bytes()))
+        asyncio.run(main(root, build, (component / "panel.js").read_bytes(), (HERE / "ipl-1.0.json").read_bytes(), icons))

@@ -1,1 +1,14 @@
-{"config":{"step":{"user":{"title":"Bryggedag · P1","description":"Opprett eget prøvelager. Bare for syntetiske brygg."}},"abort":{"already_configured":"Allerede konfigurert."}}}
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brew Day Assistant",
+        "description": "Opprett dashboardet for prøvebrygg med egne maler og en separat journal. Bruk bare testdata."
+      }
+    },
+    "abort": {
+      "already_configured": "Allerede konfigurert."
+    }
+  },
+  "title": "Brew Day Assistant"
+}

@@ -88,14 +88,14 @@ class Adapter(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await flow.async_step_user(), "user")
             self.assertEqual(flow.domain, DOMAIN)
             self.assertEqual(flow.unique, DOMAIN)
-            self.assertEqual(await flow.async_step_user({}), ("Bryggedagsassistent", {"initialize": True}))
+            self.assertEqual(await flow.async_step_user({}), ("Brew Day Assistant", {"initialize": True}))
             flow.configured = True
             with self.assertRaisesRegex(RuntimeError, "already_configured"):
                 await flow.async_step_user({})
 
     async def test_lifecycle(self):
         with TemporaryDirectory() as tmp, fake_ha() as (components, routes):
-            config = SimpleNamespace(path=lambda *args: str(Path(tmp, *args)), time_zone="Europe/Oslo")
+            config = SimpleNamespace(path=lambda *args: str(Path(tmp, *args)), time_zone="Europe/Oslo", language="nb")
             http = SimpleNamespace(async_register_static_paths=AsyncMock(), register_view=Mock())
             entries = SimpleNamespace(async_update_entry=lambda e, data: setattr(e, "data", data))
             hass = SimpleNamespace(data={}, config=config, http=http, config_entries=entries,
@@ -106,6 +106,9 @@ class Adapter(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(routes), 13)
             self.assertFalse(entry.data["initialize"])
             components.panel_custom.async_register_panel.assert_awaited_once()
+            options = components.panel_custom.async_register_panel.await_args.kwargs
+            self.assertEqual(options["sidebar_title"], "Bryggedag")
+            self.assertEqual(options["sidebar_icon"], "mdi:hops")
             self.assertTrue(components.panel_custom.async_register_panel.await_args.kwargs["require_admin"])
             self.assertEqual(len(http.async_register_static_paths.await_args.args[0]), 1)
             view = http.register_view.call_args.args[0]

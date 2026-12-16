@@ -15,7 +15,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .archive import REPORT, atomic
 from .brew import Brew
-from .contracts import DOMAIN, ROOT
+from .contracts import DOMAIN, ROOT, SIDEBAR_ICON, sidebar_title
 
 PLATFORMS = ("button", "number", "select", "sensor", "text")
 ROUTE = f"/api/{DOMAIN}/rapport/"
@@ -110,7 +110,8 @@ async def setup(hass, entry, root):
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         mapping = {(brew.spec[k]["platform"], k): e.entity_id for k, e in controller.entities.items()}
         await hass.async_add_executor_job(bind, root, brew.spec, mapping)
-        config = dict(title="Bryggedag", icon="mdi:barley", mode="yaml", show_in_sidebar=True,
+        config = dict(title=sidebar_title(hass.config.language), icon=SIDEBAR_ICON,
+                      mode="yaml", show_in_sidebar=True,
                       require_admin=True, filename=f".storage/{DOMAIN}/lovelace/dashboard.yaml")
         panel = LovelaceYAML(hass, DOMAIN, config)
         await panel.async_load(True)

@@ -78,15 +78,15 @@ jobs:
             tests/p1a-result.json
           retention-days: 7
 
-  # Only the explicitly approved release push from the verified P1 parent.
+  # Only the approved release push from the verified Lovelace parent.
   # Normal pushes and workflow_dispatch never publish a release.
-  publish_2026_12_16:
+  publish_2026_12_16_1:
     needs: check
     if: >-
       github.repository == 'stboee/ha-brewday' &&
       github.event_name == 'push' && github.run_attempt == 1 && github.ref == 'refs/heads/main' &&
-      github.event.before == '5bc4d6c7256e76da6a2a2196166b60d1d9b3073c' &&
-      github.event.head_commit.message == 'Publiser v2026.12.16 som ordinær P1-utgave'
+      github.event.before == 'e4f8276f9dfcb1a4f72d6ea172991b336b76fe21' &&
+      github.event.head_commit.message == 'Publiser v2026.12.16.1 – Brew Day Assistant'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -94,8 +94,8 @@ jobs:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      TAG: v2026.12.16
-      PROJECT: ha-brewday-2026.12.16-project.zip
+      TAG: v2026.12.16.1
+      PROJECT: ha-brewday-2026.12.16.1-project.zip
     steps:
       - name: Retrieve the tested files from this run
         env:
@@ -110,8 +110,8 @@ jobs:
             test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(jq -er --arg f "$file" '.archives[$f]' build.json)"
           done
           unzip -p "$PROJECT" CHANGELOG.md > ../changelog.md
-          sed -n 's/^## v2026\.12\.16 – /v2026.12.16 – /p' ../changelog.md > ../title.txt
-          sed '1,/^## v2026\.12\.16 – /d; /^## /,$d' ../changelog.md | sed '1{/^$/d;}' > ../notes.md
+          sed -n 's/^## v2026\.12\.16\.1 – /v2026.12.16.1 – /p' ../changelog.md > ../title.txt
+          sed '1,/^## v2026\.12\.16\.1 – /d; /^## /,$d' ../changelog.md | sed '1{/^$/d;}' > ../notes.md
           test -s ../title.txt && test -s ../notes.md
       - name: Publish the ordinary release and compare the downloaded files
         env:

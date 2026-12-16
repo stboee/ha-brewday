@@ -1,9 +1,35 @@
-# HA Brewday – endringslogg
+# Brew Day Assistant – endringslogg
 
 ## Ikke utgitt
 
-- Tilbake til originaldashboardet fra Bryggeassistent 2026.11.07-1 med fem faner. Egne HA-entiteter og JSON-filer holder utprøvingen adskilt fra Node-RED og P1.
-- Testversjon. Ingen automatisk konvertering av eldre sesjoner. Et åpent P1-brygg beholder P1-panelet til det er avsluttet og integrasjonen lastet inn på nytt.
+## v2026.12.16.1 – Brew Day Assistant med det opprinnelige dashboardet
+
+### Før installasjon
+
+Oppdater mellom brygg. Ta sikkerhetskopi av HA-konfigurasjonen, inkludert `.storage`, og behold den tidligere programutgaven. Bruk prøvebrygg og behold den eksisterende Node-RED-løsningen tilgjengelig.
+
+Velg **2026.12.16.1** i Marketplace eller HACS og start Home Assistant på nytt etter oppdateringen. Har du allerede lagt til integrasjonen, beholder du oppføringen. Bare `bryggedagsassistent.zip` er installasjonspakken. Se [installasjon og retur](https://github.com/stboee/ha-brewday/blob/v2026.12.16.1/docs/D11.md).
+
+### Nytt
+
+- Integrasjonen heter **Brew Day Assistant** og har fått en hvit humlekongle med ravgul hake på grønn bakgrunn. Sidefeltet viser et humlesymbol og «Bryggedag» ved norsk systemspråk eller «Brew Day» ellers.
+- De fem fanene **Bryggedag**, **Faser**, **Fasepunkter**, **Timere** og **Teknisk** bruker originalens Lovelace-oppsett. Integrasjonen har egne HA-entiteter og kjører uten Node-RED.
+- IPL-malen følger med. Lagre ønskede endringer før start. Bryggingen bruker den lagrede malen. Kommentarer og faseforsøk inngår i HTML-rapporten.
+
+### Rettet
+
+- Det forenklede P1-panelet er erstattet av det opprinnelige kortoppsettet for nye brygg. Start, fasebytte og visning av neste fasepunkt er kontrollert mot referansebrygget.
+- Ved oppgradering får oppføringer med det gamle standardnavnet det nye navnet. Egne navn beholdes.
+
+### Data og oppgradering
+
+Domenet `bryggedagsassistent` er uendret. Et åpent P1-brygg beholder P1-panelet til brygget er avsluttet og integrasjonen lastet inn på nytt. Maler, journal og rapporter lagres separat under `/config/.storage/bryggedagsassistent/lovelace/`. Ingen automatisk overføring av historikk fra P1 eller Node-RED.
+
+### Verifikasjon og begrensninger
+
+[GitHub Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) prøver installasjonspakken i Home Assistant Container 2026.12.2 med Chromium. Prøvene omfatter navn, ikoner, fem faner, 230 entiteter, sammenligning av kort og gjenopptak etter ny innlasting.
+
+Utgaven er til kontrollert utprøving. Oppgradering i eierens installasjon, full HA-omstart, alle feilsituasjoner og fullstendig samsvar i rapportene gjenstår. Administrator styrer bryggingen. Brukere med tilgang til entitetstilstander kan se kommentarer og tidsbegrensede rapportlenker. Assistenten styrer ikke fysisk utstyr.
 
 ## v2026.12.16 – Første utgave av Bryggedagsassistent for Home Assistant
 

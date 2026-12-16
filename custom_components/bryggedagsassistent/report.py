@@ -2,7 +2,7 @@
 from collections import Counter
 from html import escape
 
-from .contracts import VERSION
+from .contracts import NAME, VERSION
 from .editor import ENABLED, ordered
 from .timeline import MIN, Timeline, duration, pause_between, points
 
@@ -46,7 +46,7 @@ def render(session, now, local):
     html = [HEADER]
     for key, value in (("Template", session["file"]), ("Status", view.status),
                        ("Start", local(view.start)), ("Slutt", local(view.end) if view.end else "-"),
-                       ("Generert", local(now)), ("Generert av", "Bryggedagsassistent " + VERSION)):
+                       ("Generert", local(now)), ("Generert av", f"{NAME} {VERSION}")):
         html.append(f"<tr><th>{key}</th><td>{escape(value)}</td></tr>")
     html.append('</tbody></table><h2>Template-notat</h2><div class="note">' + escape(plan["note"] or "–") + "</div>")
 

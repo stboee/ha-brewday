@@ -1,7 +1,7 @@
 """P1. Loading the domain does not open a database or import HA in the test runner."""
 from pathlib import Path
 
-from .contracts import DOMAIN, VERSION
+from .contracts import DOMAIN, SIDEBAR_ICON, VERSION, sidebar_title
 from .worker import Worker
 
 
@@ -27,7 +27,7 @@ async def async_setup_entry(hass, entry):
             state["registered"] = True
         await panel_custom.async_register_panel(
             hass, frontend_url_path=DOMAIN, webcomponent_name="brewday-panel",
-            sidebar_title="Bryggedag", sidebar_icon="mdi:barley", require_admin=True,
+            sidebar_title=sidebar_title(hass.config.language), sidebar_icon=SIDEBAR_ICON, require_admin=True,
             module_url=f"{url}?v={VERSION}")
         state["worker"] = worker
         return True

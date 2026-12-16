@@ -1,4 +1,4 @@
-# HA Brewday – overlevering til ny chat
+# Brew Day Assistant – overlevering til ny chat
 
 **Sist gjennomgått 16.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
 
@@ -11,8 +11,8 @@
 **16.12.2026 · Ny eierbeslutning.** Flytt [Bryggeassistent 2026.11.07-1](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) til én HA-integrasjon. Bevar utseende og funksjon i alle fem faner. Sammenlign med faktisk leveranse ved avvik i kravtekst. SQLite, medier, nye dialoger, endret profil og nye arbeidsmåter må vente når de påvirker dette målet. Se [D01](docs/D01.md) og [prøvene i D13](docs/D13.md).
 
 - **Utgitt og installert ifølge eieren** · [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16) var P1 med eget panel. Den utgaven avviker vesentlig fra originalen. Eksakt lokalt filavtrykk er ukjent.
-- **Utviklingskode på main** · [Original YAML](custom_components/bryggedagsassistent/dashboard.yaml), [HA-kobling](custom_components/bryggedagsassistent/dashboard.py), [230 entiteter](custom_components/bryggedagsassistent/entities.json), [kommandoer](custom_components/bryggedagsassistent/brew.py), [tid](custom_components/bryggedagsassistent/timeline.py), [editor](custom_components/bryggedagsassistent/editor.py), [JSON-journal](custom_components/bryggedagsassistent/archive.py) og [rapport](custom_components/bryggedagsassistent/report.py). Ingen migrering av driftsdata. Kontroller gjeldende commit mot [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).
-- **Neste forslag før en eventuell ny utgave** · Sammenlign visninger, input, timergrenser, rapportinnhold, avvik og gjenoppretting med referansen. Den opprinnelige P1–P5-planen nedenfor er historikk. Den skal ikke overstyre likhetsmålet. Ingen publisering, installasjon, omstart eller overgang til drift uten egen beslutning.
+- **[v2026.12.16.1](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16.1) · Brew Day Assistant** · [Original YAML](custom_components/bryggedagsassistent/dashboard.yaml), [HA-kobling](custom_components/bryggedagsassistent/dashboard.py), [230 entiteter](custom_components/bryggedagsassistent/entities.json), [kommandoer](custom_components/bryggedagsassistent/brew.py), [tid](custom_components/bryggedagsassistent/timeline.py), [editor](custom_components/bryggedagsassistent/editor.py), [JSON-journal](custom_components/bryggedagsassistent/archive.py) og [rapport](custom_components/bryggedagsassistent/report.py). Ingen migrering av driftsdata. Kontroller gjeldende commit mot [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).
+- **Neste forslag** · Kontroller [oppgraderingen](docs/D11.md) og de fem fanene i eierens HA ved neste avtalte prøve. Sammenlign timergrenser, rapportinnhold, avvik og reell omstart med referansen. Installasjon av den nye utgaven er ikke bekreftet. Den opprinnelige P1–P5-planen nedenfor er historikk. Den skal ikke overstyre likhetsmålet. Eieren har bestilt ordinær utgave v2026.12.16.1 med nytt navn og symbol. Installasjon, omstart og overgang til drift avgjøres separat.
 
 ### Tidligere plan for P1 og videre arbeid
 

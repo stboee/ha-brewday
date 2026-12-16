@@ -17,7 +17,8 @@ NAMES = {"__init__.py", "config_flow.py", "contracts.py", "engine.py", "service.
          "p1_adapter.py", "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
          "dashboard.yaml", "referansetemplate-2026-09-26-IPL-schema-1.0.json",
          "checks.py", "plans.py", "storage.py", "worker.py", "transport.py", "runtime.json",
-         "panel.js", "manifest.json", "translations/en.json", "translations/nb.json", "brand/icon.png"}
+         "panel.js", "manifest.json", "translations/en.json", "translations/nb.json",
+         "brand/icon.png", "brand/icon@2x.png"}
 
 
 def digest(data):
@@ -38,12 +39,17 @@ def inputs():
     files = {name: (COMPONENT / name).read_bytes() for name in NAMES}
     if files["runtime.json"] != generate():
         raise ValueError("Datakontrakten har endret seg")
-    if not files["brand/icon.png"].startswith(bytes.fromhex("89504e470d0a1a0a")):
-        raise ValueError("Mangler integrasjonsikon")
+    for name, size in (("brand/icon.png", 256), ("brand/icon@2x.png", 512)):
+        png = files[name]
+        if not png.startswith(bytes.fromhex("89504e470d0a1a0a")) or png[16:24] != size.to_bytes(4, "big") * 2:
+            raise ValueError("Ugyldig integrasjonsikon " + name)
     if json.loads(files["translations/en.json"]) != json.loads((COMPONENT / "strings.json").read_bytes()):
         raise ValueError("Ulik engelsk oversettelse")
     for lang in ("en", "nb"):
-        flow = json.loads(files[f"translations/{lang}.json"])["config"]
+        translation = json.loads(files[f"translations/{lang}.json"])
+        flow = translation["config"]
+        if not (translation["title"] == flow["step"]["user"]["title"] == manifest["name"]):
+            raise ValueError("Ulikt visningsnavn")
         if not flow["step"]["user"]["description"] or not flow["abort"]["already_configured"]:
             raise ValueError("Ufullstendige oversettelser")
     return files

@@ -1,5 +1,5 @@
 {
-  "name": "Bryggedagsassistent",
+  "name": "Brew Day Assistant",
   "homeassistant": "2026.12.2",
   "hide_default_branch": true,
   "zip_release": true,
