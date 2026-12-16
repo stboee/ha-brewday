@@ -297,7 +297,7 @@ krav:
   - id: B02
     modul: Bibliotek
     trinn: 1
-    krav: "Ulagret utkast før start gir Lagre og start, Forkast og start med lagret versjon eller Avbryt. Ingen stille forkasting ved bytte eller ny tilkobling. Biblioteket er skrivebeskyttet under aktiv sesjon."
+    krav: Bruk lagret fil ved start slik originalen gjør. Bevar Lagre og Forkast, og sperr redigering under brygg.
     kontrakter:
       - Bibliotek
       - Start
@@ -307,10 +307,10 @@ krav:
     test:
       id: V-B02
       metode: automatisk + målmiljø
-      handling: "Endre 150 til 42 før start. Prøv alle valg fra samme utgangspunkt, bytte, frakobling, skrivefeil og konflikt med annen klient."
-      aksept: "Lagre gir ny kontrollert revisjon med 42, forkast gir 150. Avbryt bevarer utkast uten start. Feil eller konflikt gir ingen start eller tapt utkast. Ingen skriver til aktiv plan."
-    implementasjon: custom_components/bryggedagsassistent/service.py
-    bevis: [test_draft, test_connection_and_draft, panel_trial]
+      handling: Endre 150 til 42 og start med og uten lagring. Prøv eksternt filbytte, forkast og redigering under aktiv sesjon.
+      aksept: Lagret 42 blir 42, ulagret 42 gir 150. Ekstern endring hindrer overskriving. Aktiv plan forblir uendret.
+    implementasjon: custom_components/bryggedagsassistent/brew.py
+    bevis: [test_saved_and_external_changes, test_all_slots_and_template_save]
   - id: B03
     modul: Bibliotek
     trinn: 1
@@ -460,31 +460,29 @@ krav:
   - id: U01
     modul: Panel
     trinn: 1
-    krav: Normal drift skjer på norsk i medfølgende panel. Ingen manuell YAML, eksterne kort eller teknisk visning kreves
-      for normal operasjon.
+    krav: Bevar originalens fem norske faner, stier, kortrekkefølge, betjening, informasjon og synlighetsvilkår. Bruk HAs innebygde kort.
     kontrakter:
       - Visning
     test:
       id: V-U01
       metode: automatisk + målmiljø
-      handling: Åpne fra HA, start og kommenter, pause, fortsett, avslutt og finn historikken uten tekniske verktøy.
-      aksept: Operatøren ser norske tekster også ved feil. Maskinkoder oversettes på ett sted og språk kan byttes uten
-        å endre lagrede data.
-    implementasjon: custom_components/bryggedagsassistent/panel.js
-    bevis: [panel_trial]
+      handling: Sammenlign original YAML og alle entitetsreferanser. Gjenta de samme IPL-handlingene i begge motorene.
+      aksept: Bryggedag, Faser, Fasepunkter, Timere og Teknisk har de samme kortene. Samme brukerhandling gir samme synlige resultat.
+    implementasjon: custom_components/bryggedagsassistent/dashboard.yaml
+    bevis: [test_original_dashboard, test_ipl_original_sensors]
   - id: U02
     modul: Panel
     trinn: 1
-    krav: Brygging skal fungere med berøring og tastatur på mobil, nettbrett og PC. Ingen vannrett rulling for kjernefunksjoner.
+    krav: Bevar originalens responsive masonry-oppsett, kort, knapper, ikoner og naturlig stabling på smal skjerm.
     kontrakter:
       - Visning
     test:
       id: V-U02
       metode: automatisk + målmiljø
-      handling: Utfør U01 ved 360, 768 og 1440 CSS-piksler, lys og mørk visning, med langt navn og 16 punkt.
-      aksept: Fase, neste handling, tid og bekreftelse er lesbare uten avkapping eller overlapp. Prøv også fysiske enheter.
-    implementasjon: null
-    bevis: []
+      handling: Sammenlign begge dashboardene ved samme HA-versjon, bredde, tema, tid og tilstand. Kontroller operasjon på fysisk mobil, nettbrett og PC.
+      aksept: Tidslinje, Fasepunkter og Tidsstyring vises i opprinnelig rekkefølge og bredde. Samme informasjon ligger i samme fane.
+    implementasjon: custom_components/bryggedagsassistent/dashboard.yaml
+    bevis: [test_original_dashboard]
   - id: U03
     modul: Panel
     trinn: 1

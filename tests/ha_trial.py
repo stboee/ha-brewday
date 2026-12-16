@@ -281,6 +281,12 @@ if __name__ == "__main__":
     assert sha256(asset.read_bytes()).hexdigest() == build["archives"][asset.name]
     with TemporaryDirectory() as work:
         root = Path(work)
+        # A fresh config normally redirects all frontend requests to the setup wizard.
+        # Model an initialized synthetic home before HA opens this temporary directory.
+        from homeassistant.components.onboarding import STORAGE_KEY, STORAGE_VERSION, STEPS
+        (root / ".storage").mkdir(exist_ok=True)
+        (root / ".storage" / STORAGE_KEY).write_text(json.dumps(dict(
+            key=STORAGE_KEY, version=STORAGE_VERSION, minor_version=1, data=dict(done=STEPS))))
         component = root / "custom_components" / DOMAIN
         with ZipFile(asset) as archive:
             archive.extractall(component)

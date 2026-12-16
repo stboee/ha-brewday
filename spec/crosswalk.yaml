@@ -1035,10 +1035,9 @@ rader:
     line: 292
     title: Ulagrede endringer skal sperre bryggestart.
     doc: 1
-    valg: V
-    til:
-      - B02
-    grunn: Kravet beholdes selv om gammel kjøring setter tilbake lagret innhold.
+    valg: R
+    til: [B02]
+    grunn: Levert motor gjenoppretter lagret innhold ved start. Samme handling skal gi samme resultat.
   - id: NR-EDIT-005
     line: 293
     title: «Forkast endringer» skal laste aktiv fil på nytt og bare kunne brukes i `idle`.
@@ -1772,10 +1771,8 @@ rader:
       de dokumenterte `button.brygging_*`-entitetene.
     doc: 2
     valg: R
-    til:
-      - U01
-      - K01
-    grunn: Panelkommando erstatter Companion-knapp.
+    til: [U01, K01]
+    grunn: Bevar knappene. HA tildeler egne ID-er slik at Node-RED kan brukes uavhengig.
   - id: HA-BRUK-003
     line: 90
     title: Dashboardet skal være lesbart på mobil, nettbrett og bred skjerm uten horisontalt brede tabeller i hovedvisningene.
@@ -1788,26 +1785,24 @@ rader:
     line: 91
     title: Dashboardet skal bruke Home Assistants innebygde korttyper og skal ikke kreve tredjeparts frontendkort.
     doc: 2
-    valg: R
-    til:
-      - A01
-    grunn: Innebygd panel fremfor mange standardkort.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-BRUK-005
     line: 92
     title: Standard layout skal være responsivt masonry. Hovedkort skal være løse toppnivåkort, ikke låst i en fullbredde
       panel- eller trekolonne-gridvisning.
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-BRUK-006
     line: 93
     title: På bred skjerm skal normal masonry-plassering kunne gi tre kolonner. På smal skjerm skal kortene stable naturlig.
     doc: 2
-    valg: R
-    til:
-      - U02
-    grunn: Responsiv brygging, unntak for stor editor.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-BRUK-007
     line: 94
     title: Handlinger som i detaljkravene er klassifisert som destruktive eller som kan endre rapportgrunnlaget, skal
@@ -1839,17 +1834,16 @@ rader:
     line: 111
     title: Dashboardtittelen skal inneholde dashboardversjonen.
     doc: 2
-    valg: R
-    til:
-      - A08
-    grunn: Versjon synlig under systeminformasjon.
+    valg: V
+    til: [U01]
+    grunn: Original dashboardtittel følger YAML-filen.
   - id: HA-STR-002
     line: 112
     title: De fire visningstitlene og path-verdiene skal være stabile i 1.0-linjen.
     doc: 2
-    valg: U
-    til: []
-    grunn: Fire gamle stier er ikke en funksjon. YAML har allerede fem visninger.
+    valg: R
+    til: [U01]
+    grunn: Publisert YAML har fem faner. Alle fem har forrang foran kravet om fire.
   - id: HA-STR-003
     line: 113
     title: Normal brukerflyt skal kunne gjennomføres i de tre første visningene. Teknisk-visningen skal ikke være nødvendig
@@ -1926,9 +1920,9 @@ rader:
     line: 166
     title: De tre kortene skal være separate toppnivåkort i masonry-layouten og beholde rekkefølgen over.
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-BRY-002
     line: 167
     title: Hvert operativt dashboardkort skal kalle tjenesten `button.press` mot den konkrete Companion-knappen som
@@ -2164,9 +2158,9 @@ rader:
     line: 233
     title: Første kort skal hete «Lagring og templatebytte».
     doc: 2
-    valg: U
-    til: []
-    grunn: Gammelt kortnavn er uten egen funksjon.
+    valg: R
+    til: [U01]
+    grunn: Første kort i faktisk YAML heter Start bryggedag.
   - id: HA-TPL-002
     line: 234
     title: Kortet skal inneholde `button.brygging_lagre_template`, `button.brygging_oppdater_templateliste` og `button.brygging_forkast_templateendringer`.
@@ -2236,9 +2230,9 @@ rader:
     line: 246
     title: Det skal finnes 15 separate kort «Fase 01»–«Fase 15».
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-FAS-003
     line: 247
     title: Hvert fasekort `FF=01`–`15` skal vise `text.brygging_fase_FF_navn`, `number.brygging_fase_FF_varighet_min`,
@@ -2263,9 +2257,9 @@ rader:
     line: 249
     title: Kortene skal stå som løse masonry-kort og ikke i en tvungen bred tabell.
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-HEN-001
     line: 255
     title: Det skal finnes ett kort med tittelen «Hendelser».
@@ -2321,9 +2315,9 @@ rader:
     title: Programmatisk resynk av `select.brygging_timer_*`, `number.brygging_timer_*` og `text.brygging_timer_navn`
       skal ikke tolkes som nye brukerendringer.
     doc: 2
-    valg: U
-    til: []
-    grunn: Ingen programmatisk skriving til editorentiteter.
+    valg: V
+    til: [U01]
+    grunn: Endringer fra motoren publiseres direkte uten ny tjenestekommando.
   - id: HA-SYS-001
     line: 283
     title: '`sensor.brygging_systemkontroll`, `sensor.brygging_rapportarkiv` og `sensor.brygging_sesjonsarkiv` skal
@@ -2432,9 +2426,9 @@ rader:
     line: 299
     title: Det skal finnes 15 separate kort «Fasepunkt 01»–«Fasepunkt 15».
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: V
+    til: [U02]
+    grunn: Bevar originalens kort direkte fra den versjonslåste YAML-filen.
   - id: HA-RED-004
     line: 300
     title: Hvert punktkort `PP=01`–`15` skal bruke `select.brygging_punkt_PP_aktiv`, `_type`, `_tid_ref` og `_bekreftelse`,
@@ -2487,9 +2481,9 @@ rader:
     title: 'Teknisk-visningen skal inneholde domenedelte entities-kort som til sammen viser alle Companion-entitetene
       i releasekontrakten: `sensor`, `select`, `number`, `button` og `text`.'
     doc: 2
-    valg: U
-    til: []
-    grunn: Fast kortoppsett og visning av alle Companion-entiteter passer ikke samlet panel.
+    valg: R
+    til: [U01]
+    grunn: Bruk Teknisk fra levert YAML med kontroller tilpasset integrasjonens lager.
   - id: HA-TEK-002
     line: 324
     title: Teknisk-visningen kan være tettere enn normalvisningene, men skal ikke erstatte forklarende Systemkontroll.
@@ -2550,9 +2544,9 @@ rader:
     line: 371
     title: Home Assistant skal gjøre public-kopien tilgjengelig som `/local/brygging/siste-bryggerapport.html`.
     doc: 2
-    valg: U
-    til: []
-    grunn: Ingen offentlig kopi eller kopistatus.
+    valg: R
+    til: [U01]
+    grunn: Behold rapportlenken på samme sted. HA signerer lenken.
   - id: HA-RAP-002
     line: 372
     title: Rapportlenker skal bruke `ordinary_latest_url` eller `historical_latest_url` fra `sensor.brygging_rapportarkiv`
@@ -2591,9 +2585,9 @@ rader:
     line: 376
     title: Rapportarkivet skal vise `ordinary_public_copy_ok` og `historical_public_copy_ok` fra `sensor.brygging_rapportarkiv`.
     doc: 2
-    valg: U
-    til: []
-    grunn: Ingen offentlig kopi eller kopistatus.
+    valg: R
+    til: [U01]
+    grunn: Vis tilgjengelighet i originalens kort for begge rapporttyper.
   - id: HA-RAP-007
     line: 377
     title: Dashboardet skal ikke forsøke å bygge eller endre rapportinnholdet; det skal presentere filen Node-RED har

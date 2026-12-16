@@ -8,7 +8,13 @@
 
 ## Hvor står vi?
 
-**Nå: trinn 5 av 12. P1 · ordinær GitHub-utgave [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16). [Første grønne HA-prøve og kandidat, fdd629b](https://github.com/stboee/ha-brewday/actions/runs/49756981925). [Installasjon og retur](docs/D11.md) · [GitHub-prøver](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](custom_components/bryggedagsassistent/engine.py), [lager](custom_components/bryggedagsassistent/storage.py) og [panel](custom_components/bryggedagsassistent/panel.js) hører sammen. Tagg og ordinær utgivelse er godkjent. Installasjon på eierens HA gjenstår. Den gamle løsningen forblir separat.
+**16.12.2026 · Ny eierbeslutning.** Flytt [Bryggeassistent 2026.11.07-1](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) til én HA-integrasjon. Bevar utseende og funksjon i alle fem faner. Sammenlign med faktisk leveranse ved avvik i kravtekst. SQLite, medier, nye dialoger, endret profil og nye arbeidsmåter må vente når de påvirker dette målet. Se [D01](docs/D01.md) og [prøvene i D13](docs/D13.md).
+
+- **Utgitt og installert ifølge eieren** · [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16) var P1 med eget panel. Den utgaven avviker vesentlig fra originalen. Eksakt lokalt filavtrykk er ukjent.
+- **Utviklingskode på main** · [Original YAML](custom_components/bryggedagsassistent/dashboard.yaml), [HA-kobling](custom_components/bryggedagsassistent/dashboard.py), [230 entiteter](custom_components/bryggedagsassistent/entities.json), [kommandoer](custom_components/bryggedagsassistent/brew.py), [tid](custom_components/bryggedagsassistent/timeline.py), [editor](custom_components/bryggedagsassistent/editor.py), [JSON-journal](custom_components/bryggedagsassistent/archive.py) og [rapport](custom_components/bryggedagsassistent/report.py). Ingen migrering av driftsdata. Kontroller gjeldende commit mot [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).
+- **Neste forslag før en eventuell ny utgave** · Sammenlign visninger, input, timergrenser, rapportinnhold, avvik og gjenoppretting med referansen. Den opprinnelige P1–P5-planen nedenfor er historikk. Den skal ikke overstyre likhetsmålet. Ingen publisering, installasjon, omstart eller overgang til drift uten egen beslutning.
+
+### Tidligere plan for P1 og videre arbeid
 
 | Trinn | Planlagt aktivitet | Status og hva som gjenstår |
 |---|---|---|
@@ -32,7 +38,6 @@
 - **AP4b-1:** [P1-utvalg og meldinger](docs/D08a.md), [testmiljø og retur](docs/D08.md), [to klienter og feil](docs/D05.md), [startkontroll og kostnad](docs/D16.md). Dette er forslag, ikke produktbevis.
 - **P1a:** Eieren godkjente kildekode og testbevis direkte på main, uten release. [Kjøringen](tests/p1a-result.json) gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se [delprøver per krav](docs/D10.md) og [avtalt omfang](docs/D01.md). Ved avslutning bestilles sluttrapporten. HTML-generatoren kommer i P5.
 - **Målmiljø:** Eieren oppgir Home Assistant Container 2026.12.2 med Marketplace. [GitHub Actions](.github/workflows/verify.yml) kjører på midlertidig maskin. Se [D13](docs/D13.md) for bevis. Verifisert isolert retrett av motor og lukket SQLite-kopi er ikke retur på eierens HA.
-- **Neste forslag:** Kontroller [v2026.12.16](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16) mot [endringsloggen](CHANGELOG.md), `build.json` og GitHub-jobben på taggens commit. Velg ordinær utgave i Marketplace. Etter eget klarsignal til P1b følger vi [D11](docs/D11.md) med syntetisk IPL på eierens HA. Oppdatering og retur A → B → A krever senere en egen utgave B. Ingen automatisk omstart.
 - **Stopp:** Nye utgivelser, installasjon, oppdatering og omstart krever egne beslutninger. Nåværende P1-arkiv er ikke en komplett P2–P5-leveranse. Blant annet Excel, medier og ferdig HTML-rapport gjenstår.
 
 Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
@@ -40,7 +45,7 @@ Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Opp
 ## Første lesing
 
 1. Kontroller repository, gren og full commit-ID. Les [README](README.md), [D00 – dokumentkart](docs/README.md) og [D13 – verifikasjon](docs/D13.md) fra samme revisjon. Se etter nyere endringer. Skill mellom innhold på main, en eventuell publisert tagg med tilhørende pakke og det eieren faktisk har installert. Oppgi «ukjent» når du mangler bevis.
-2. Les [D01](docs/D01.md) for eierens valg, også avgrensningen for P1a. Les [funnene](docs/funn.md) før du viderefører gammel oppførsel. [Bryggeassistent med Node-RED](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) er låst som historisk funksjonsreferanse. Den er ikke byggekilde. Gjæringsassistenten er et annet produkt.
+2. Les [D01](docs/D01.md) for eierens valg, også avgrensningen for P1a. Les [funnene](docs/funn.md) før du viderefører gammel oppførsel. [Bryggeassistent med Node-RED](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) er låst som historisk funksjonsreferanse. Den leverte YAML-filen og den synlige oppførselen er fasit. Bruk kun den låste referansen for sammenligning. Gjæringsassistenten er et annet produkt.
 3. Les [D04 – ansvar](docs/D04.md) og [D05 – sesjon](docs/D05.md). Finn krav-ID, kontrakt, test og akseptansekriterium for oppgaven i tabellen under. Følg én handling helt frem til resultatet operatøren ser.
 4. Gi en kort kvittering: **Hva har du lest? Hva er besluttet? Hva kan bevises? Hva er åpent? Hva er neste avgrensede oppgave?** Oppgi hvilke kontroller du selv har kjørt og hvilke som bare er dokumentert. Mangler du tilgang, be om riktig revisjon eller de konkrete filene. Ikke fyll hull med antakelser fra en tidligere chat.
 
@@ -58,7 +63,11 @@ Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Opp
 
 Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, et krav og et skjema: vis konkret avvik og konsekvens. Avklar det som endrer funksjonen før du retter kilden og tilhørende prøve.
 
-## Rammer som må bevares
+## Rammer for den nye leveransen
+
+Bruk HA-kortene direkte. Ved innlasting erstattes bare entitetsreferansene med ID-ene HA tildelte integrasjonen. En eksisterende Node-RED-installasjon skal forbli uavhengig. Et åpent P1-brygg får P1-panelet til brygget er avsluttet og integrasjonen lastet inn på nytt. Den nye motoren bruker egen JSON-journal. Ved start brukes lagret template også ved ulagrede endringer, slik det er målt i originalen. Bevar samme fane, knapp, informasjon, rekkefølge, respons og handling for hvert steg.
+
+## Tidligere P1-rammer og videre forslag
 
 - Én HA-integrasjon med panel i samme Marketplace-leveranse. Ingen separat installer eller Node-RED i ny drift. Assistenten styrer ikke fysisk utstyr. Python-motoren beregner hendelser. Applikasjonen lagrer dem før den kvitterer. HA-sensorer og nettleser viser resultatet.
 - Én aktiv brygging. Lås publisert templaterevisjon ved start. Ved ulagret kladd: «Lagre og start», «Forkast og start med lagret versjon» eller «Avbryt». Nummerert identitet er ikke utførelsesrekkefølge. Behold import av JSON-template 1.0, ikke migrering av gamle sesjoner.
@@ -68,7 +77,7 @@ Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, e
 
 ## Kontrollspørsmål: Hva skjer ved omstart i Innmesk?
 
-Med 7:43 igjen til «Fyll meskevann», en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis **5:37 igjen** (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå **7:43**. Et forfalt manuelt punkt venter på operatøren.
+Kontroller også [JSON-prøven](tests/test_lovelace.py) med aktiv og pauset sesjon. Med 7:43 igjen til «Fyll meskevann», en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis **5:37 igjen** (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå **7:43**. Et forfalt manuelt punkt venter på operatøren.
 
 Spor [J03 og J04](docs/D03.md) via [gjenlesing](docs/D05.md), [Hendelse og Visning](docs/D06.md) og `events` / `restorations` i [D14a](docs/D14a.md) til Teknisk og rapport. Det forventes én `state_restored` per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med [V-J03 og V-J04](docs/D10.md). Dette er [gjenskapt i P1a](tests/test_runtime.py) med styrt klokke og gjenåpnet SQLite. I [HA Container](tests/ha_trial.py) er samme sesjon og kommentar også kontrollert etter ny innlasting av integrasjonen. Full HA-omstart med målt avbrudd gjenstår.
 

@@ -196,7 +196,7 @@ def render(req, old, schema):
     test_files["panel_trial"] = "panel_trial.mjs"
     traced = sum(bool(rule["bevis"]) for rule in rules)
     content += (f"{len(rules)} krav og like mange planlagte hovedprøver. **Ingen produktakseptanse.** "
-                f"{traced} krav har minst én delprøve i P1a. En delprøve viser bare det konkrete "
+                f"{traced} krav har minst én delprøve i P1 eller Lovelace. En delprøve viser bare det konkrete "
                 "tilfellet i [kjøringen](../tests/p1a-result.json), ikke at hele V-prøven består. "
                 "Se [avgrensninger](D13.md), [P1-utvalg](D08a.md) og [prøveplan](akseptanse.md).\n\n")
     for module in dict.fromkeys(r["modul"] for r in rules):
@@ -213,7 +213,7 @@ def render(req, old, schema):
                 for name in r["bevis"]:
                     path = test_files[name]
                     links.append(f"[{name}](../tests/{path})")
-                proof = f"[P1a · delprøve](../{r['implementasjon']}): " + ", ".join(links)
+                proof = f"[Delprøve](../{r['implementasjon']}): " + ", ".join(links)
             group.append((f"[{key}]({req_names[key]}.md) · {orig}", test["id"] + " · " + test["metode"],
                           test["handling"], test["aksept"], proof))
         content += table(["Krav · opphav", "Planlagt test", "Prøve", "Bestått når", "Kode / bevis"], group) + "\n"

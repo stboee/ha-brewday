@@ -174,7 +174,7 @@ class Archive:
                 counts[data["outcome"]] += 1
                 history.append(p.stem)
             except (ValueError, KeyError, TypeError, IndexError, OSError, Fault):
-                counts["unclassified"] += 1
+                counts["unfinished" if p.name.endswith("-ufullfort.json") else "unclassified"] += 1
         if session:
             sessions.append(self.current)
             counts[session["outcome"]] += 1

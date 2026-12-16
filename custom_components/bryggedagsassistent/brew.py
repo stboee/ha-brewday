@@ -274,6 +274,23 @@ class Brew:
         if key in ("start", "neste_fase", "tilbake", "avslutt"):
             self.target = NEXT
 
+    def rejected(self, now, key, label, result, message=None):
+        self.receipt(label, now, result, message)
+        if not self.session or self.error or key not in COMMANDS:
+            return
+        view = self.view(now)
+        candidate = deepcopy(self.session)
+        candidate["events"].append(view.record("button", view.upcoming, command=COMMANDS[key],
+                                               label=label, result=result))
+        if message:
+            candidate["events"].append(view.record("blocked", text=message))
+        try:
+            self.archive.persist(candidate)
+        except OSError as exc:
+            self.receipt(label, now, "Feilet", str(exc))
+        else:
+            self.session = candidate
+
     def run(self, now, key=None, value=None):
         if key is None:
             if self.active:
@@ -293,7 +310,7 @@ class Brew:
             if key.startswith(prefix):
                 label = title
         if key in COMMANDS and 0 <= now - self.presses.get(key, now - 2000) < 2000:
-            self.receipt(label, now, "Ignorert dobbelttrykk")
+            self.rejected(now, key, label, "Ignorert dobbelttrykk")
             return self.project(now)
         try:
             self.action(key, value, now, label)
@@ -302,7 +319,7 @@ class Brew:
             if key not in ("fasepunkt_for_kommentar", "fasepunktkommentar", "historisk_sesjon"):
                 self.receipt(label, now)
         except (ValueError, Fault) as exc:
-            self.receipt(label, now, "Sperret", str(exc))
+            self.rejected(now, key, label, "Sperret", str(exc))
         except OSError as exc:
             self.receipt(label, now, "Feilet", str(exc))
         result = self.project(now)

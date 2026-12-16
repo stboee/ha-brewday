@@ -31,10 +31,11 @@ def capture(browser, auth, route, view, marker, width, stage):
         assert page.locator("hui-error-card").count() == 0
         cards = page.locator("hui-masonry-view").first
         return cards.screenshot(path=path, animations="disabled")
-    except Exception:
+    except Exception as exc:
+        print(type(exc).__name__, str(exc).splitlines()[0][:130], flush=True)
         page.screenshot(path=path, animations="disabled")
         print("Failed view", stage, view, width, route, flush=True)
-        raise
+        return None
     finally:
         page.close()
 
@@ -62,6 +63,9 @@ def main():
                 for view, marker, width in cases:
                     screenshots = [capture(browser, auth, route, view, marker, width, stage)
                                    for route in (DOMAIN, "brygging-original")]
+                    if None in screenshots:
+                        differences.append((stage, view, width, "missing"))
+                        break
                     match = screenshots[0] == screenshots[1]
                     print("HA Lovelace", stage, view, width, "identical PNG" if match else "different PNG", flush=True)
                     if not match:
@@ -73,8 +77,8 @@ def main():
             assert not differences, differences
         finally:
             if proc.poll() is None:
-                proc.terminate()
-                proc.wait(timeout=30)
+                proc.kill()
+                proc.wait(timeout=10)
 
 
 if __name__ == "__main__":

@@ -143,6 +143,7 @@ class Original(unittest.TestCase):
         self.act("bekreft_fasepunkt")
         self.act("bekreft_fasepunkt", delay=1999, expect="Ignorert dobbelttrykk")
         self.assertEqual(len(self.b.view(self.t).done), 1)
+        self.assertEqual(self.b.session["events"][-1]["result"], "Ignorert dobbelttrykk")
         self.act("bekreft_fasepunkt", delay=1)
         self.assertEqual(len(self.b.view(self.t).done), 2)
         self.act("tilbake")
@@ -178,6 +179,7 @@ class Original(unittest.TestCase):
         self.act("nodavslutt_ved_systemfeil")
         self.assertEqual(self.b.values["status"], "idle")
         self.assertEqual(next(self.b.archive.sessions.iterdir()).read_bytes(), raw[:-4])
+        self.assertEqual(self.b.attrs["sesjonsarkiv"]["unfinished_count"], 1)
 
     def test_storage_and_finish(self):
         self.act("oppdater_templateliste")
