@@ -1,6 +1,6 @@
 # HA Brewday · dokumentkart
 
-**P1a · 15.12.2026 · [isolert prototype og resultater](D13.md).** [Endringslogg](../CHANGELOG.md) · Ingen installasjonskandidat. Ingen endring av den gamle løsningen.
+**P1 · 16.12.2026 · [prøver og status](D13.md).** [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md). Kandidat, ingen utgivelse. Ingen endring av den gamle løsningen.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 
@@ -33,7 +33,7 @@ Dokument-ID er en stabil referanse, ikke leserekkefølge eller versjon. Bokstavv
 | D08a | [P1: omfang og meldinger](D08a.md) · adapter og prøve | Generert fra [P1-kilden](../spec/p1.yaml), prøvd mot D06 og D10. Feltprøver fra [P1a](../tests/p1a-result.json) |
 | D09 | [Skjermbilder og rapportmodell](D09.md) · panel og rapport | Planlagt betjening, ikke ferdig grensesnitt |
 | D10 | [Krav → prøve → akseptanse](D10.md) · verifikasjon | Delprøver og åpne akseptansekriterier. [Prøveplan og beviskrav](akseptanse.md) |
-| D11 | Installasjon og vedlikehold · HA | Utsettes til prøvd installasjon; rammer i D08 |
+| D11 | [Installasjon og retur](D11.md) · HA | Prøveprosedyre, rammer i D08. Målmiljøet er ikke prøvd. |
 | D12 | Brukerveiledning · operatør | Utsettes til brukerflyt kan demonstreres |
 | D13 | [Verifikasjonsgrunnlag og resultater](D13.md) · prosjekt | Reproduksjon, [P1a-bevis](../tests/p1a-result.json) og begrensninger |
 | D14 | [Lagring, vedlikehold og gjenoppretting](D14.md) · lager og drift | Detaljdesign med regler for import, backup, reparasjon og sletting |

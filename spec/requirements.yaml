@@ -15,7 +15,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Start fra to klienter samtidig, under kopi og under tilbakeføring. Gjenta med skrivefeil etter grønn kontroll."
       aksept: "Bare én gyldig start. Ved vedlikehold eller feil er ingen ny sesjon opprettet."
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_competing_clients, test_checks_and_lease]
   - id: S02
     modul: Sesjon
@@ -30,7 +30,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Start to brygg etter hverandre med samme revisjon. Lag ny revisjon, fjern templaten fra biblioteket, les historikk og prøv start."
       aksept: "Samme planreferanse for begge brygg. Rapport og målinger uendret. Skjult template kan ikke startes."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_draft, test_ipl]
   - id: S03
     modul: Sesjon
@@ -45,7 +45,7 @@ krav:
       metode: automatisk
       handling: La et manuelt punkt forfalle ved faseslutt. Bekreft punktet, vent og velg Neste fase.
       aksept: Venter på punkt → venter på fasesluttbekreftelse → neste aktive fase. Ingen automatisk overgang.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_auto_and_manual, test_retry_and_buttons]
   - id: S04
     modul: Sesjon
@@ -60,7 +60,7 @@ krav:
       metode: automatisk
       handling: Pause etter 2 min av 5, vent 90 s, fortsett. Gjenta mens et punkt venter.
       aksept: 3 min gjenstår ved fortsett, ett pauseintervall; ventende punkt fortsatt ubekreftet.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_paused, test_timer_pair]
   - id: S05
     modul: Sesjon
@@ -74,7 +74,7 @@ krav:
       metode: automatisk
       handling: A har to gjenstående punkt, B er deaktivert. Avbryt dialogen og bekreft deretter hopp til C.
       aksept: Ingen endring ved avbryt. To avvik med tidsdifferanse, ett lukket forsøk og ett nytt i C.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_two_terminals, test_ipl_completion]
   - id: S06
     modul: Sesjon
@@ -103,7 +103,7 @@ krav:
       metode: automatisk
       handling: Kjør til slutt, avbryt et annet brygg i pause, åpne begge etter omstart.
       aksept: To ulike utfall med slutttid, frosne målinger og lesbar journal. Ingen operative knapper for lukket sesjon.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_two_terminals, test_ipl_completion]
   - id: S08
     modul: Sesjon
@@ -118,7 +118,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Fullfør eller avbryt. Bryt før sluttlagring, etter lagring før HTML og under rapportskriving. Prøv igjen fra oppsummering og senere fra historikk."
       aksept: "Ulagret slutt holder sperren. Lagret slutt tåler omstart uten ny slutthendelse. Én automatisk rapport per slutt, ingen død lenke. Feil sperrer ikke ny bryggedag. Ny ID først ved Start."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_two_terminals]
   - id: S09
     modul: Sesjon
@@ -146,7 +146,7 @@ krav:
       metode: automatisk
       handling: Prøv alle disse fra to klienter i pause.
       aksept: Kun tillatte handlinger endrer data. Avvisninger bevarer forsøket og forklarer hvorfor.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_paused, test_two_terminals]
   - id: P01
     modul: Motor
@@ -160,7 +160,7 @@ krav:
       metode: automatisk
       handling: '60 min fase: start +50 og slutt −10 med motsatt nummerorden. Flytt slutt til 55 min.'
       aksept: Først prioritetsrekkefølge ved 50, deretter sluttpunkt ved 45 før startpunktet på 50.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_order_and_limits]
   - id: P02
     modul: Motor
@@ -174,7 +174,7 @@ krav:
       handling: La to automatiske punkt forfalle uten klient, ett under omstart. Evaluer to ganger.
       aksept: Ett resultat per punkt og forsøk, begge tidspunkt bevart. Etterregistrering merket, ingen påstand om fysisk
         utførelse.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_tick_once, test_auto_and_manual]
   - id: P03
     modul: Motor
@@ -189,7 +189,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Legg et automatisk punkt før to manuelle A og B. Prøv å velge B først. I separat forsøk bekreftes A 120 s tidlig. Gjenta med gammelt mål etter sperretid, test ved forfall og uten flere mål."
       aksept: "Bare A bekreftes med avvik −120 s uten dialog. B og automatikk beholder frister. Ingen valg av senere punkt, ingen ny effekt fra foreldet mål. Ved forfall 0 s, uten mål er knappen utilgjengelig."
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_retry_and_buttons]
   - id: P04
     modul: Motor
@@ -204,7 +204,7 @@ krav:
       metode: automatisk
       handling: Lagre flerlins kommentar på valgt punkt, gjenta med blank tekst og feil fase. Start på nytt.
       aksept: Bare første lagres. Tid, fase, forsøk, navn, beskrivelse, forventning, tekst og avvik finnes etter omstart.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_running]
   - id: P05
     modul: Motor
@@ -235,7 +235,7 @@ krav:
         så til faktisk slutt.
       aksept: Ved minutt 5 er både opptelling og gjenstående 4 min. Ved 10 vises 1 min overtid. Ukjent faktisk slutt
         vises som venting, ikke null.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_both_countdowns, test_timer_pair]
   - id: T02
     modul: Timer
@@ -248,7 +248,7 @@ krav:
       metode: automatisk
       handling: Start to opptellinger. Pause etter 3 min i 2 min, omstart under pause, les ved veggtid 8 min.
       aksept: Følger pause viser 6 min og kontinuerlig 8 min. Ingen dobbel fratrekking; gjenta med nedtelling.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_timer_pair, test_both_countdowns]
   - id: T03
     modul: Timer
@@ -262,7 +262,7 @@ krav:
       handling: Prøv alle ti hendelsestyper med ±1 min. Gå tilbake til A etter at B har gitt sluttanker.
       aksept: Hvert anker følger definisjonen i D07. B fra gammelt forsøk kan ikke avslutte ny måling. Uoppnådd anker
         gir ingen oppdiktet tid.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_ipl_completion]
   - id: T04
     modul: Timer
@@ -276,7 +276,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Prøv 0, 4, 15, 16 og 40 timere, to like navn, ukjent og deaktivert referanse. Sorter og rediger i stor editor, les på mobil."
       aksept: "Alle gyldige antall kan lagres og åpnes uten tap. Bare aktive vises i prosess og rapport. ID og ankere uendret. Alle rader kan nås. Navneduplikat varsles, ugyldig aktiv referanse avvises."
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_ipl, test_short_and_full]
   - id: B01
     modul: Bibliotek
@@ -292,7 +292,7 @@ krav:
       metode: automatisk
       handling: Dupliser, endre og skjul kopien. Slett en ubrukt revisjon. Avbryt en sletting og følg listen fra annen klient.
       aksept: Uavhengige ID-er og innhold. Ingen manuell katalogoppdatering; avbrutt eller avvist handling endrer ingenting.
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_ipl]
   - id: B02
     modul: Bibliotek
@@ -309,7 +309,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Endre 150 til 42 før start. Prøv alle valg fra samme utgangspunkt, bytte, frakobling, skrivefeil og konflikt med annen klient."
       aksept: "Lagre gir ny kontrollert revisjon med 42, forkast gir 150. Avbryt bevarer utkast uten start. Feil eller konflikt gir ingen start eller tapt utkast. Ingen skriver til aktiv plan."
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_draft, test_connection_and_draft, panel_trial]
   - id: B03
     modul: Bibliotek
@@ -326,7 +326,7 @@ krav:
         etterpå.
       aksept: Ingen stille overskriving eller delvis lagring. Feil vises og utkast beholdes til versjonen er avstemt.
         Forrige versjon kan gjenopprettes.
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_draft, test_transaction_boundaries]
   - id: B04
     modul: Bibliotek
@@ -342,7 +342,7 @@ krav:
       handling: Bruk samme ugyldige kandidat i alle innganger, inkludert tallet 1 som boolsk verdi og ukjent felt.
       aksept: Samme feilkode og feltsti. Ingen endring av gyldig revisjon eller aktiv sesjon. Feilfiler vises adskilt
         fra valgbare.
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_bad_candidate, test_reject_file]
   - id: B05
     modul: Bibliotek
@@ -357,7 +357,7 @@ krav:
       handling: Opprett 16 faser med minst én aktiv, to like navn og en deaktivert. Flytt, slett og opprett på nytt.
       aksept: Advarsel for like navn. Bare rekkefølgen reindekseres, slettet ID gjenbrukes ikke. Ingen aktive faser
         eller tomt aktivt navn avvises.
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_ipl, test_short_and_full]
   - id: B06
     modul: Bibliotek
@@ -372,7 +372,7 @@ krav:
       handling: Legg inn 0 og 16 punkt, alle fem typer, tomt navn aktivt og inaktivt, og to med samme tid og prioritet.
       aksept: Tomme aktive navn og tvetydig prioritet avvises. Inaktivt tomt navn og 16 gyldige punkt godtas. Kun aktive
         gir forfall.
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_order_and_limits, test_reject_file]
   - id: B07
     modul: Bibliotek
@@ -389,7 +389,7 @@ krav:
       handling: Test endepunkter, ett trinn utenfor og desimal. Prøv start −1 og slutt +1.
       aksept: Grenser godtas, ugyldige tall avvises; tidlig punkt er forfalt ved inngang. Sent punkt registreres som
         hoppet ved tidlig fasebytte.
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_bad_candidate, test_draft]
   - id: B08
     modul: Bibliotek
@@ -405,7 +405,7 @@ krav:
       handling: Rundskriv 256 og 4096 tegn med ø, emoji og linjeskift, prøv også 8193 tegn.
       aksept: Lik tekst etter lagring, åpning, eksport og rapport for relevante felt. Overgrense avvises med lengde
         og grense.
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_restore_running]
   - id: B09
     modul: Bibliotek
@@ -422,7 +422,7 @@ krav:
       handling: Importer IPL-referansen, variant med 225 plasser og en med bare fire timere. Prøv 0.9.1.
       aksept: 'IPL: 15 faser, 87 punkt, 15 timere; 12 aktive faser og 4 aktive timere. Ingen aktive referanser mistes.
         225 og 4 godtas; ukjent versjon avvises.'
-    implementasjon: prototype/bryggedagsassistent/plans.py
+    implementasjon: custom_components/bryggedagsassistent/plans.py
     bevis: [test_ipl, test_short_and_full, test_reject_file]
   - id: B10
     modul: Bibliotek
@@ -470,7 +470,7 @@ krav:
       handling: Åpne fra HA, start og kommenter, pause, fortsett, avslutt og finn historikken uten tekniske verktøy.
       aksept: Operatøren ser norske tekster også ved feil. Maskinkoder oversettes på ett sted og språk kan byttes uten
         å endre lagrede data.
-    implementasjon: prototype/bryggedagsassistent/panel.js
+    implementasjon: custom_components/bryggedagsassistent/panel.js
     bevis: [panel_trial]
   - id: U02
     modul: Panel
@@ -499,7 +499,7 @@ krav:
       handling: Åpne alle tilstander, inkludert frakoblet, og prøv destruktiv handling med avbryt.
       aksept: Ingen tomme flater eller operative knapper ved ukjent tilstand. Dialog navngir konsekvens. Slutt viser
         rapport og ny bryggedag.
-    implementasjon: prototype/bryggedagsassistent/panel.js
+    implementasjon: custom_components/bryggedagsassistent/panel.js
     bevis: [panel_trial]
   - id: U04
     modul: Panel
@@ -530,7 +530,7 @@ krav:
       handling: Velg annet kommentarmål enn neste punkt, lagre og bytt forsøk; la timer gå over.
       aksept: Kvittering peker på riktig forsøk og mål. Neste punkt skiller ingen, kommende og forfalt. Overtid vises
         med tekst.
-    implementasjon: prototype/bryggedagsassistent/panel.js
+    implementasjon: custom_components/bryggedagsassistent/panel.js
     bevis: [panel_trial]
   - id: U06
     modul: Panel
@@ -563,7 +563,7 @@ krav:
       handling: Koble fra A, endre fra B, koble A til på nytt og send et gammelt svar.
       aksept: A ser samme revisjon som B. Gammelt svar avvises, utkast beholdes separat og ingen ekstra journalføring
         av brukerhandling skjer.
-    implementasjon: prototype/bryggedagsassistent/worker.py
+    implementasjon: custom_components/bryggedagsassistent/worker.py
     bevis: [test_competing_clients, test_lifecycle]
   - id: R01
     modul: Rapport
@@ -714,7 +714,7 @@ krav:
       handling: Fremprovoser feil i lagring, kontroller på nytt og la inaktiv løsning stå ti minutter.
       aksept: Blokkerende feil først; metode, mål, resultat, tiltak, tidspunkt, summer og beslutning henger sammen.
         Ingen repeterende skann.
-    implementasjon: prototype/bryggedagsassistent/checks.py
+    implementasjon: custom_components/bryggedagsassistent/checks.py
     bevis: [test_checks_and_lease, test_pragma_and_probe]
   - id: H02
     modul: Drift
@@ -731,7 +731,7 @@ krav:
       handling: Feil på både journal og rapport, deretter vellykket rapport og ordinær tidsoppdatering.
       aksept: Bare rapportfeilen friskmeldes. Journalfeilen sperrer videre mutasjon og består til verifisert gjenoppretting.
         Historikken er tilgjengelig.
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_report_warning]
   - id: H03
     modul: Drift
@@ -760,7 +760,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Avbryt start og fasebytte på begge sider av COMMIT. Mist svar og gjenta med samme nøkkel."
       aksept: "Enten forrige eller fullstendig ny tilstand; ingen dobbel effekt eller tap av kvittert handling."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_transaction_boundaries]
   - id: J02
     modul: Lager
@@ -774,7 +774,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Prøv tom sesjon, hull, ukjent versjon, blandede sesjoner, ugyldig revisjon og to åpne journaler i skadde prøvekilder."
       aksept: "Entydig gyldig journal gir korrekt fremdrift. Uavklart grunnlag sperrer start med bevart historikk."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_journal_gap, test_two_terminals]
   - id: J03
     modul: Lager
@@ -788,7 +788,7 @@ krav:
       metode: automatisk + målmiljø
       handling: Stopp med 463 s igjen. Flytt testklokken 126 s; gjenta under pause og med nedetid forbi frist.
       aksept: 337 s igjen uten pause og 463 s under pause. Forfalt punkt venter. Klienttilkobling er ikke omstart.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_running, test_restore_paused]
   - id: J04
     modul: Lager
@@ -803,7 +803,7 @@ krav:
       handling: Gjenopprett to ganger med samme oppstarts-ID, deretter ny ID. Gjenta etter avslutning og uten punkt.
       aksept: Kun to hendelser i aktiv test. Vis kilde, status, fase, forsøk, forløpt tid, punkt og signert avvik eller
         eksplisitt ingen. Ingen endring av lukket sesjon.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_running, test_restore_paused, panel_trial]
   - id: J05
     modul: Lager
@@ -816,7 +816,7 @@ krav:
       metode: automatisk
       handling: Lag 3001 hendelser, les i sider og la 100 tidsoppdateringer uten forfall passere.
       aksept: Alle 3001 kan leses nøyaktig én gang i riktig orden. Ingen nye prosessrader av stille tidsoppdatering.
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_journal_gap]
   - id: J06
     modul: Lager
@@ -832,7 +832,7 @@ krav:
       handling: Simuler full disk og ukjent svar, deretter frigjort plass. Send samme ID på nytt.
       aksept: Ingen falsk OK. Feilmelding med tiltak, samme resultat ved ny forespørsel, høyst én effekt. Ingen ukontrollert
         skrivekø.
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_failed_transactions, test_transaction_boundaries]
   - id: J07
     modul: Lager
@@ -846,7 +846,7 @@ krav:
       handling: Simuler 249 og 49 MiB ledig samt 95 og 99 % brukt, lesefeil og manglende opprydding.
       aksept: Under 250 MiB eller minst 95 % advarer. Under 50 MiB, minst 99 % eller mislykket prøve sperrer start.
         Ingen sletting av brukerfiler.
-    implementasjon: prototype/bryggedagsassistent/checks.py
+    implementasjon: custom_components/bryggedagsassistent/checks.py
     bevis: [test_pragma_and_probe, test_checks_and_lease]
   - id: J08
     modul: Lager
@@ -862,7 +862,7 @@ krav:
       metode: automatisk
       handling: "Lagre template, start, bekreft og avslutt. Fjern alle utvekslingsfiler fra testmiljøet, åpne en konsistent kopi uten opprinnelig installasjon."
       aksept: "Hele historikken, plan, innstillinger og rapport kan leses fra kopien. Fremmednøkler er aktive, ingen ekstra autoritativ fil. Ingen delvis registrering ved avbrutt transaksjon."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_ipl, test_restore_running]
   - id: J09
     modul: Lager
@@ -877,7 +877,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Injiser foreldet visning, sekvenshull, ukjent skjema, løs referanse og to åpne journaler i separate prøver."
       aksept: "Kun visningen repareres. Resten gir synlige funn med bevart grunnlag og sperre."
-    implementasjon: prototype/bryggedagsassistent/checks.py
+    implementasjon: custom_components/bryggedagsassistent/checks.py
     bevis: [test_corrupt, test_journal_gap]
   - id: J10
     modul: Lager
@@ -925,7 +925,7 @@ krav:
       metode: automatisk + gjennomgang
       handling: "Forsøk innsetting, endring og sletting av barn etter publisering; prøv referert og ureferert revisjon."
       aksept: "Bare eksplisitt fjerning av hel, ubrukt revisjon kan lykkes. Ingen endring av delt plan."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_plan_pointer, test_draft]
   - id: J13
     modul: Lager
@@ -940,7 +940,7 @@ krav:
       metode: automatisk + gjennomgang
       handling: "Prøv å slette pågående eller tom sesjon, bruk første rad som slutt og prøv alle tre avslutninger."
       aksept: "Uten riktig slutt er begge handlinger sperret. Kun finished, aborted og interrupted gir slutt. Manuell underveisrapport er tillatt."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_two_terminals, test_transaction_boundaries]
   - id: J14
     modul: Lager
@@ -954,7 +954,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Åpne to testforbindelser på fil, simuler avvik og gjør kontrollerte avbrudd i isolert miljø."
       aksept: "Pragma returnerer 1, 1, delete og 3. Avvik sperrer skriving. Kvittert handling overlever testet avbrudd. Reell strømtest dokumenteres separat."
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_pragma_and_probe]
   - id: K01
     modul: Grense
@@ -969,7 +969,7 @@ krav:
       handling: Send ukjent operasjon, feil datatype, ekstra felt, uautorisert kall og feil forsøk direkte.
       aksept: Kodet avvisning uten endret progresjon. Ugyldig format og manglende tilgang gir ingen journalskriving. Ingen bruker kan angi egen systemopprinnelse. Ingen reservert standardverdi
         som reparerer feil input.
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_authorization, test_operation_matrix]
   - id: K02
     modul: Grense
@@ -984,7 +984,7 @@ krav:
       metode: automatisk
       handling: "Gjenta samme ID etter omstart og med endret innhold. Send Neste fra to klienter med samme revisjon. Prøv en gammel revisjon etter sperretiden."
       aksept: "Opprinnelig resultat kan gjenfinnes, kollisjon avvises. Maksimalt én overgang. Gammel revisjon avvises også etter 2 s. Ny ID omgår ikke K05."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_lost_commit, test_retry_and_buttons]
   - id: K03
     modul: Grense
@@ -999,7 +999,7 @@ krav:
       handling: Bland brukertrykk, retry etter tapt svar, kontroll, reconnect og restore. Sammenlign med produsentlisten.
       aksept: Ingen systemknapp, én faktisk effekt ved retry. Nye reelle avviste trykk har egne resultat. Manglende
         produsent oppdages.
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_retry_and_buttons]
   - id: K04
     modul: Grense
@@ -1014,7 +1014,7 @@ krav:
       handling: Endre ett enum, fjern en mottaker og legg til ukjent felt i kontraktstest.
       aksept: Ugyldige data avvises hos mottaker. Manglende kontrakt, ubrukte felt og foreldet referansetabell stanser
         bygg. Statisk funn etterprøves dynamisk.
-    implementasjon: prototype/bryggedagsassistent/contracts.py
+    implementasjon: custom_components/bryggedagsassistent/contracts.py
     bevis: [test_operation_matrix, test_route_effects]
   - id: K05
     modul: Grense
@@ -1029,7 +1029,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Bekreft A ved 0 ms. Prøv B med ny ID og gjeldende revisjon etter 65, 1 999 og 2 000 ms. Lagre notat ved 88 ms. Gjenta med Neste og en annen klient."
       aksept: "Ved 65 og 1 999 ms vises Ignorert dobbelttrykk. Ingen ekstra bekreftelse eller hopp. Notat tillatt. Ved 2 000 ms er gyldig B tillatt. Retry er ikke et nytt brukertrykk."
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_retry_and_buttons]
   - id: K06
     modul: Grense
@@ -1057,7 +1057,7 @@ krav:
       handling: Installer og oppdater etter backup, last inn på nytt og deaktiver.
       aksept: Én konfigurasjon og ett panel, riktig versjon, ingen manuelle ressurssteg eller gjenværende abonnement.
         Data overlever oppdatering.
-    implementasjon: prototype/bryggedagsassistent/__init__.py
+    implementasjon: custom_components/bryggedagsassistent/__init__.py
     bevis: [test_lifecycle, test_config_flow]
   - id: A02
     modul: HA
@@ -1099,7 +1099,7 @@ krav:
       metode: automatisk
       handling: Prøv uten innlogging og uten rettighet, også direkte på rapport. Undersøk logg og pakke.
       aksept: Ingen lesing eller mutasjon uten rett, ingen hemmeligheter i logger, pakke eller URL.
-    implementasjon: prototype/bryggedagsassistent/transport.py
+    implementasjon: custom_components/bryggedagsassistent/transport.py
     bevis: [test_authorization, test_lifecycle]
   - id: A05
     modul: HA
@@ -1113,7 +1113,7 @@ krav:
       handling: 24 t med 100 reconnect, simulert dag og stor import. Mål kø, minne og HA-logg. Prøv også en reell dag.
       aksept: Ingen tap eller blokkert I/O. Ingen foreldreløse lyttere; kø tømmes, antall sesjonskopier vokser ikke.
         Reell dag dokumenteres.
-    implementasjon: prototype/bryggedagsassistent/worker.py
+    implementasjon: custom_components/bryggedagsassistent/worker.py
     bevis: [test_competing_clients]
   - id: A06
     modul: HA
@@ -1128,7 +1128,7 @@ krav:
       handling: Prøv mappekomponenter, overstor fil, formelcelle, eksterne regnearkkoblinger og tekst med likhetstegn først. Test
         også dokumenterte grenser i D07.
       aksept: Avvis før skriving med konkret grunn. Legitim tekst eksporteres som tekst og brukes aldri som uttrykk.
-    implementasjon: prototype/bryggedagsassistent/transport.py
+    implementasjon: custom_components/bryggedagsassistent/transport.py
     bevis: [test_reject_file, test_lifecycle]
   - id: A07
     modul: HA
@@ -1142,7 +1142,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Gjenskap siste inaktive kopi med kompatibel kode etter simulert migreringsfeil. Prøv nyere ukjent skjema. Test vanlig omstart separat."
       aksept: "Originalen er urørt ved feil. Ukjent versjon sperres. Ordinær omstart gjenopptar aktiv journal."
-    implementasjon: prototype/bryggedagsassistent/storage.py
+    implementasjon: custom_components/bryggedagsassistent/storage.py
     bevis: [test_inactive_return, test_restore_running]
   - id: A08
     modul: HA
@@ -1156,7 +1156,7 @@ krav:
       metode: automatisk + målmiljø
       handling: Åpne gammel bufret klient mot ny API-versjon.
       aksept: Avvis med instruks om ny innlasting. Versjoner og helsestatus kan leses uten å tolke sensorkoder.
-    implementasjon: prototype/bryggedagsassistent/contracts.py
+    implementasjon: custom_components/bryggedagsassistent/contracts.py
     bevis: [test_authorization, test_lifecycle]
   - id: L01
     modul: Leveranse
@@ -1215,7 +1215,7 @@ krav:
       aksept: Samme versjon etter fjerning av v-prefiks. Identiske notater, nyere versjonsnummer og riktig SHA-256
         for alle filer unntatt manifestet selv. Avvik stopper utgivelsen. Ingen livepåstand fra bygg alene.
     implementasjon: tools/release_check.py
-    bevis: [test_release_rules, test_release_mismatch]
+    bevis: [test_release_rules, test_release_mismatch, test_archive_identity]
   - id: M01
     modul: Dataadministrasjon
     trinn: 3
@@ -1386,7 +1386,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Start to operasjoner fra forskjellige klienter, bytt rekkefølge og injiser avbrudd og uavklart lager."
       aksept: "Bare én vinner. Ingen ny start ved uavklart resultat. Sjekk både kilde og mål under reservasjon."
-    implementasjon: prototype/bryggedagsassistent/service.py
+    implementasjon: custom_components/bryggedagsassistent/service.py
     bevis: [test_checks_and_lease]
   - id: V01
     modul: Prosedyrer og medier
@@ -1564,7 +1564,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Fjern og dupliser en rad, oppgi ukjent ID og bland to kontrollsett. Stans lageret og prøv en gammel grønn kvittering. Gjenta med bare en isolert rapportfeil."
       aksept: "Ufullstendig eller motstridende kontroll godtas aldri. Uavklart nødvendig prøve sperrer. Tidligere resultat kan ikke åpne Start. Rapportavvik alene sperrer ikke. Vis forventning, observasjon eller fravær, årsak og tiltak."
-    implementasjon: prototype/bryggedagsassistent/checks.py
+    implementasjon: custom_components/bryggedagsassistent/checks.py
     bevis: [test_unchecked_rows, test_checks_and_lease, test_missing_lager]
   - id: K07
     modul: Grense
@@ -1576,7 +1576,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Fjern regel og mottaker i hver sin testkopi. La deretter en mottaker ignorere tidsavvik selv om katalogen er komplett. Prøv omstart før frist, på frist og uten punkt."
       aksept: "Bygg stopper ved katalogfeil. Dynamisk prøve oppdager ignorert felt. Panel og rapport skiller −337 000 ms, 0 og null. Ingen oppdiktet frist eller dobbeltlagring."
-    implementasjon: prototype/bryggedagsassistent/engine.py
+    implementasjon: custom_components/bryggedagsassistent/engine.py
     bevis: [test_restore_zero_and_absent, test_restore_running, panel_trial]
   - id: J17
     modul: Lager
@@ -1588,7 +1588,7 @@ krav:
       metode: automatisk + målmiljø
       handling: "Endre bare vilkåret i immutable_event på en testkopi. Prøv feil dataversjon, en ukjent visning og en eldre, støttet migreringskilde."
       aksept: "Identifiser objektet selv ved like navn og antall. Ingen ordinær skriving før avklaring. Kjente eldre versjoner går kun til kontrollert migrering. Uendret gyldig skjema godtas."
-    implementasjon: prototype/bryggedagsassistent/checks.py
+    implementasjon: custom_components/bryggedagsassistent/checks.py
     bevis: [test_corrupt]
   - id: L05
     modul: Leveranse

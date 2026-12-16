@@ -55,6 +55,8 @@ def validate(req, old, schema):
         require(row["valg"] in CHOICES and row["grunn"].strip(), row["id"])
         require(set(row["til"]) <= ids and bool(row["til"]) == (row["valg"] != "U"), row["id"])
     record = json.loads(REPORT.read_bytes())
+    require(record["target_not_run"] == yaml.safe_load((SPEC / "p1.yaml").read_bytes())["target"],
+            "Prøvemål stemmer ikke med bevis")
     require(record["scope"] == "P1a" and record["sha256"] == fingerprints(),
             "Foreldet testbevis. Kjør python3 tools/trial.py --write og gjennomgå resultatet.")
     proofs = {case.rsplit(".", 1)[1] for case in record["python_passed"]}
@@ -73,7 +75,7 @@ def validate(req, old, schema):
         if code is None:
             require(not cases, key)
         else:
-            require(rule["trinn"] == 1 and (code.startswith("prototype/bryggedagsassistent/")
+            require(rule["trinn"] == 1 and (code.startswith("custom_components/bryggedagsassistent/")
                     or (key == "L04" and code == "tools/release_check.py"))
                     and code in record["sha256"] and cases and set(cases) <= proofs, key)
     require({"H04", "K07", "J17", "L05"} <= ids, "AP4b: manglende kontrollkrav")
@@ -252,7 +254,7 @@ def render(req, old, schema):
     pages["D08a"] += (
         "\n## Observerte svar i P1a\n\n"
         "[Feltprøven](../tests/test_fields.py) sender gyldige meldinger til "
-        "[tjenesten](../prototype/bryggedagsassistent/service.py) og leser feltene nedenfor. "
+        "[tjenesten](../custom_components/bryggedagsassistent/service.py) og leser feltene nedenfor. "
         "Tall i stien er listeindekser fra 0, −1 betyr siste element. "
         "Dette er stikkprøver, ikke bevis for samtlige felt, HA-transport eller visning. "
         "[Kjøring](../tests/p1a-result.json) · [Begrensninger](D13.md)\n\n")

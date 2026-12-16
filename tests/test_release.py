@@ -2,6 +2,7 @@
 import unittest
 
 import test_runtime  # sets up the tools path for standalone discovery
+from package import archive, inputs, verify as verify_archive
 from release_check import check, date_key, SECTIONS, verify
 
 BODY = "\n\n".join(f"### {name}\n\nTest" for name in SECTIONS)
@@ -10,6 +11,18 @@ LOG = ("## Ikke utgitt\n\n## v2028.02.29.1 – Justering\n\n" + BODY
 
 
 class Release(unittest.TestCase):
+    def test_archive_identity(self):
+        files = inputs()
+        original = archive(files)
+        verify_archive(original, files)
+        for change in ({"runtime.json": b"{}"}, {"private.sqlite": b"x"},
+                       {"panel.js": files["panel.js"] + b" "}):
+            with self.assertRaises(ValueError):
+                verify_archive(archive(files | change), files)
+        files.pop("translations/nb.json")
+        with self.assertRaises(ValueError):
+            verify_archive(original, files)
+
     def test_release_rules(self):
         check()
         self.assertGreater(date_key("v2028.02.29.10"), date_key("v2028.02.29.2"))

@@ -22,7 +22,7 @@ globalThis.Option=class extends Element {
 let Component;
 globalThis.customElements={get:()=>null,define:(name,ctor)=>{Component=ctor;}};
 globalThis.confirm=()=>true;
-await import("../prototype/bryggedagsassistent/panel.js");
+await import("../custom_components/bryggedagsassistent/panel.js");
 
 async function trial(paused) {
   const child=spawn(process.env.TRIAL_PYTHON || "python3",["-B",fileURLToPath(new URL("panel_backend.py",import.meta.url))],

@@ -41,7 +41,7 @@ def run(browser, width, output):
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.on("dialog", lambda d: d.accept())
     page.goto("https://trial.invalid/")
-    page.add_script_tag(path=str(ROOT / "prototype/bryggedagsassistent/panel.js"))
+    page.add_script_tag(path=str(ROOT / "custom_components/bryggedagsassistent/panel.js"))
     with TemporaryDirectory() as temp:
         path = Path(temp) / "browser.sqlite"
         now = NOW

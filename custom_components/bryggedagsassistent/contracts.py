@@ -5,7 +5,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, validators
 
 DOMAIN = "bryggedagsassistent"
-VERSION = "2026.12.15a2"
+VERSION = "2026.12.16a1"
 ROOT = Path(__file__).parent
 STRICT = validators.extend(Draft202012Validator, type_checker=(
     Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)))
@@ -30,11 +30,7 @@ def encode(value):
 class Contracts:
     def __init__(self):
         bundle = ROOT / "runtime.json"
-        if bundle.exists():
-            data = json.loads(bundle.read_text("utf8"))
-        else:
-            from .sources import sources
-            data = sources()
+        data = json.loads(bundle.read_bytes())
         self.ddl = data["ddl"]
         self.rules = data["checks"]
         self.spec = spec = data["p1"]

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path[:0] = [str(ROOT / "prototype"), str(ROOT / "tools")]
+sys.path[:0] = [str(ROOT / "custom_components"), str(ROOT / "tools")]
 
 from bryggedagsassistent import checks, storage
 from bryggedagsassistent.contracts import VERSION, Fault

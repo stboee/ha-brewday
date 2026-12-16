@@ -40,11 +40,35 @@ jobs:
           python -B -m unittest discover -s tools
           python -B tools/design.py
           python -B tools/review.py
+      - name: Build and check both archives
+        run: python -B tools/package.py --out dist --commit "$GITHUB_SHA"
+      - name: Read fixed reference for the rollback trial
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: 55d9804f4ad464e06eca287d2d20696d2859d2db
+          path: previous
+      - name: Isolated code and data return
+        run: python -B tests/return_trial.py previous dist/bryggedagsassistent.zip
       - name: Chromium, desktop and mobile
         run: |
           python -m playwright install --with-deps chromium
           mkdir -p evidence
           python -B tests/browser_trial.py --screens evidence
+      - name: Home Assistant Container with disposable configuration
+        run: |
+          cp tests/ha_trial.py tests/ipl-1.0.json dist/
+          docker run --rm --entrypoint python3 -v "$PWD/dist:/trial:ro" \
+            ghcr.io/home-assistant/home-assistant:2026.12.2 -I -B -u /trial/ha_trial.py
+      - name: Verified candidate, not a release
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: p1-candidate-${{ github.sha }}
+          path: |
+            dist/*.zip
+            dist/build.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Synthetic screenshots and trial record
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

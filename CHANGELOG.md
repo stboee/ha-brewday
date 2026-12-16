@@ -4,10 +4,12 @@
 
 ### Før installasjon
 
-Dette er kildekode for isolert prøving. Ingen tagg, GitHub-release eller installasjon i Home Assistant. Ikke kopier prototypemappen til produksjon.
+P1 er en prøvekandidat, ikke en utgivelse. Ingen tagg eller installasjon hos eieren. Ikke installer fra main. Se [D11](docs/D11.md).
 
 ### Nytt
 
+- Pakke for Marketplace, ferdige oversettelser, integrasjonsikon og separat prosjektarkiv.
+- GitHub Actions med isolert Chromium, HA Container og prøve av retur til forrige motor og inaktiv database.
 - Samlet panel, Python-motor og SQLite-journal. Import av JSON 1.0, lagrede revisjoner og valg ved ulagret endring.
 - Tidlig bekreftelse, dobbelttrykkvern, notater, timere, pause og én sluttbestilling per avsluttet brygg.
 - Gjenoppretting viser fase, forsøk, punkt og tid. Den legger ikke inn et knappetrykk.
@@ -24,4 +26,4 @@ SQLite dataversjon 3 er uendret. Ingen migrering av Node-RED-sesjoner. Ingen opp
 
 ### Verifikasjon og begrensninger
 
-Se [prøver og avgrensninger](docs/D13.md). Testene bruker syntetiske sesjoner. Nettleser, reell HA og installasjon via Marketplace er ikke verifisert. Ventende sluttrapport er ikke en ferdig HTML-fil.
+Se [prøver og avgrensninger](docs/D13.md). Testene bruker syntetiske sesjoner. GitHub-resultater gjelder bare testet commit. Installasjon via Marketplace hos eieren er ikke verifisert. Ventende sluttrapport er ikke en ferdig HTML-fil.

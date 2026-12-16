@@ -1,0 +1,113 @@
+"""Build an installable domain-root ZIP; no installation and no publishing."""
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile, ZipInfo
+
+from release_check import COMPONENT, ROOT, check
+from sources import generate, sources
+
+DOMAIN = COMPONENT.name
+ASSET = DOMAIN + ".zip"
+NAMES = {"__init__.py", "config_flow.py", "contracts.py", "engine.py", "service.py",
+         "checks.py", "plans.py", "storage.py", "worker.py", "transport.py", "runtime.json",
+         "panel.js", "manifest.json", "translations/en.json", "translations/nb.json", "brand/icon.png"}
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def inputs():
+    check()
+    target = sources()["p1"]
+    metadata = json.loads((ROOT / "hacs.json").read_bytes())
+    manifest = json.loads((COMPONENT / "manifest.json").read_bytes())
+    if metadata != dict(name=manifest["name"], zip_release=True, filename=ASSET,
+                        homeassistant=target["target"]["core"], hide_default_branch=True):
+        raise ValueError("Avvik i hacs.json")
+    if (manifest["domain"] != target["domain"] or target["domain"] != DOMAIN or
+            not manifest["config_flow"] or not manifest["single_config_entry"]):
+        raise ValueError("Ulik identitet eller manglende konfigurasjonsflyt")
+    files = {name: (COMPONENT / name).read_bytes() for name in NAMES}
+    if files["runtime.json"] != generate():
+        raise ValueError("Datakontrakten har endret seg")
+    if not files["brand/icon.png"].startswith(bytes.fromhex("89504e470d0a1a0a")):
+        raise ValueError("Mangler integrasjonsikon")
+    if json.loads(files["translations/en.json"]) != json.loads((COMPONENT / "strings.json").read_bytes()):
+        raise ValueError("Ulik engelsk oversettelse")
+    for lang in ("en", "nb"):
+        flow = json.loads(files[f"translations/{lang}.json"])["config"]
+        if not flow["step"]["user"]["description"] or not flow["abort"]["already_configured"]:
+            raise ValueError("Ufullstendige oversettelser")
+    return files
+
+
+def archive(files):
+    output = BytesIO()
+    with ZipFile(output, "w") as package:
+        for name, data in sorted(files.items()):
+            info = ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            package.writestr(info, data)
+    return output.getvalue()
+
+
+def verify(data, files):
+    with ZipFile(BytesIO(data)) as package:
+        if package.namelist() != sorted(files):
+            raise ValueError("Feil filsett eller katalogstruktur")
+        for name, expected in files.items():
+            if package.read(name) != expected:
+                raise ValueError("Avvik i " + name)
+    if archive(files) != data:
+        raise ValueError("Ikke reproduserbar ZIP")
+
+
+def build(output, commit):
+    if not re.fullmatch("[0-9a-f]{40}", commit):
+        raise ValueError("Oppgi kildecommit")
+    files = inputs()
+    data = archive(files)
+    verify(data, files)
+    record = json.loads((ROOT / "tests/p1a-result.json").read_bytes())
+    if record["temporary_archive"]["sha256"] != digest(data):
+        raise ValueError("Feil arkiv i testbevis")
+    meta = json.loads(files["manifest.json"])
+    project = {p.relative_to(ROOT).as_posix(): p.read_bytes() for folder in ("spec", "docs", "tools", "tests")
+               for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts
+               and p.suffix in {".py", ".json", ".yaml", ".sql", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
+    for name in ("LICENSE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
+                 ".github/workflows/verify.yml"):
+        project[name] = (ROOT / name).read_bytes()
+    for name in sorted(NAMES | {"strings.json"}):
+        project[f"custom_components/{DOMAIN}/{name}"] = (COMPONENT / name).read_bytes()
+    for name in ("docs/README.md", "docs/D11.md", "docs/D13.md", "docs/plan-og-kontroller.html"):
+        if name not in project:
+            raise ValueError("Mangler " + name)
+    docs = archive(project)
+    verify(docs, project)
+    version = meta["version"]
+    package_name = f"ha-brewday-{version}-project.zip"
+    manifest = dict(version=version, commit=commit, domain=DOMAIN, target=sources()["p1"]["target"],
+                    requirements=meta["requirements"], data_version=3,
+                    files={k: digest(v) for k, v in sorted(project.items())},
+                    archives={ASSET: digest(data), package_name: digest(docs)})
+    output.mkdir(parents=True, exist_ok=True)
+    for name, content in ((ASSET, data), (package_name, docs),
+                          ("build.json", (json.dumps(manifest, indent=2) + "\n").encode())):
+        with (output / name).open("xb") as handle:
+            handle.write(content)
+    print(version, commit, ASSET, digest(data))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--commit", required=True)
+    args = cli.parse_args()
+    build(args.out, args.commit)

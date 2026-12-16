@@ -2,7 +2,9 @@
 
 HA Brewday is a prototype Home Assistant integration for planning, running and documenting a brew day. The goal is to follow the brew from mash-in to the final report without a separate Node-RED runtime or a custom installer.
 
-**Status: P1a, an isolated prototype.** [Source](prototype/bryggedagsassistent/service.py) and [test evidence](tests/p1a-result.json) are on main for review. Do not install from main. The [changelog](CHANGELOG.md) only describes unreleased work. Target: Home Assistant Container 2026.12.2 with Marketplace. No live testing yet. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
+**Status: P1 test candidate, not released.** [Source](custom_components/bryggedagsassistent/service.py) · [Verification on GitHub](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) · [Changelog](CHANGELOG.md) · [Installation and rollback plan (Norwegian)](docs/D11.md).
+
+Do not install from main. The intended distribution is a versioned Marketplace ZIP for Home Assistant Container 2026.12.2. CI uses temporary test data only. The owner's system has not been used. P1 supports the IPL test flow and session recovery, not a full template editor, media, backup UI, Excel or finished HTML reports. The [existing Node-RED project](https://github.com/stboee/bryggeassistent) remains separate.
 
 **New chat:** Read the [handover and 12-step progress plan](OVERLEVERING.md) first. See the [current design work and remaining decisions](docs/D16.md), [first trial scope and interfaces](docs/D08a.md), [system check catalogue](docs/D17.md) and [field absence rules](docs/D17a.md). [Download the Norwegian HTML review](docs/plan-og-kontroller.html) and open it locally.
 

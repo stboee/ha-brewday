@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = ROOT / "prototype/bryggedagsassistent"
+COMPONENT = ROOT / "custom_components/bryggedagsassistent"
 SECTIONS = ("Før installasjon", "Nytt", "Rettet", "Data og oppgradering", "Verifikasjon og begrensninger")
 
 

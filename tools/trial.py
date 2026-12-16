@@ -11,24 +11,27 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from zipfile import ZipFile, ZipInfo
+from zipfile import ZipFile
+
+from package import ASSET, archive, inputs, verify
+from sources import sources
 
 from release_check import check as check_versions
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "tests/p1a-result.json"
-CODE = ROOT / "prototype/bryggedagsassistent"
+CODE = ROOT / "custom_components/bryggedagsassistent"
 SOURCES = ["spec/" + f for f in ("contracts.schema.json", "controls.yaml", "p1.yaml",
                                   "storage.sql", "requirements.yaml")]
 
 
 def fingerprints():
-    paths = [ROOT / name for name in SOURCES + ["tools/trial.py", "tools/requirements.txt", "CHANGELOG.md",
+    paths = [ROOT / name for name in SOURCES + ["tools/trial.py", "tools/package.py", "tools/sources.py", "hacs.json", "tools/requirements.txt", "CHANGELOG.md",
                                                 "tools/p1.py", "tools/release_check.py",
                                                 "tools/controls.py", "tools/design.py"]]
-    for folder in (ROOT / "prototype", ROOT / "tests"):
+    for folder in (ROOT / "custom_components", ROOT / "tests"):
         paths.extend(p for p in folder.rglob("*") if p.is_file() and p != REPORT and
-                     p.suffix in {".py", ".js", ".mjs", ".json"})
+                     p.suffix in {".py", ".js", ".mjs", ".json", ".png"})
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 
 
@@ -62,35 +65,18 @@ finally:
 
 
 def package():
-    sys.path.insert(0, str(ROOT / "prototype"))
-    from bryggedagsassistent.contracts import VERSION, DOMAIN, encode
-    from bryggedagsassistent.sources import sources
-    manifest = json.loads((CODE / "manifest.json").read_bytes())
-    if (manifest["version"] != VERSION or manifest["domain"] != DOMAIN or
-            f'const VERSION = "{VERSION}";' not in (CODE / "panel.js").read_text("utf8")):
-        raise ValueError("Ulik versjon eller identitet")
+    files = inputs()
+    data = archive(files)
+    verify(data, files)
+    manifest = json.loads(files["manifest.json"])
     with TemporaryDirectory() as work:
-        archive = Path(work) / (DOMAIN + ".zip")
+        path = Path(work) / ASSET
+        path.write_bytes(data)
         root = Path(work) / "custom_components"
-        files = {p.relative_to(CODE).as_posix(): p.read_bytes() for p in CODE.glob("*.py")
-                 if p.name != "sources.py"}
-        for name in ("manifest.json", "panel.js", "translations/en.json", "translations/nb.json"):
-            files[name] = (CODE / name).read_bytes()
-        files["runtime.json"] = encode(sources())
-        if json.loads(files["translations/en.json"]) != json.loads((CODE / "strings.json").read_bytes()):
-            raise ValueError("Ulik engelsk oversettelse")
-        with ZipFile(archive, "w") as temp:
-            for name, data in sorted(files.items()):
-                temp.writestr(ZipInfo(name), data)
-        with ZipFile(archive) as temp:
-            if temp.namelist() != sorted(files) or "manifest.json" not in temp.namelist():
-                raise ValueError("Marketplace krever flat arkivrot")
-            temp.extractall(root / DOMAIN)
-        for name, data in files.items():
-            if (root / DOMAIN / name).read_bytes() != data:
-                raise ValueError("Avvik ved utpakking: " + name)
+        with ZipFile(path) as temp:
+            temp.extractall(root / manifest["domain"])
         command(sys.executable, "-I", "-B", "-c", SMOKE, root, ROOT / "tests/ipl-1.0.json")
-        return {"version": VERSION, "asset": archive.name, "layout": "domain-root", "sha256": sha256(archive.read_bytes()).hexdigest(),
+        return {"version": manifest["version"], "asset": ASSET, "layout": "domain-root", "sha256": sha256(path.read_bytes()).hexdigest(),
                 "files": sorted(files), "extracted_start": "ok"}
 
 
@@ -118,7 +104,6 @@ def run():
     bundle = package()
     if before != fingerprints():
         raise SystemExit("Kildeendring under kjøring")
-    from bryggedagsassistent.sources import sources
     from test_fields import PROBES
     return {"scope": "P1a", "route_probes": PROBES, "target_not_run": sources()["p1"]["target"], "design_base": "854b15e3753fdce0329a10e0e1cb30f967584c37", "python_passed": sorted(result.passed), "panel_trial": panel,
             "temporary_archive": bundle, "sha256": before,

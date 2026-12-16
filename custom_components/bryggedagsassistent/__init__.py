@@ -1,4 +1,4 @@
-"""P1a. Loading the domain does not open a database or import HA in the test runner."""
+"""P1. Loading the domain does not open a database or import HA in the test runner."""
 from pathlib import Path
 
 from .contracts import DOMAIN, VERSION
@@ -15,7 +15,7 @@ async def async_setup_entry(hass, entry):
         return False
     worker = Worker()
     try:
-        path = Path(hass.config.path(".storage", DOMAIN, "prototype.sqlite"))
+        path = Path(hass.config.path(".storage", DOMAIN, "brewday.sqlite"))
         await worker.open(path, create=entry.data.get("initialize", False), timezone=hass.config.time_zone)
         if entry.data.get("initialize"):
             hass.config_entries.async_update_entry(entry, data={"initialize": False})

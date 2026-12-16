@@ -1,5 +1,5 @@
-// P1a: only a view of the server clock and journal. No client-side brewing events.
-const VERSION = "2026.12.15a2";
+// P1: only a view of the server clock and journal. No client-side brewing events.
+const VERSION = "2026.12.16a1";
 const PREFIX = "bryggedagsassistent/v1/";
 const labels = {
   running:"Pågår", waiting_event:"Venter på punkt", waiting_confirmation:"Bekreft faseslutt",
@@ -481,7 +481,7 @@ class BrewdayPanel extends HTMLElement {
     const focus=this.root.activeElement;
     const main=el("main");
     const header=el("header");
-    header.append(el("h1","Bryggedag"),el("small",this.online?"P1a · Tilkoblet":"P1a · Frakoblet"));
+    header.append(el("h1","Bryggedag"),el("small",VERSION+" · "+(this.online?"Tilkoblet":"Frakoblet")));
     main.append(header);
     const status=el("p",this.statusText,"status");
     status.setAttribute("role","status");

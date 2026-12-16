@@ -1,6 +1,6 @@
 # HA Brewday – overlevering til ny chat
 
-**Sist gjennomgått 15.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
+**Sist gjennomgått 16.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
 
 ## Lim dette inn i en ny chat
 
@@ -8,7 +8,7 @@
 
 ## Hvor står vi?
 
-**Nå: trinn 5 av 12. P1a er prøvd isolert (2026.12.15a2).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](prototype/bryggedagsassistent/engine.py), [lager](prototype/bryggedagsassistent/storage.py) og [panel](prototype/bryggedagsassistent/panel.js) hører sammen. Ingen installasjon, omstart av HA eller release. Den gamle løsningen forblir separat.
+**Nå: trinn 5 av 12. P1-kandidat 2026.12.16a1. [Installasjon og retur](docs/D11.md) · [GitHub-prøver](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](custom_components/bryggedagsassistent/engine.py), [lager](custom_components/bryggedagsassistent/storage.py) og [panel](custom_components/bryggedagsassistent/panel.js) hører sammen. Ingen release eller installasjon på eierens HA. Den gamle løsningen forblir separat.
 
 | Trinn | Planlagt aktivitet | Status og hva som gjenstår |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 2 | Kartlegge gammel løsning (AP1) | Gjort for [låst referanse](docs/funn.md). 342 gamle krav er [klassifisert](docs/revisjon.md). |
 | 3 | Revidere krav og akseptanse (AP2, deretter løpende) | Forslag foreligger. 106 krav med [planlagte prøver](docs/D10.md); ingen produktprøver godkjent. Gjennomgang gjenstår. |
 | 4 | Arkitektur, lager, dataflyt og driftskontroll | AP3–AP4b danner designgrunnlaget. P1a-avgrensning avtalt. Krav og design er fortsatt til gjennomgang. |
-| **5** | **P1 – motor og panel sammen** | **I arbeid.** P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Alle 14 operasjoner har en feltprøve. Nettleser og faktisk HA er åpne. P1b er ikke godkjent. |
+| **5** | **P1 – motor og panel sammen** | **I arbeid.** P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Alle 14 operasjoner har en feltprøve. Chromium på to bredder og isolert kode-/dataretur er prøvd. Sjekk siste CI-status før du konkluderer om pakken. P1b er ikke godkjent. |
 | 6 | P2 – robusthet | Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring. |
 | 7 | P3 – bibliotek og redigering | Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg. |
 | 8 | P4 – betjening | Ikke startet. Prøv brygging, kamera og Teknisk på mobil, nettbrett og PC; editor på stor skjerm. |
@@ -31,9 +31,9 @@
 - **AP4a-1:** [Kildeansvar og arbeidsplan](docs/D16.md), [feltkoblinger](docs/D14e.md), [regler for null](docs/D17a.md), [kontrollkatalog](docs/D17.md) og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. [D13](docs/D13.md) viser faktisk testomfang.
 - **AP4b-1:** [P1-utvalg og meldinger](docs/D08a.md), [testmiljø og retur](docs/D08.md), [to klienter og feil](docs/D05.md), [startkontroll og kostnad](docs/D16.md). Dette er forslag, ikke produktbevis.
 - **P1a:** Eieren godkjente kildekode og testbevis direkte på main, uten release. [Kjøringen](tests/p1a-result.json) gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se [delprøver per krav](docs/D10.md) og [avtalt omfang](docs/D01.md). Sluttrapport er bestilt, ikke generert.
-- **Målmiljø:** Eieren oppgir Home Assistant Container 2026.12.2 i Docker med HA Marketplace. Prøvearkivet er pakket ut og startet isolert. Signaturer er lest mot angitte kilderevisjoner i [D08](docs/D08.md). Dette beviser ikke kjøring i HA. Retur av inaktiv SQLite-kopi med samme kode er prøvd, ikke komplett A → B → A.
-- **Neste forslag – lukk restene i P1a:** Kjør [nettleserprøven](tests/browser_trial.py) med Chromium på 390 og 1 280 px. Følg [D13](docs/D13.md) for fokus, omstart, tapt svar og gjenstående adapterkontroll. [D08a](docs/D08a.md) viser stikkprøver, ikke dekning av alle datafelt. Klargjør deretter installasjonskandidat og prøv retur av både kode og data isolert.
-- **Stopp før P1b:** Ingen tagg eller release før installasjonsklar pakke og egen godkjenning. Før hver utgivelse: datotagg, beskrivelse og [endringslogg](CHANGELOG.md) etter L04. Be om eget klarsignal før installasjon, oppdatering og omstart hos eieren. Ingen installasjonskandidat eller Excel-arbeidsbok foreligger.
+- **Målmiljø:** Eieren oppgir Home Assistant Container 2026.12.2 med Marketplace. [GitHub Actions](.github/workflows/verify.yml) kjører på midlertidig maskin. Se [D13](docs/D13.md) for bevis. Verifisert isolert retrett av motor og lukket SQLite-kopi er ikke retur på eierens HA.
+- **Neste forslag:** Finn siste jobb for eksakt main-SHA. Ved feil: rett det aktuelle trinnet, og kontroller på nytt. Ved grønn jobb: gjennomgå kandidat, begrensninger og [D11](docs/D11.md) med eieren. Be om beslutning om første datomerkede forhåndsutgave. Bruk [D01](docs/D01.md) og [endringsloggen](CHANGELOG.md). Ingen tagg på a1. Etter en godkjent utgivelse, be om separat tillatelse til P1b: Marketplace på eierens HA og senere A → B → A.
+- **Stopp:** Ingen automatisk release, installasjon, oppdatering eller omstart. Nåværende P1-arkiv er ikke en komplett P2–P5-leveranse. Blant annet Excel, medier og ferdig HTML-rapport gjenstår.
 
 Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
 
