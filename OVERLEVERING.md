@@ -8,7 +8,7 @@
 
 ## Hvor står vi?
 
-**Nå: trinn 5 av 12. P1-kandidat 2026.12.16a1. [Installasjon og retur](docs/D11.md) · [GitHub-prøver](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](custom_components/bryggedagsassistent/engine.py), [lager](custom_components/bryggedagsassistent/storage.py) og [panel](custom_components/bryggedagsassistent/panel.js) hører sammen. Ingen release eller installasjon på eierens HA. Den gamle løsningen forblir separat.
+**Nå: trinn 5 av 12. P1-kandidat 2026.12.16a1. [Første grønne HA-prøve og kandidat, fdd629b](https://github.com/stboee/ha-brewday/actions/runs/49756981925). [Installasjon og retur](docs/D11.md) · [GitHub-prøver](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml).** [D13](docs/D13.md) viser hva som faktisk er kjørt og hva som gjenstår. [Motor](custom_components/bryggedagsassistent/engine.py), [lager](custom_components/bryggedagsassistent/storage.py) og [panel](custom_components/bryggedagsassistent/panel.js) hører sammen. Ingen release eller installasjon på eierens HA. Den gamle løsningen forblir separat.
 
 | Trinn | Planlagt aktivitet | Status og hva som gjenstår |
 |---|---|---|
@@ -16,7 +16,7 @@
 | 2 | Kartlegge gammel løsning (AP1) | Gjort for [låst referanse](docs/funn.md). 342 gamle krav er [klassifisert](docs/revisjon.md). |
 | 3 | Revidere krav og akseptanse (AP2, deretter løpende) | Forslag foreligger. 106 krav med [planlagte prøver](docs/D10.md); ingen produktprøver godkjent. Gjennomgang gjenstår. |
 | 4 | Arkitektur, lager, dataflyt og driftskontroll | AP3–AP4b danner designgrunnlaget. P1a-avgrensning avtalt. Krav og design er fortsatt til gjennomgang. |
-| **5** | **P1 – motor og panel sammen** | **I arbeid.** P1a: IPL, to klienter, gjenoppretting, pause, slutt og feil på prøvelager. Alle 14 operasjoner har en feltprøve. Chromium på to bredder og isolert kode-/dataretur er prøvd. Sjekk siste CI-status før du konkluderer om pakken. P1b er ikke godkjent. |
+| **5** | **P1 – motor og panel sammen** | **Kandidat til vurdering.** [fdd629b](https://github.com/stboee/ha-brewday/actions/runs/49756981925) besto med Chromium på to bredder, isolert retur av kode og data og faktisk HA Container 2026.12.2 med IPL, kommentar og ny innlasting. Begge arkiver er kontrollert. Kontroller også siste jobb for valgt main. Beslutning om forhåndsutgave og separat P1b gjenstår. |
 | 6 | P2 – robusthet | Ikke startet. Prøv gjentatte faseforsøk, forfall under nedetid, lagringsfeil, backup og full tilbakeføring. |
 | 7 | P3 – bibliotek og redigering | Ikke startet. Vis tapsfri rundtur gjennom Excel, import og eksport, med referanser og vedlegg. |
 | 8 | P4 – betjening | Ikke startet. Prøv brygging, kamera og Teknisk på mobil, nettbrett og PC; editor på stor skjerm. |
@@ -30,9 +30,9 @@
 - [AP3](docs/D14.md): normalisert SQLite, journal, HTML-arkiv, vedlikehold og tilbakeføring. [AP3.1](docs/D15.md): prosedyrer, revisjonsbundne vedlegg og private bilder.
 - **AP4a-1:** [Kildeansvar og arbeidsplan](docs/D16.md), [feltkoblinger](docs/D14e.md), [regler for null](docs/D17a.md), [kontrollkatalog](docs/D17.md) og automatiske designprøver. De fem punktene er behandlet i design og verktøy. De er ikke implementert i HA. [D13](docs/D13.md) viser faktisk testomfang.
 - **AP4b-1:** [P1-utvalg og meldinger](docs/D08a.md), [testmiljø og retur](docs/D08.md), [to klienter og feil](docs/D05.md), [startkontroll og kostnad](docs/D16.md). Dette er forslag, ikke produktbevis.
-- **P1a:** Eieren godkjente kildekode og testbevis direkte på main, uten release. [Kjøringen](tests/p1a-result.json) gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se [delprøver per krav](docs/D10.md) og [avtalt omfang](docs/D01.md). Sluttrapport er bestilt, ikke generert.
+- **P1a:** Eieren godkjente kildekode og testbevis direkte på main, uten release. [Kjøringen](tests/p1a-result.json) gjelder syntetiske sesjoner, ekte Python, SQLite og panelkode, men simulerte HA- og nettlesergrensesnitt. Se [delprøver per krav](docs/D10.md) og [avtalt omfang](docs/D01.md). Ved avslutning bestilles sluttrapporten. HTML-generatoren kommer i P5.
 - **Målmiljø:** Eieren oppgir Home Assistant Container 2026.12.2 med Marketplace. [GitHub Actions](.github/workflows/verify.yml) kjører på midlertidig maskin. Se [D13](docs/D13.md) for bevis. Verifisert isolert retrett av motor og lukket SQLite-kopi er ikke retur på eierens HA.
-- **Neste forslag:** Finn siste jobb for eksakt main-SHA. Ved feil: rett det aktuelle trinnet, og kontroller på nytt. Ved grønn jobb: gjennomgå kandidat, begrensninger og [D11](docs/D11.md) med eieren. Be om beslutning om første datomerkede forhåndsutgave. Bruk [D01](docs/D01.md) og [endringsloggen](CHANGELOG.md). Ingen tagg på a1. Etter en godkjent utgivelse, be om separat tillatelse til P1b: Marketplace på eierens HA og senere A → B → A.
+- **Neste forslag:** Kontroller GitHub-jobben for eksakt main-SHA. Ved feil, rett det aktuelle trinnet og kontroller på nytt. [Første verifiserte kandidat](https://github.com/stboee/ha-brewday/commit/fdd629b469e718e083dc1d60cc7dbc3b6bbb4c4b) er dokumentert i [D13](docs/D13.md). Hvis siste jobb er grønn, legg frem begrensningene og [D11](docs/D11.md) for eieren. Be om beslutning om en datomerket forhåndsutgave. Ved godkjenning, sett ny versjon etter [D01](docs/D01.md), oppdater [endringsloggen](CHANGELOG.md), bygg på nytt og kontroller utgivelsesfilene. Ingen tagg på a1. Etter en godkjent utgivelse krever P1b separat tillatelse til Marketplace på eierens HA og senere A → B → A.
 - **Stopp:** Ingen automatisk release, installasjon, oppdatering eller omstart. Nåværende P1-arkiv er ikke en komplett P2–P5-leveranse. Blant annet Excel, medier og ferdig HTML-rapport gjenstår.
 
 Dette er et øyeblikksbilde, ikke en prosentberegning. Les gjeldende kilder. Oppdater raden for aktivt trinn, neste aktivitet, dato og lenke til bevis ved hver overlevering.
@@ -68,9 +68,9 @@ Ikke rediger genererte sider for hånd. Ved konflikt mellom en eierbeslutning, e
 
 ## Kontrollspørsmål: Hva skjer ved omstart i Innmesk?
 
-Med 7:43 igjen, en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis **5:37 igjen** (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå **7:43**. Et forfalt manuelt punkt venter på operatøren.
+Med 7:43 igjen til «Fyll meskevann», en lagret kommentar og 126 sekunders nedetid skal sesjon, faseforsøk, punkt og kommentar være bevart. Vis **5:37 igjen** (463 − 126 = 337 sekunder). Ved pause skal det fortsatt stå **7:43**. Et forfalt manuelt punkt venter på operatøren.
 
-Spor [J03 og J04](docs/D03.md) via [gjenlesing](docs/D05.md), [Hendelse og Visning](docs/D06.md) og `events` / `restorations` i [D14a](docs/D14a.md) til Teknisk og rapport. Det forventes én `state_restored` per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med [V-J03 og V-J04](docs/D10.md). Dette er [gjenskapt i P1a](tests/test_runtime.py) med styrt klokke og gjenåpnet SQLite. Det er ikke et målt HA-avbrudd.
+Spor [J03 og J04](docs/D03.md) via [gjenlesing](docs/D05.md), [Hendelse og Visning](docs/D06.md) og `events` / `restorations` i [D14a](docs/D14a.md) til Teknisk og rapport. Det forventes én `state_restored` per aktiv sesjon og oppstarts-ID, med tids- og punktkontekst, aldri et oppdiktet knappetrykk. Ny klienttilkobling er ikke omstart. Sammenlign med [V-J03 og V-J04](docs/D10.md). Dette er [gjenskapt i P1a](tests/test_runtime.py) med styrt klokke og gjenåpnet SQLite. I [HA Container](tests/ha_trial.py) er samme sesjon og kommentar også kontrollert etter ny innlasting av integrasjonen. Full HA-omstart med målt avbrudd gjenstår.
 
 ## Arbeidsform og neste overlevering
 

@@ -13,7 +13,7 @@ Begynn med [de konkrete valgene i D01](D01.md), deretter [betjening](D09.md), [s
 - **Produkt og drift:** D01 → D09 → D05 → D14/D15. Bruk D02 og D03 som oppslag.
 - **Første prøvebrygg:** [D08a](D08a.md) → [prøveplan](akseptanse.md) → D10. Se D08 for tilgang og installasjonsprøve.
 - **Endre design:** D16 viser kildene. D06 beskriver meldingene, D14a–e lageret, D17–17a kontroll og fravær.
-- **Status:** Overleveringen viser fremdrift og neste valg. D13 dokumenterer kjørte prøver. D11 og D12 er reserverte, ikke manglende leveranser.
+- **Status:** Overleveringen viser fremdrift og neste valg. D13 dokumenterer kjørte prøver. [D11](D11.md) beskriver installasjon og retur. D12 er reservert for brukerveiledning.
 
 ## Dokumentregister
 
