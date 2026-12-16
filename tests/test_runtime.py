@@ -189,6 +189,7 @@ class Journal(Rig):
         self.assertEqual(self.view()["session_id"], self.sid)
         self.assertEqual(self.view()["points"][0]["due_ms"] - self.now, 337000)
         last = self.log()[-1]
+        self.assertEqual(last["payload"]["restored"]["elapsed_ms"], 203000)
         self.assertEqual((last["kind"], last["phase_id"], last["attempt"], last["point_id"],
                           last["payload"]["restored"]["delta_ms"]), ("state_restored", 2, 1, 1, -337000))
         self.open(boot="new")
@@ -226,6 +227,8 @@ class Journal(Rig):
         v = self.view()
         self.assertEqual(v["status"], "paused")
         self.assertIsNone(v["confirm_point_id"])
+        self.assertEqual(v["last_note"]["payload"]["note"], self.note)
+        self.assertEqual(self.log()[-1]["payload"]["restored"]["elapsed_ms"], 77000)
         self.assertEqual(self.log()[-1]["payload"]["restored"]["delta_ms"], -463000)
         self.assertEqual(self.cmd("confirm", 2, "B")["result"], "rejected")
         self.assertEqual(self.cmd("next")["result"], "rejected")

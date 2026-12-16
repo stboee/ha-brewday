@@ -67,7 +67,11 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert "panel_custom" in hass.config.components
     assert hass.data[frontend.DATA_PANELS][DOMAIN].require_admin
     duplicate = await flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert duplicate["type"] == "abort" and duplicate["reason"] == "already_configured"
+    # Core checks single_config_entry before invoking the integration's flow.
+    assert duplicate["type"] == "abort", duplicate["type"]
+    assert duplicate["reason"] == "single_instance_allowed", duplicate["reason"]
+    assert hass.config_entries.async_entries(DOMAIN) == [entry]
+    assert entry.state is ConfigEntryState.LOADED
     print("OK: config flow, administrator panel, duplicate blocked")
     owner = await token(hass, GROUP_ID_ADMIN)
     other = await token(hass, GROUP_ID_USER)
@@ -96,14 +100,28 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
                           request_id="trial_start", draft_choice="clean"))
     assert start["receipt"]["result"] == "applied", start
     sid = start["receipt"]["resource_id"]
+    advance = await request(ws, 6, "command", dict(action="next", request_id="trial_next",
+                            session_id=sid, revision=start["receipt"]["revision"], phase_id=1,
+                            attempt=1, point_id=None, note=None, photos=[], confirmed=True))
+    assert advance["result"] == "applied", advance
+    note = "Innmesk – prøvenotat"
+    saved = await request(ws, 7, "command", dict(action="note", request_id="trial_note",
+                          session_id=sid, revision=advance["revision"], phase_id=2,
+                          attempt=1, point_id=1, note=note, photos=[], confirmed=False))
+    assert saved["result"] == "applied", saved
     await ws.close()
     assert await hass.config_entries.async_reload(entry.entry_id)
     ws = await connect(session, owner)
     assert (await request(ws, 1, "hello", hello))["compatible"]
     restored = (await request(ws, 2, "subscribe"))["active"]
     assert restored["session_id"] == sid
+    assert (restored["phase_id"], restored["attempt"]) == (2, 1)
+    assert restored["last_note"]["payload"]["note"] == note
     history = await request(ws, 3, "history", dict(session_id=sid))
-    assert sum(row["kind"] == "state_restored" for row in history) == 1
+    recoveries = [row for row in history if row["kind"] == "state_restored"]
+    assert len(recoveries) == 1
+    assert recoveries[0]["point_id"] == 1
+    assert sum(row["kind"] == "noted" for row in history) == 1
     ended = await request(ws, 4, "command", dict(action="end", request_id="trial_end",
                          session_id=sid, revision=restored["revision"], phase_id=restored["phase_id"],
                          attempt=1, point_id=None, note=None, photos=[], confirmed=True))
@@ -113,7 +131,7 @@ async def exercise(hass, version_id, session, ipl, panel_bytes):
     assert DOMAIN not in hass.data[frontend.DATA_PANELS]
     assert not hass.data[DOMAIN]["bindings"]
     await ws.close()
-    print("OK: version gate, subscribe, IPL, start, reload, one restoration, end, unload")
+    print("OK: version gate, subscribe, IPL, start, Innmesk, note, reload, one restoration, end, unload")
 
 
 async def main(folder, meta, panel_bytes, ipl):
