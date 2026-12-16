@@ -18,6 +18,9 @@ def capture(browser, auth, route, view, marker, width, stage):
     page = browser.new_page(viewport={"width": width, "height": 960}, locale="nb-NO", timezone_id="Europe/Oslo")
     page.set_default_timeout(12000)
     page.add_init_script("localStorage.setItem('hassTokens',JSON.stringify(" + json.dumps(auth) + "));")
+    if width == 1536:
+        # A second desktop case uses the built-in HA preference in this disposable page only.
+        page.add_init_script("localStorage.setItem('dockedSidebar',JSON.stringify('always_hidden'));")
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(BASE + "/") else r.abort())
     path = OUT / f"{stage}-{view}-{width}-{route}.png"
     try:
@@ -36,6 +39,10 @@ def capture(browser, auth, route, view, marker, width, stage):
         page.set_viewport_size({"width": width, "height": max(height, 960)})
         page.wait_for_timeout(400)
         assert not page.get_by_text("Bekreft ny HTTP-serverkonfigurasjon", exact=True).count()
+        if stage == "active":
+            print("Active column count", route, width, cards.evaluate(
+                "el => Array.from(el.shadowRoot.querySelectorAll('#columns > .column'))"
+                ".filter(col => col.getBoundingClientRect().width > 0).length"), flush=True)
         return cards.screenshot(path=path, animations="disabled")
     except Exception as exc:
         print(type(exc).__name__, str(exc).splitlines()[0][:130], flush=True)
@@ -65,7 +72,7 @@ def main():
                 auth = dict(hassUrl=BASE, access_token=signal.read_text(), expires_in=600,
                             expires=int(time.time() * 1000) + 600000, token_type="Bearer")
                 cases = [(view, marker, 1440) for view, marker in VIEWS.items()] if stage == "edit" else [
-                    ("bryggedag", "Innmesk", width) for width in (1800, 1440, 768, 390)]
+                    ("bryggedag", "Innmesk", width) for width in (1800, 1536, 1440, 768, 390)]
                 for view, marker, width in cases:
                     screenshots = [capture(browser, auth, route, view, marker, width, stage)
                                    for route in (DOMAIN, "brygging-original")]

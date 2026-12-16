@@ -216,7 +216,7 @@
     "tests/ha_trial.py": "c8a1f2e62983f848d62a40120bcf58d6dc3f34bfbe1eda994f3d633f6ede047e",
     "tests/ipl-1.0.json": "33e73c83d35f2f188434992a81a6d73f3f31c40b1ac6850fbda464f07c0c66b5",
     "tests/ipl-projections.json": "8107a824bd7aa87b5be432c0ba9d2b901e979b87de961d808fccd31c76e1715c",
-    "tests/lovelace_browser.py": "ef1310780f58ea4839763e668dbfb69882947beb5654ee02d8807588666cd09a",
+    "tests/lovelace_browser.py": "b104904ee3315876b9d2cd0223098243ed42c390511488ea54b52f503e013f99",
     "tests/panel_backend.py": "b7ec93ffd2ed2c987b45944ae3f135a1ee5bb73a41be0bd361807951f709afe3",
     "tests/panel_trial.mjs": "16f465ccff38c7b368ffe89afb4f0c82dc47dc5ce0126a15e78a48fb6dfe4ae8",
     "tests/return_trial.py": "0ba37bacaef247f0313bdd23571d71c3cd76a727ec09d55df94531b580eb753a",
