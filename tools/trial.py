@@ -26,7 +26,7 @@ SOURCES = ["spec/" + f for f in ("contracts.schema.json", "controls.yaml", "p1.y
 
 
 def fingerprints():
-    paths = [ROOT / name for name in SOURCES + ["tools/trial.py", "tools/package.py", "tools/sources.py", "hacs.json", "tools/requirements.txt", "CHANGELOG.md",
+    paths = [ROOT / name for name in SOURCES + ["LICENSE", "NOTICE", "tools/trial.py", "tools/package.py", "tools/sources.py", "hacs.json", "tools/requirements.txt", "CHANGELOG.md",
                                                 "tools/p1.py", "tools/release_check.py",
                                                 "tools/controls.py", "tools/design.py"]]
     for folder in (ROOT / "custom_components", ROOT / "tests"):

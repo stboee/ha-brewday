@@ -152,8 +152,27 @@ async def original(hass, entry, owner, other, session):
     from homeassistant.components.lovelace.const import LOVELACE_DATA
     from homeassistant.helpers.template import Template
     import re
+    old = Path(hass.config.path(".storage", DOMAIN, "lovelace"))
+    new = Path(hass.config.path(".storage", "brewday", "lovelace"))
+    sample = "referansetemplate-2026-09-26-IPL-schema-1.0.json"
+
+    def seed_legacy_library():
+        # A closed v2026.12.16.1 library in this run's temporary HA config.
+        (old / "templates").mkdir(parents=True)
+        (old / "templates" / sample).write_bytes((HERE / "ipl-1.0.json").read_bytes())
+        (old / "template-backups").mkdir()
+        (old / "template-backups" / "prior.json").write_bytes(b"original backup")
+
+    def check_migration():
+        assert not old.exists()
+        assert (new / "templates" / sample).read_bytes() == (HERE / "ipl-1.0.json").read_bytes()
+        assert (new / "template-backups" / "prior.json").read_bytes() == b"original backup"
+
+    await hass.async_add_executor_job(seed_legacy_library)
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.LOADED, entry.state
+    await hass.async_add_executor_job(check_migration)
+    print("OK: existing Lovelace template and backup preserved in .storage/brewday")
     panel = hass.data[frontend.DATA_PANELS][DOMAIN]
     assert panel.sidebar_icon == "mdi:hops" and panel.sidebar_title == "Brew Day"
     print("OK: migrated default name and switched from closed P1 to Lovelace")
@@ -198,7 +217,6 @@ async def original(hass, entry, owner, other, session):
                     assert reply["success"] != denied, reply
                     return
 
-    sample = "referansetemplate-2026-09-26-IPL-schema-1.0.json"
     guest = await connect(session, other)
     await call(guest, 1, "select", "template", sample, denied=True)
     await editor(guest, 2, "list", {}, "unauthorized")

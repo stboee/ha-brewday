@@ -113,7 +113,7 @@ class BrewdayTemplateEditor extends HTMLElement {
     const frame = this.frame = document.createElement("iframe");
     frame.title = "Brew Day Assistant · Templateeditor";
     frame.setAttribute("sandbox", "allow-scripts allow-downloads");
-    frame.style.cssText = "width:100%;height:calc(100dvh - var(--header-height,56px));border:0;display:block";
+    frame.style.cssText = "width:100%;height:calc(100dvh - var(--header-height,56px) - 26px);border:0;display:block";
     frame.addEventListener("load", () => {
       if (this.frame !== frame) return;
       this.port?.close();
@@ -138,7 +138,15 @@ class BrewdayTemplateEditor extends HTMLElement {
       frame.contentWindow.postMessage("brewday-editor", "*", [channel.port2]);
     });
     frame.src = new URL("./template-editor.html", import.meta.url).href;
-    this.shadowRoot.replaceChildren(frame);
+    // Keep the source link in Lovelace, outside the sandbox and available during a brew.
+    const source = document.createElement("a");
+    const repo = "https://github.com/stboee/ha-brewday";
+    source.href = /a\d+$/.test(VERSION) ? repo + "/tree/main" : repo + "/tree/v" + VERSION;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "Brew Day Assistant " + VERSION + " · Kildekode og lisens (AGPLv3)";
+    source.style.cssText = "display:block;text-align:center;line-height:26px;font-size:12px;color:var(--secondary-text-color)";
+    this.shadowRoot.replaceChildren(frame, source);
   }
 }
 

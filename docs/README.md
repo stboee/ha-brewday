@@ -1,6 +1,6 @@
 # Brew Day Assistant · dokumentkart
 
-**Lovelace · 16.12.2026 · [prøver og status](D13.md).** [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md). Ordinær utgave [v2026.12.16.1](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16.1) for kontrollert utprøving. Ingen endring av den gamle løsningen.
+**Brew Day Assistant [v2026.12.29](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29)** · [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md) · [Prøver og status](D13.md). Samlet editor og JSON-lagring. Prosedyrer og medier prioriteres før Excel.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
 

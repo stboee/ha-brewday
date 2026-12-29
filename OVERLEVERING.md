@@ -8,9 +8,12 @@
 
 ## Hvor står vi?
 
-**29.12.2026 · Steg 2, utvikling på main.** Eieren har godkjent ny samlet [Templateeditor](custom_components/bryggedagsassistent/template-editor.js) i stedet for de tre redigeringsfanene. Bryggedag og Teknisk beholder kortoppsettet. [Beslutning om varighet og kladd](docs/D01.md) går foran eldre krav om fem faner. [Lagring og retur](docs/D11.md) beskriver flytting av Lovelace-arkivet til `.storage/brewday/lovelace`. JSON 1.0 og integrasjonsdomenet beholdes.
+**29.12.2026 · Utgave 1, v2026.12.29.** Eieren godkjente ordinær utgivelse etter beståtte kontroller. Kontroller [utgaven](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29), `build.json` og [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) for samme commit. Installasjon på eierens HA er en separat beslutning. Tidligere utgave fungerte ifølge eieren.
 
-**Neste kontroll** · Se [D13](docs/D13.md) og Actions for riktig commit. Prøv en kopi av IPL, flytt en fase, kontroller timerreferansene, lagre og velg kopien på Bryggedag. Eieren har meldt at installert utgave fungerer. Editorutgaven er ikke publisert. Før neste ordinære utgave gjenstår blant annet lisensendringen til AGPLv3 og et representativt skjermbilde fra aktiv bryggedag til README. SQLite og medieutvidelser er utsatt.
+- Samlet [Templateeditor](custom_components/bryggedagsassistent/template-editor.js) erstatter de tre redigeringsfanene. Behold kortoppsettet i Bryggedag og Teknisk. Varighet følger aktive punkter ved lagring. [D01](docs/D01.md) har forrang ved avvik fra eldre krav.
+- JSON 1.0 beholdes. Lovelace-arkivet flyttes mellom brygg til `.storage/brewday/lovelace`. Domenet og entitets-ID-ene beholdes. Se [oppgradering og retur](docs/D11.md). Fra denne utgaven gjelder AGPL-3.0-only. Eldre MIT-utgaver beholdes med historikk.
+- **Neste kontroll** · Prøv en kopi av IPL på eierens HA etter klarsignal. Kontroller faserekkefølge og timerkoblinger, lagre, velg kopien på Bryggedag og prøv en hel bryggedag.
+- **Neste utviklingsprioritet** · Prosedyrer på både faser og fasepunkter, bilder og illustrasjoner, PDF og video, med relevant visning under brygging. Behold driftssikkerhet, backup og gjenoppretting i planen. Excel er flyttet bak disse brukerfunksjonene. SQLite avventer. Se [D01](docs/D01.md) og det tidligere [designforslaget i D15](docs/D15.md). Avklar utforming og datalagring før gjennomføring.
 
 ### Status før editorbeslutningen
 

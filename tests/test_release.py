@@ -13,6 +13,11 @@ LOG = ("## Ikke utgitt\n\n## v2028.02.29.1 – Justering\n\n" + BODY
 class Release(unittest.TestCase):
     def test_archive_identity(self):
         files = inputs()
+        self.assertIn(b"GNU AFFERO GENERAL PUBLIC LICENSE", files["LICENSE"])
+        self.assertIn(b"AGPL-3.0-only", files["NOTICE"])
+        self.assertIn(b"MIT License", files["NOTICE"])
+        self.assertIn(b"SIL OPEN FONT LICENSE", files["NOTICE"])
+        self.assertFalse(any(name.startswith("docs/") for name in files))
         original = archive(files)
         verify_archive(original, files)
         for change in ({"runtime.json": b"{}"}, {"private.sqlite": b"x"},

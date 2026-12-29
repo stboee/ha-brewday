@@ -22,6 +22,11 @@ def check_editor(browser, auth, width, stage):
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(BASE + "/") else r.abort())
     try:
         page.goto(f"{BASE}/{DOMAIN}/templateeditor", wait_until="domcontentloaded")
+        source = page.get_by_role("link", name="Kildekode og lisens")
+        source.wait_for()
+        build = json.loads(Path("dist/build.json").read_bytes())
+        ref = "main" if "a" in build["version"] else "v" + build["version"]
+        assert source.get_attribute("href") == f"https://github.com/stboee/ha-brewday/tree/{ref}"
         frame = page.frame_locator("iframe[title*='Templateeditor']")
         if stage == "active":
             frame.get_by_text("Editoren er låst", exact=False).wait_for()

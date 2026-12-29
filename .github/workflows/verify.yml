@@ -1,4 +1,4 @@
-name: P1 verification
+name: Brew Day Assistant verification
 on:
   push:
     branches: [main]
@@ -12,6 +12,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hacs:
+    name: Validate integration with HACS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+          comment: "false"
+
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -42,6 +55,13 @@ jobs:
           python -B tools/review.py
       - name: Build and check both archives
         run: python -B tools/package.py --out dist --commit "$GITHUB_SHA"
+      - name: Check release notes and license in both packages
+        run: |
+          python -B tools/release_check.py
+          for archive in dist/*.zip; do
+            unzip -p "$archive" LICENSE | cmp - LICENSE
+            unzip -p "$archive" NOTICE | cmp - NOTICE
+          done
       - name: Read fixed reference for the rollback trial
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -78,15 +98,15 @@ jobs:
             tests/p1a-result.json
           retention-days: 7
 
-  # Only the approved release push from the verified Lovelace parent.
+  # Only the approved v2026.12.29 release push from the tested editor commit.
   # Normal pushes and workflow_dispatch never publish a release.
-  publish_2026_12_16_1:
-    needs: check
+  publish_2026_12_29:
+    needs: [check, hacs]
     if: >-
       github.repository == 'stboee/ha-brewday' &&
       github.event_name == 'push' && github.run_attempt == 1 && github.ref == 'refs/heads/main' &&
-      github.event.before == 'e4f8276f9dfcb1a4f72d6ea172991b336b76fe21' &&
-      github.event.head_commit.message == 'Publiser v2026.12.16.1 – Brew Day Assistant'
+      github.event.before == 'b7b07d4ef8d0a6190e76353268fbfac7e7653ef7' &&
+      github.event.head_commit.message == 'Publiser v2026.12.29 – Brew Day Assistant'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -94,8 +114,8 @@ jobs:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      TAG: v2026.12.16.1
-      PROJECT: ha-brewday-2026.12.16.1-project.zip
+      TAG: v2026.12.29
+      PROJECT: ha-brewday-2026.12.29-project.zip
     steps:
       - name: Retrieve the tested files from this run
         env:
@@ -110,9 +130,11 @@ jobs:
             test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(jq -er --arg f "$file" '.archives[$f]' build.json)"
           done
           unzip -p "$PROJECT" CHANGELOG.md > ../changelog.md
-          sed -n 's/^## v2026\.12\.16\.1 – /v2026.12.16.1 – /p' ../changelog.md > ../title.txt
-          sed '1,/^## v2026\.12\.16\.1 – /d; /^## /,$d' ../changelog.md | sed '1{/^$/d;}' > ../notes.md
+          sed -n 's/^## v2026\.12\.29 – /v2026.12.29 – /p' ../changelog.md > ../title.txt
+          sed '1,/^## v2026\.12\.29 – /d; /^## /,$d' ../changelog.md | sed '1{/^$/d;}' > ../notes.md
           test -s ../title.txt && test -s ../notes.md
+          test "$(wc -l < ../title.txt)" -eq 1
+          test "$(unzip -p bryggedagsassistent.zip manifest.json | jq -r .version)" = "${TAG#v}"
       - name: Publish the ordinary release and compare the downloaded files
         env:
           GH_TOKEN: ${{ github.token }}

@@ -2,12 +2,30 @@
 
 ## Ikke utgitt
 
-**2026.12.29a1 · Utviklingsversjon**
+## v2026.12.29 – Samlet templateeditor og nytt lagringssted
 
-- Templateeditor erstatter Faser, Fasepunkter og Timere. Bryggedag og Teknisk beholder oppsettet. Bruk biblioteket for å åpne, kopiere, importere, eksportere og lagre JSON 1.0.
-- Aktive fasepunkter bestemmer varigheten ved lagring. Kontroller endrede tider før overskriving. Første lagring av IPL endrer fire faser og gir 9 t 45 min. Eksisterende filer og åpne sesjoner blir ikke omberegnet ved innlasting i bryggemotoren.
-- Lagring kontrollerer filversjon og tar sikkerhetskopi. Editor er låst under brygging. Lagre kladder før du lukker nettleserfanen.
-- Ta sikkerhetskopi av skjult lagring før oppgradering. Lovelace-mappen flyttes mellom brygg til `.storage/brewday/lovelace`. Se [oppgradering og retur](docs/D11.md). P1-databasen og integrasjonsdomenet er uendret.
+### Før installasjon
+
+Oppdater mellom brygg. Ta en gjenopprettbar sikkerhetskopi av HA-konfigurasjonen med hele `.storage` og behold forrige programversjon. Lagre eller eksporter kladder. Velg **2026.12.29** i HACS eller Marketplace, behold eksisterende integrasjon, start Home Assistant på nytt og last nettlesersiden på nytt. [Installasjon og retur](https://github.com/stboee/ha-brewday/blob/v2026.12.29/docs/D11.md)
+
+### Nytt
+
+- **Templateeditor** samler Faser, Fasepunkter og Timere. Bryggedag og Teknisk beholder kortoppsettet. Rediger timere med grafisk valg av hendelser, referanser og tidsforskyvning.
+- Åpne, kopier, importer og eksporter JSON 1.0. Bruk **Lagre som** for å prøve en kopi. Flytting viser ny rekkefølge og bevarer faste fase-ID-er og timerkoblinger.
+- Aktive fasepunkter bestemmer fasevarigheten. Kontroller listen over endrede tider før overskriving. Første lagring av IPL endrer fire faser og øker summen fra 9 t 20 min til 9 t 45 min.
+- Fra denne utgaven gjelder GNU AGPL versjon 3 (`AGPL-3.0-only`). Tidligere MIT-utgaver beholdes. Kildekode og lisens er tilgjengelig fra editoren og i prosjektarkivet.
+
+### Rettet
+
+En registrert kladd sperrer bryggestart. Endringer fra en eldre filversjon avvises. Editor er låst under brygging. Nettleserfanen beholder kladden ved ny innlasting. Lagre før du lukker fanen.
+
+### Data og oppgradering
+
+Lovelace-data flyttes samlet fra `.storage/bryggedagsassistent/lovelace` til `.storage/brewday/lovelace` mellom brygg. Ved åpen journal venter flyttingen til ny dag er klargjort og integrasjonen lastes på nytt. Ved to arkiver stopper oppsettet. Behold begge kopier. Domenet, entitets-ID-ene og P1-databasen beholdes. Ingen omberegning av lagrede templater ved åpning eller av pågående og historiske brygg. Biblioteket sikkerhetskopierer filer før overskriving og sletting.
+
+### Verifikasjon og begrensninger
+
+Kontrollert utprøving med testdata på Home Assistant Container 2026.12.2. [Automatiske prøver](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) dekker HACS, pakking, migrering i midlertidig HA og nettleser på mobil- og PC-bredde. Egen installasjon og praktisk prøvebrygging gjenstår. JSON 1.0 har 15 faseplasser, 15 punkter per fase og 15 timere. Excel, prosedyrer og medievedlegg inngår ikke i denne utgaven.
 
 ## v2026.12.16.1 – Brew Day Assistant med det opprinnelige dashboardet
 

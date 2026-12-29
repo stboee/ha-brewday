@@ -38,6 +38,11 @@ def inputs():
             not manifest["config_flow"] or not manifest["single_config_entry"]):
         raise ValueError("Ulik identitet eller manglende konfigurasjonsflyt")
     files = {name: (COMPONENT / name).read_bytes() for name in NAMES}
+    for name in ("LICENSE", "NOTICE"):
+        files[name] = (ROOT / name).read_bytes()
+    if (b"GNU AFFERO GENERAL PUBLIC LICENSE" not in files["LICENSE"][:150] or
+            b"SPDX-License-Identifier: AGPL-3.0-only" not in files["NOTICE"]):
+        raise ValueError("Mangler AGPLv3 eller lisensmerknader")
     if files["runtime.json"] != generate():
         raise ValueError("Datakontrakten har endret seg")
     for name, size in (("brand/icon.png", 256), ("brand/icon@2x.png", 512)):
@@ -91,7 +96,8 @@ def build(output, commit):
     project = {p.relative_to(ROOT).as_posix(): p.read_bytes() for folder in ("spec", "docs", "tools", "tests")
                for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts
                and p.suffix in {".py", ".json", ".yaml", ".sql", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
-    for name in ("LICENSE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
+    for name in ("LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
+                 "docs/screenshots/brew-day.png", "docs/screenshots/timer.png",
                  ".github/workflows/verify.yml"):
         project[name] = (ROOT / name).read_bytes()
     for name in sorted(NAMES | {"strings.json"}):
