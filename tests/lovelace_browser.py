@@ -10,8 +10,41 @@ from playwright.sync_api import sync_playwright
 BASE = "http://127.0.0.1:18123"
 DOMAIN = "bryggedagsassistent"
 OUT = Path("evidence")
-VIEWS = {"bryggedag": "Start bryggedag", "faser": "Fase 01", "fasepunkter": "Fasepunkt 01",
-         "timere": "Timerplass", "teknisk": "Systemkontroll"}
+VIEWS = {"bryggedag": "Start bryggedag", "teknisk": "Systemkontroll"}
+
+
+def check_editor(browser, auth, width, stage):
+    page = browser.new_page(viewport={"width": width, "height": 960}, locale="nb-NO")
+    page.set_default_timeout(14000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error.stack) if "/brewday-assets/" in (error.stack or "") else None)
+    page.add_init_script("localStorage.setItem('hassTokens',JSON.stringify(" + json.dumps(auth) + "));")
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(BASE + "/") else r.abort())
+    try:
+        page.goto(f"{BASE}/{DOMAIN}/templateeditor", wait_until="domcontentloaded")
+        frame = page.frame_locator("iframe[title*='Templateeditor']")
+        if stage == "active":
+            frame.get_by_text("Editoren er låst", exact=False).wait_for()
+            page.set_viewport_size({"width": 390 if width == 1440 else 1440, "height": 960})
+            frame.locator("main").wait_for(state="hidden")
+        else:
+            frame.get_by_text("9 t 45 min", exact=True).first.wait_for()
+            frame.locator('[data-a="time:02_09"]').click()
+            frame.locator('[data-a="increment:02_09"]:visible').click()
+            if width < 1021:
+                frame.locator('[data-a="closepanel"]:visible').first.click()
+            frame.get_by_text("9 t 46 min", exact=True).first.wait_for()
+            frame.locator('[data-a="undo"]').click()
+            frame.get_by_text("9 t 45 min", exact=True).first.wait_for()
+            frame.locator('[data-a="tab:timers"]').click()
+            frame.locator('[data-a="foldTimer:timer_03"]').click()
+            frame.locator(".previewSlot").get_by_text("Bitterhumle", exact=False).first.wait_for()
+        assert not errors, errors
+        print("Editor", stage, width, "OK", flush=True)
+    finally:
+        page.screenshot(path=OUT / f"{stage}-editor-{width}.png", animations="disabled")
+        page.close()
+
 
 
 def capture(browser, auth, route, view, marker, width, stage):
@@ -83,6 +116,8 @@ def main():
                     print("HA Lovelace", stage, view, width, "identical PNG" if match else "different PNG", flush=True)
                     if not match:
                         differences.append((stage, view, width))
+                for width in (1440, 390):
+                    check_editor(browser, auth, width, stage)
                 signal.with_suffix(".done").touch()
             browser.close()
             if proc.wait(timeout=60):

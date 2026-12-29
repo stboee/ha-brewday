@@ -6,6 +6,7 @@ import json
 from .archive import Archive, EMPTY, NONE, REPORT, files
 from .contracts import Fault, ROOT, VERSION, encode
 from .editor import Editor
+from .template_library import prepared
 from .timeline import NEXT, PREVIOUS, Timeline
 
 COMMANDS = dict(start="START", pause="PAUSE", fortsett="RESUME", tilbake="PREVIOUS",
@@ -134,6 +135,7 @@ class Brew:
         else:
             need(isinstance(value, str) and len(value) <= config["max_length"], "Ugyldig tekstlengde")
         if key == "template":
+            need(not self.editor or not self.editor.dirty, "Lagre eller forkast endringene før templatebytte")
             self.load(value)
             self.scan(now)
         elif key == "historisk_sesjon":
@@ -158,7 +160,8 @@ class Brew:
         self.scan(now)
         a.verify(self.name, self.digest)
         need(a.ready, "Bryggestart er sperret av systemkontrollen")
-        # START in 2026.11.07-1 restores the saved template, even if an unsaved draft exists.
+        need(not self.editor.dirty, "Lagre eller forkast ulagrede endringer før start")
+        # Always start from the validated, saved revision, including older unedited templates.
         self.load(self.name)
         sid = a.stamp(now) + "-" + self.name[:-5]
         if (a.sessions / (sid + ".json")).exists():
@@ -178,8 +181,9 @@ class Brew:
             a.catalog()
         elif key == "lagre_template":
             need(not self.session and self.editor, "Velg en template mellom brygg")
-            self.digest, self.saved = a.save(self.name, self.digest, self.editor.plan, now)
-            self.editor.dirty = False
+            plan = prepared(a.contracts, self.editor.plan)
+            self.digest, self.saved = a.save(self.name, self.digest, plan, now)
+            self.load(self.name)
         elif key == "forkast_templateendringer":
             self.load(self.name)
         elif key == "behold_siste_100_rapporter":

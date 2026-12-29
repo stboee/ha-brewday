@@ -4,9 +4,15 @@
 
 [**v2026.12.16.1**](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16.1) · [Changelog](CHANGELOG.md) · [Verification on GitHub](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) · [Installation and rollback in Norwegian](docs/D11.md)
 
-Brew Day Assistant brings the [original Norwegian dashboard](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) into Home Assistant. Its [five Lovelace views](custom_components/bryggedagsassistent/dashboard.yaml) cover the brew day, phases, individual steps, timers and diagnostics. The integration supplies its own entities, recipe editor, timers, JSON session log and HTML reports. It runs locally without a separate Node-RED installation.
+Brew Day Assistant brings the [original Norwegian dashboard](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) into Home Assistant. In v2026.12.16.1 its five Lovelace views cover the brew day, phases, individual steps, timers and diagnostics. The integration supplies its own entities, recipe editor, timers, JSON session log and HTML reports. It runs locally without a separate Node-RED installation.
 
-## Installation and updates
+## Template editor on the development branch
+
+The unreleased [dashboard](custom_components/bryggedagsassistent/dashboard.yaml) has three views. **Templateeditor** brings phases, steps and timers together. **Bryggedag** and **Teknisk** keep their layout. Save or discard edits before starting a brew. The browser keeps the draft for the current tab. Save to Home Assistant before closing it.
+
+Active steps set each phase's duration. Review the calculated times and use **Lagre som** to try a copy. The included IPL template changes from 9 h 20 min to 9 h 45 min on first save. Opening an existing file leaves it unchanged. The development build moves the Lovelace directory to `.storage/brewday/lovelace/` between brews. Read the [upgrade and rollback notes](docs/D11.md) before testing.
+
+## Installation and updates for v2026.12.16.1
 
 This regular release is for controlled trials with test data. Keep your existing brewing system available. Between brews, back up your configuration including hidden storage. For Home Assistant Container 2026.12.2, add `https://github.com/stboee/ha-brewday` as a custom integration repository in Marketplace or HACS. Select **2026.12.16.1** and restart Home Assistant. The integration asset is `bryggedagsassistent.zip`.
 

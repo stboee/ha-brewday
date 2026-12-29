@@ -1,4 +1,4 @@
-"""Serve the original YAML through HA Lovelace, substituting only live bindings."""
+"""Native Lovelace operator views and the combined template editor."""
 import asyncio
 from datetime import timedelta
 import re
@@ -15,6 +15,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .archive import REPORT, atomic
 from .brew import Brew
+from . import editor_api
 from .contracts import DOMAIN, ROOT, SIDEBAR_ICON, sidebar_title
 
 PLATFORMS = ("button", "number", "select", "sensor", "text")
@@ -29,7 +30,7 @@ def now():
 def bind(root, spec, mapping):
     raw = (ROOT / "dashboard.yaml").read_text(encoding="utf-8")
     expected = {(conf["platform"], key) for key, conf in spec.items()}
-    if set(BINDING.findall(raw)) != expected or set(mapping) != expected:
+    if not set(BINDING.findall(raw)) <= expected or set(mapping) != expected:
         raise HomeAssistantError("Dashboardet mangler en eller flere aktive entiteter")
     data = BINDING.sub(lambda match: mapping[match.groups()], raw)
     atomic(root / "dashboard.yaml", data.encode("utf-8"))
@@ -66,6 +67,7 @@ class Controller:
         self.lock = asyncio.Lock()
         self.closed = False
         self.links = {}
+        self.drafts = set()
         self.snapshot = self.signed((brew.values, brew.attrs, brew.options))
 
     def signed(self, snapshot):
@@ -81,6 +83,15 @@ class Controller:
                 reports[kind + "_latest_url"] = url
         return values, dict(attrs, rapportarkiv=reports), options
 
+    def publish(self):
+        values, attrs, options = self.snapshot
+        active = attrs["aktiv_template"]
+        state = dict(active, dirty=bool(active["dirty"] or self.drafts))
+        snapshot = values, dict(attrs, aktiv_template=state), options
+        for entity in self.entities.values():
+            if entity.update_snapshot(snapshot):
+                entity.async_write_ha_state()
+
     async def tick(self, _):
         if not self.lock.locked() and (self.brew.active or any(now() >= v[1] for v in self.links.values())):
             await self.apply()
@@ -89,11 +100,11 @@ class Controller:
         async with self.lock:
             if self.closed:
                 raise HomeAssistantError("Bryggedag er stengt")
+            if key == "start" and self.drafts:
+                raise HomeAssistantError("Lagre eller forkast ulagrede endringer i Templateeditor før start.")
             result = await self.hass.async_add_executor_job(self.brew.run, now(), key, value)
             self.snapshot = self.signed(result)
-            for entity in self.entities.values():
-                if entity.update_snapshot(self.snapshot):
-                    entity.async_write_ha_state()
+            self.publish()
 
 
 async def setup(hass, entry, root):
@@ -112,9 +123,10 @@ async def setup(hass, entry, root):
         await hass.async_add_executor_job(bind, root, brew.spec, mapping)
         config = dict(title=sidebar_title(hass.config.language), icon=SIDEBAR_ICON,
                       mode="yaml", show_in_sidebar=True,
-                      require_admin=True, filename=f".storage/{DOMAIN}/lovelace/dashboard.yaml")
+                      require_admin=True, filename=f".storage/{root.parent.name}/lovelace/dashboard.yaml")
         panel = LovelaceYAML(hass, DOMAIN, config)
         await panel.async_load(True)
+        await editor_api.register(hass, state)
         dashboards[DOMAIN] = panel
         frontend.async_register_built_in_panel(hass, "lovelace", frontend_url_path=DOMAIN,
             sidebar_title=config["title"], sidebar_icon=config["icon"], require_admin=True, config={"mode": "yaml"})
@@ -136,6 +148,7 @@ async def unload(hass, entry):
             controller.closed = False
             return False
         controller.cancel()
+        editor_api.unregister(hass)
         hass.data[LOVELACE_DATA].dashboards.pop(DOMAIN, None)
         frontend.async_remove_panel(hass, DOMAIN)
         state.pop("controller")

@@ -63,6 +63,42 @@ class Request(dict):
 
 
 class Adapter(unittest.IsolatedAsyncioTestCase):
+    async def test_editor_connections(self):
+        with fake_ha() as (components, commands):
+            sys.modules["homeassistant.core"] = SimpleNamespace(callback=lambda fn: fn)
+            sys.modules["bryggedagsassistent.dashboard"] = SimpleNamespace(now=lambda: 1)
+            components.frontend.add_extra_js_url = Mock()
+            components.frontend.remove_extra_js_url = Mock()
+            api = importlib.import_module("bryggedagsassistent.editor_api")
+            controller = Mock(closed=False, drafts=set(), lock=asyncio.Lock())
+            state = {"controller": controller}
+            hass = SimpleNamespace(data={DOMAIN: state}, http=SimpleNamespace(async_register_static_paths=AsyncMock()))
+            await api.register(hass, state)
+            api.unregister(hass)
+            await api.register(hass, state)
+            hass.http.async_register_static_paths.assert_awaited_once()
+            handle = commands[DOMAIN + "/editor"]
+            first, second = Connection(), Connection()
+
+            async def mark(connection, mid, dirty, version=VERSION):
+                await handle(hass, connection, dict(id=mid, version=version, op="draft", payload={"dirty": dirty}))
+
+            await mark(first, 1, True, "old")
+            first.send_error.assert_called_once()
+            self.assertFalse(controller.drafts)
+            await mark(first, 2, True)
+            await mark(first, 3, True)
+            await mark(second, 1, True)
+            self.assertEqual(len(controller.drafts), 2)
+            await mark(first, 4, False)
+            self.assertEqual(len(controller.drafts), 1)
+            self.assertFalse(first.subscriptions)
+            # HA runs each remaining subscription callback on disconnect.
+            for close in second.subscriptions.values():
+                close()
+            self.assertFalse(controller.drafts)
+            self.assertEqual(controller.publish.call_count, 4)
+
     async def test_config_flow(self):
         class Flow:
             def __init_subclass__(cls, *, domain):

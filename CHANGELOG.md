@@ -2,6 +2,13 @@
 
 ## Ikke utgitt
 
+**2026.12.29a1 · Utviklingsversjon**
+
+- Templateeditor erstatter Faser, Fasepunkter og Timere. Bryggedag og Teknisk beholder oppsettet. Bruk biblioteket for å åpne, kopiere, importere, eksportere og lagre JSON 1.0.
+- Aktive fasepunkter bestemmer varigheten ved lagring. Kontroller endrede tider før overskriving. Første lagring av IPL endrer fire faser og gir 9 t 45 min. Eksisterende filer og åpne sesjoner blir ikke omberegnet ved innlasting i bryggemotoren.
+- Lagring kontrollerer filversjon og tar sikkerhetskopi. Editor er låst under brygging. Lagre kladder før du lukker nettleserfanen.
+- Ta sikkerhetskopi av skjult lagring før oppgradering. Lovelace-mappen flyttes mellom brygg til `.storage/brewday/lovelace`. Se [oppgradering og retur](docs/D11.md). P1-databasen og integrasjonsdomenet er uendret.
+
 ## v2026.12.16.1 – Brew Day Assistant med det opprinnelige dashboardet
 
 ### Før installasjon

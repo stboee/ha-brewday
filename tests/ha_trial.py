@@ -159,13 +159,30 @@ async def original(hass, entry, owner, other, session):
     print("OK: migrated default name and switched from closed P1 to Lovelace")
     dashboard = hass.data[LOVELACE_DATA].dashboards[DOMAIN]
     config = await dashboard.async_load(True)
-    assert [view["title"] for view in config["views"]] == ["Bryggedag", "Faser", "Fasepunkter", "Timere", "Teknisk"]
+    assert [view["title"] for view in config["views"]] == ["Bryggedag", "Templateeditor", "Teknisk"]
     assert hass.data[frontend.DATA_PANELS][DOMAIN].require_admin
     raw = json.dumps(config, ensure_ascii=False)
     ids = set(re.findall(r"\w+\." + DOMAIN + r"_\w+", raw))
     missing = [uid for uid in ids if hass.states.get(uid) is None]
-    assert len(ids) == 230 and not missing and ".brygging_" not in raw, (len(ids), missing)
-    print("OK: original YAML loaded, 5 tabs, 230 actual entities")
+    assert len(ids) == 34 and not missing and ".brygging_" not in raw, (len(ids), missing)
+    assert len(hass.data[DOMAIN]["controller"].entities) == 230
+    print("OK: 3 tabs, 34 dashboard references, 230 compatible entities")
+
+    async def editor(socket, mid, op, payload, fail=None):
+        from importlib import import_module
+        current = import_module("custom_components." + DOMAIN + ".contracts").VERSION
+        await socket.send_json(dict(id=mid, type=DOMAIN + "/editor", op=op, payload=payload, version=current))
+        async with asyncio.timeout(12):
+            while True:
+                reply = await socket.receive_json()
+                if reply.get("id") == mid and reply["type"] == "result":
+                    break
+        if fail:
+            assert not reply["success"] and reply["error"]["code"] == fail, reply
+            return
+        assert reply["success"], reply
+        return reply["result"]
+
     def state(key):
         return hass.states.get("sensor." + DOMAIN + "_" + key)
 
@@ -184,6 +201,7 @@ async def original(hass, entry, owner, other, session):
     sample = "referansetemplate-2026-09-26-IPL-schema-1.0.json"
     guest = await connect(session, other)
     await call(guest, 1, "select", "template", sample, denied=True)
+    await editor(guest, 2, "list", {}, "unauthorized")
     assert state("aktiv_template").state == "Ingen valgt"
     await guest.close()
     ws = await connect(session, owner)
@@ -222,11 +240,28 @@ async def original(hass, entry, owner, other, session):
                     await asyncio.sleep(.25)
 
         await compare("edit")
+    async with await connect(session, owner) as author:
+        opened = await editor(author, 1, "open", {"file": sample})
+        testfile = "editor-integration-test.json"
+        request = dict(file=testfile, plan=opened["plan"])
+        created = await editor(author, 2, "create", request)
+        assert created["plan"]["phases"][1]["duration_min"] == 20
+        request["rev"] = created["rev"]
+        request["plan"]["note"] = "Ny kopi"
+        written = await editor(author, 3, "save", request)
+        await editor(author, 4, "save", request, "invalid")
+        await editor(author, 5, "delete", dict(file=testfile, rev=written["rev"]))
+        await editor(author, 6, "draft", {"dirty": True})
+        await call(author, 7, "button", "start", denied=True)
+        assert state("status").state == "idle"
+        await editor(author, 8, "draft", {"dirty": False})
     await call(ws, 2, "number", "fase_01_varighet_min", 42)
     assert state("aktiv_template").attributes["dirty"]
     await call(ws, 3, "button", "forkast_templateendringer")
     await call(ws, 4, "button", "start")
     assert state("aktiv_fase").attributes["planned_duration_min"] == 150, state("kommandoresultat")
+    async with await connect(session, owner) as author:
+        await editor(author, 1, "create", request, "invalid")
     await call(ws, 5, "button", "neste_fase")
     assert state("aktiv_fase").state == "Innmesk", state("kommandoresultat")
     await call(ws, 6, "text", "fasepunktkommentar", "Måling 76,5")

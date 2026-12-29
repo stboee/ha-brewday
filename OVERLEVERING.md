@@ -1,12 +1,18 @@
 # Brew Day Assistant – overlevering til ny chat
 
-**Sist gjennomgått 16.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
+**Sist gjennomgått 29.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
 
 ## Lim dette inn i en ny chat
 
 > Les https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md og følg leserekkefølgen der. Kontroller gjeldende main. Oppsummer hvor vi står, hva som er besluttet, hva som fortsatt er forslag, og hva vi bør gjøre først. Forklar omstartseksemplet. Si fra om kilder du ikke fikk lest. Vent med endringer til jeg ber deg starte.
 
 ## Hvor står vi?
+
+**29.12.2026 · Steg 2, utvikling på main.** Eieren har godkjent ny samlet [Templateeditor](custom_components/bryggedagsassistent/template-editor.js) i stedet for de tre redigeringsfanene. Bryggedag og Teknisk beholder kortoppsettet. [Beslutning om varighet og kladd](docs/D01.md) går foran eldre krav om fem faner. [Lagring og retur](docs/D11.md) beskriver flytting av Lovelace-arkivet til `.storage/brewday/lovelace`. JSON 1.0 og integrasjonsdomenet beholdes.
+
+**Neste kontroll** · Se [D13](docs/D13.md) og Actions for riktig commit. Prøv en kopi av IPL, flytt en fase, kontroller timerreferansene, lagre og velg kopien på Bryggedag. Eieren har meldt at installert utgave fungerer. Editorutgaven er ikke publisert. Før neste ordinære utgave gjenstår blant annet lisensendringen til AGPLv3 og et representativt skjermbilde fra aktiv bryggedag til README. SQLite og medieutvidelser er utsatt.
+
+### Status før editorbeslutningen
 
 **16.12.2026 · Ny eierbeslutning.** Flytt [Bryggeassistent 2026.11.07-1](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) til én HA-integrasjon. Bevar utseende og funksjon i alle fem faner. Sammenlign med faktisk leveranse ved avvik i kravtekst. SQLite, medier, nye dialoger, endret profil og nye arbeidsmåter må vente når de påvirker dette målet. Se [D01](docs/D01.md) og [prøvene i D13](docs/D13.md).
 

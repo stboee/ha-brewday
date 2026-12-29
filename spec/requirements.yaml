@@ -533,17 +533,18 @@ krav:
   - id: U06
     modul: Panel
     trinn: 4
-    krav: Stor editor viser en rad per fase med redigering, utvidbare punkt, timerankre, hjelpetekster, summer, egenskaper
-      og valideringsfeil.
+    krav: Én templateeditor erstatter de tre redigeringsfanene og viser faserekkefølge, fasepunkter, timerankre,
+      hjelpetekster, summer og valideringsfeil. Varighet beregnes alltid fra aktive fasepunkter og vises skrivebeskyttet.
     kontrakter:
       - Bibliotek
       - Template
     test:
       id: V-U06
       metode: automatisk + målmiljø
-      handling: 'På 1440 px: flytt fase med tastatur og peker, dupliser punkt, rediger tidsanker og angre før lagring.'
-      aksept: ID-er, bindingsendringer, rekkefølge, total tid og feil vises fortløpende. Ingen lagring ved feltbytte.
-        Ingen krav om full mobilredigering.
+      handling: Flytt fase med tastatur og peker, dupliser punkt, rediger tidsanker og angre. Lagre en kopi av IPL.
+        Prøv samtidig lagring fra en eldre kopi og redigering under brygging.
+      aksept: Vis rekkefølge, behold fase-ID og koblinger. Vis beregnede tider og feil fortløpende. Ingen lagring ved
+        feltbytte. Uendret IPL gir 585 minutter ved lagring. Avvis utdaterte versjoner og redigering under brygging.
     implementasjon: null
     bevis: []
   - id: U07

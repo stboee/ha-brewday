@@ -32,7 +32,8 @@ def validate(contracts, raw):
     data = json.loads(raw)
     if not any(p["enabled"] for p in data["phases"]):
         raise ValueError("Minst én fase må være aktiv")
-    warnings = [c["message"] for c in converted["changes"] if c["source"] == c["target"]]
+    warnings = [c["message"] for c in converted["changes"] if c["source"] == c["target"]
+                and c["source"] not in ("schema_version",) and c["message"] != "Fase-ID"]
     return data, warnings
 
 

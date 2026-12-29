@@ -42,15 +42,22 @@ class Original(unittest.TestCase):
 
     def test_original_dashboard(self):
         raw = (ROOT / "dashboard.yaml").read_bytes()
-        self.assertEqual(sha256(raw).hexdigest(), "0929a2eeaa6063e6bc5aa3cf1a5630ad9087a673c61f7513a860e4fb20bcc69e")
+        # Preserve the original live views byte for byte except the former discard notice.
+        operator = raw.decode().split("- title: Templateeditor\n")[0].replace(
+            "Start bruker den **lagrede** versjonen av valgt template. Lagre eller forkast ulagrede endringer i Templateeditor før start.",
+            "Start bruker alltid den **lagrede** versjonen av valgt template og forkaster ulagrede editorendringer.")
+        self.assertEqual(sha256(operator.encode()).hexdigest(), "a064b7ae5fb025e4bc080c4233043e040afb260c739dc63cf247f589c2f86d9a")
+        self.assertEqual(sha256(raw.split(b"- title: Teknisk\n")[1]).hexdigest(), "ec71a3fad292e637831ea8801a9cf006db4b5a9fd84ad94b24068a68a5b6d67d")
         self.assertEqual((ROOT / SAMPLE).read_bytes(), IPL)
         views = yaml.safe_load(raw)["views"]
-        self.assertEqual([v["title"] for v in views], ["Bryggedag", "Faser", "Fasepunkter", "Timere", "Teknisk"])
+        self.assertEqual([v["title"] for v in views], ["Bryggedag", "Templateeditor", "Teknisk"])
         self.assertEqual([c["title"] for c in views[0]["cards"] if c.get("title") in
                           ["Tidslinje", "Fasepunkter", "Tidsstyring"]], ["Tidslinje", "Fasepunkter", "Tidsstyring"])
         expected = set(re.findall(r"(\w+)\.brygging_(\w+)", raw.decode()))
-        self.assertEqual(len(expected), 230)
-        self.assertEqual(expected, {(d["platform"], k) for k, d in self.b.spec.items()})
+        self.assertEqual(views[1]["cards"][0]["type"], "custom:brewday-template-editor")
+        self.assertEqual(len(expected), 34)
+        self.assertEqual(len(self.b.spec), 230)  # Preserve existing HA entity IDs.
+        self.assertLessEqual(expected, {(d["platform"], k) for k, d in self.b.spec.items()})
         self.assertEqual(set(COMMANDS), {k for k, d in self.b.spec.items() if d["platform"] == "button"})
 
     def test_ipl_original_sensors(self):
@@ -86,7 +93,7 @@ class Original(unittest.TestCase):
         self.reload()
         self.act("template", SAMPLE)
         self.assertEqual(self.b.values["punkt_01_navn"], "Nytt navn")
-        self.assertEqual(self.b.values["fase_01_varighet_min"], 42)
+        self.assertEqual(self.b.values["fase_01_varighet_min"], 150)  # derived on save
         self.act("rediger_timer", self.b.options["rediger_timer"][1])
         self.assertEqual(self.b.values["timer_start_offset_min"], 13)
         for idx in range(15):
@@ -104,6 +111,8 @@ class Original(unittest.TestCase):
     def test_saved_and_external_changes(self):
         self.act("template", SAMPLE)
         self.act("fase_01_varighet_min", 42)
+        self.act("start", expect="Sperret")
+        self.act("forkast_templateendringer")
         self.act("start")
         self.assertEqual(self.b.attrs["aktiv_fase"]["planned_duration_min"], 150)
         self.act("fase_01_varighet_min", 24, "Sperret")
