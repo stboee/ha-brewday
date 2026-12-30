@@ -46,11 +46,10 @@ jobs:
           version: "3.1.11.1"
       - name: Test dependencies
         run: python -m pip install -r tools/requirements.txt playwright==1.56.0
-      - name: Template, timeline, journal, reports and archive
+      - name: User requirements, product and design tests, archive
         run: python -B tools/trial.py
       - name: Contracts, design and documentation
         run: |
-          python -B -m unittest discover -s tools
           python -B tools/design.py
           python -B tools/review.py
       - name: Build and check both archives
@@ -94,6 +93,7 @@ jobs:
           name: brewday-evidence-${{ github.sha }}
           path: |
             evidence/*.png
+            evidence/krav.json
             tests/archive-result.json
           retention-days: 7
 

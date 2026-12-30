@@ -95,14 +95,17 @@ def build(output, commit):
     meta = json.loads(files["manifest.json"])
     project = {p.relative_to(ROOT).as_posix(): p.read_bytes() for folder in ("spec", "docs", "tools", "tests")
                for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts
-               and p.suffix in {".py", ".json", ".yaml", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
+               and p.suffix in {".py", ".json", ".jsonl", ".yaml", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
     for name in ("LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
                  "docs/screenshots/brew-day.png", "docs/screenshots/timer.png",
                  ".github/workflows/verify.yml"):
         project[name] = (ROOT / name).read_bytes()
     for name in sorted(NAMES | {"strings.json"}):
         project[f"custom_components/{DOMAIN}/{name}"] = (COMPONENT / name).read_bytes()
-    for name in ("docs/README.md", "docs/D11.md", "docs/D13.md", "docs/plan-og-kontroller.html"):
+    for name in ("docs/README.md", "docs/D01.md", "docs/D02.md", "docs/D11.md", "docs/D13.md",
+                 "docs/D18.md", "docs/plan-og-kontroller.html", "docs/provematrise.md", "docs/revisjon.md",
+                 "docs/kilder/README.md", "spec/akseptanse.yaml", "spec/kravlogg.jsonl", "spec/kilder.json",
+                 *json.loads((ROOT / "spec/kilder.json").read_bytes())):
         if name not in project:
             raise ValueError("Mangler " + name)
     docs = archive(project)

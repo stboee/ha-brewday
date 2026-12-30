@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-import yaml
+from traceability import matrix, register, review
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,15 +26,19 @@ RUNTIME = {
 }
 
 
-def catalog():
-    src = yaml.safe_load((SPEC / "crosswalk.yaml").read_bytes())
+def catalog(src, links):
+    direct = {}
+    for item in links:
+        for key in item["kilder"]:
+            direct.setdefault(key, []).append(item["id"])
     rows = src["rader"]
     if len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Duplisert krav-ID")
     body = ["# Kilderegister · opprinnelige krav", "",
-            "Bruk [D02](D02.md) for gjeldende brukerkrav. Hver ID åpner original ordlyd, "
-            "begrunnelse og kontroll. Henvisningen i siste kolonne gjelder temaet i dagens "
-            "løsning. Den er ingen godkjenning av kravet. Historiske verktøy, faner og "
+            "Se [D02](D02.md), [prøvematrise](provematrise.md) og [lokale originaler](kilder/README.md). Hver ID åpner original ordlyd, "
+            "begrunnelse og kontroll på GitHub. B-numre uten prefiks er valgte kilder for brukerkrav. "
+            "Tema betyr kun en bred faglig henvisning til dagens "
+            "løsning. En henvisning innebærer ingen godkjenning. Historiske verktøy, faner og "
             "entitetsnavn er beskrevet med opprinnelig navn.", "",
             "Sammenligningsgrunnlag fra eieren er RC1 og RC3.3.2. Begge har de samme 104 "
             "HA-ID-ene. RC1 har 174 motor-ID-er, RC3.3.2 har 184. Alle er representert i "
@@ -45,21 +49,31 @@ def catalog():
         if len(part) != [20, 184, 104, 34][doc]:
             raise ValueError(f"Endret kildeomfang KRAV-0{doc}")
         url = f"https://github.com/{src['repo']}/blob/{src['commit']}/{src['docs'][doc]}"
-        body += [f"## KRAV-0{doc} · {title} · {len(part)}", "",
+        body += [f"## KRAV-0{doc} · {title} · {len(part)}", "", f"[Les originalen lokalt](kilder/KRAV-0{doc}.md)", "",
                  "| Kilde | Opprinnelig krav | Les videre |", "|---|---|---|"]
         for r in part:
             code = r["id"]
             ref = {0:"D13", 3:"D11"}.get(doc)
             if ref is None:
-                ref = (GROUPS if doc == 2 else RUNTIME)[code.split("-")[1]]
+                ref = "Tema " + (GROUPS if doc == 2 else RUNTIME)[code.split("-")[1]]
+            if code in direct:
+                ref = ", ".join(direct[code])
             text = r["title"].replace("|", "\\|").replace("\n", " ")
             body.append(f"| [{code}]({url}#L{r['line']}) | {text} | [{ref}]({ref if ref.startswith('D') else 'D02'}.md) |")
         body.append("")
     return "\n".join(body)
 
 
-def check():
-    for p in [ROOT / "README.md", ROOT / "OVERLEVERING.md", ROOT / "CHANGELOG.md", *DOC.glob("*.md")]:
+def check(write=False, record=(), reason=""):
+    src, rows, marks = register()
+    generated = {"revisjon.md": catalog(src, rows), "provematrise.md": matrix(rows)}
+    if write:
+        for name, content in generated.items():
+            (DOC / name).write_text(content, encoding="utf8")
+    for name, content in generated.items():
+        if (DOC / name).read_text("utf8") != content:
+            raise ValueError(f"{name} er utdatert. Kjør python -B tools/design.py --write")
+    for p in [ROOT / "README.md", ROOT / "OVERLEVERING.md", ROOT / "CHANGELOG.md", *DOC.glob("*.md"), DOC / "kilder/README.md"]:
         for target in re.findall(r"\]\(([^)]+)\)", p.read_text("utf8")):
             if target.startswith(("https://", "#")):
                 continue
@@ -68,17 +82,14 @@ def check():
                 raise ValueError(f"{p.name}: {target}")
     for name in ("contracts.schema.json", "edition2.schema.json"):
         Draft202012Validator.check_schema(json.loads((SPEC / name).read_bytes()))
-    actual = set(re.findall(r"^(?:\| |\*\*)(B\d\d) ·", (DOC / "D02.md").read_text(), re.M))
-    if actual != {f"B{i:02}" for i in range(1, 22)}:
-        raise ValueError("Kontroller brukerkrav og prøver i D02")
-    if (DOC / "revisjon.md").read_text() != catalog():
-        raise ValueError("Oppdater kilderegisteret med tools/design.py --write")
+    review(marks, record, reason)
+    print(f"{len(rows)} brukerkrav og {len(src['rader'])} kilder. Formater, prøvekoblinger og dokumenter kontrollert.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
-    if parser.parse_args().write:
-        (DOC / "revisjon.md").write_text(catalog(), encoding="utf8")
-    check()
-    print("21 brukerkrav med eksempler, 342 kilder, filformater og lenker kontrollert")
+    parser.add_argument("--record", nargs="+", default=[])
+    parser.add_argument("--reason", default="")
+    args = parser.parse_args()
+    check(args.write, args.record, args.reason)

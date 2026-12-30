@@ -1,5 +1,6 @@
 """Render an offline review of the plan and control tables. No remote scripts or assets."""
 import argparse
+import os
 from html import escape
 from pathlib import Path
 import re
@@ -9,7 +10,8 @@ from design import ROOT, DOC, check
 
 TARGET = DOC / "plan-og-kontroller.html"
 PARTS = {"docs/D02.md":"Brukerkrav", "docs/D01.md":"Beslutninger", "docs/D18.md":"Utgave 2",
-         "docs/D13.md":"Prøver", "docs/D11.md":"Installasjon", "OVERLEVERING.md":"Overlevering"}
+         "docs/D13.md":"Prøver", "docs/D11.md":"Installasjon", "docs/provematrise.md":"Prøvematrise",
+         "docs/kilder/README.md":"Kildearkiv", "OVERLEVERING.md":"Overlevering"}
 STYLE = """
 :root{color-scheme:light dark;--page:#f7f6f1;--ink:#192f36;--paper:white;--accent:#08675c;--rule:#cedad6}
 @media(prefers-color-scheme:dark){:root{--page:#112428;--ink:#e9f2ef;--paper:#182f35;--accent:#86dfc6;--rule:#486169}}
@@ -45,7 +47,7 @@ def generate():
             if target.startswith(("https://", "#")):
                 return match[0]
             file = ((ROOT / path).parent / target).resolve().relative_to(ROOT).as_posix()
-            url = "#" + numbers[file] if file in numbers else "https://github.com/stboee/ha-brewday/blob/main/" + file
+            url = "#" + numbers[file] if file in numbers else os.path.relpath(ROOT / file, DOC).replace(os.sep, "/")
             return 'href="' + escape(url, quote=True) + '"'
 
         html = subprocess.run(["pandoc", "--from=gfm", "--to=html5", "--wrap=none", "--id-prefix=" + ident + "-",

@@ -24,10 +24,12 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <a href="#part2">Utgave 2</a>
 <a href="#part3">Prøver</a>
 <a href="#part4">Installasjon</a>
-<a href="#part5">Overlevering</a>
+<a href="#part5">Prøvematrise</a>
+<a href="#part6">Kildearkiv</a>
+<a href="#part7">Overlevering</a>
 </nav><main><p>BREW DAY ASSISTANT · 30.12.2026 · Brukerkrav og prøver</p>
 <section id="part0"><h1 id="part0-d02--brukerkrav-fra-valg-av-template-til-ferdig-rapport">D02 · Brukerkrav fra valg av template til ferdig rapport</h1>
-<p><strong>30.12.2026 · Arbeidsgrunnlag for utgave 2.</strong> Start her når en skjerm eller arbeidsflyt skal endres. Se <a href="#part1">beslutninger</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">alle opprinnelige krav</a> og <a href="#part3">prøver</a>. Kravene angir hva operatøren skal kunne gjøre. Et grønt bygg alene dokumenterer ikke at det er oppfylt.</p>
+<p><strong>30.12.2026 · Arbeidsgrunnlag for utgave 2.</strong> Start her når en skjerm eller arbeidsflyt skal endres. Se <a href="#part1">beslutninger</a>, <a href="revisjon.md">alle opprinnelige krav</a> og <a href="#part5">prøvematrise</a>. Kravene angir hva operatøren skal kunne gjøre. Et grønt bygg alene dokumenterer ikke at det er oppfylt.</p>
 <h2 id="part0-før-brygging">Før brygging</h2>
 <div class="grid"><table>
 <thead>
@@ -219,7 +221,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>B07, B18–B19 og ny visning og gjenoppretting i B20–B21 skal prøves som prototyper før innføring. Tidligere faner for enkeltredigering er erstattet av samlet editor. Kravene til informasjon og betjening følger med. Ved endringer skal krav-ID, begrunnelse og konkret kontroll følge samme revisjon.</p>
 </section>
 <section id="part1"><h1 id="part1-d01--beslutninger-og-avvik">D01 · Beslutninger og avvik</h1>
-<p>30.12.2026 · <a href="#part0">Brukerkrav</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a></p>
+<p>30.12.2026 · <a href="#part0">Brukerkrav</a> · <a href="README.md">Dokumentkart</a></p>
 <h2 id="part1-besluttet">Besluttet</h2>
 <ul>
 <li>Flytt den opprinnelige brukeropplevelsen til én lokal HA-integrasjon. Norsk grensesnitt, Brew Day Assistant, valgt grønt humlesymbol, HACS, ordinære datobaserte utgaver og endringslogg. Lisensen er AGPL-3.0-only fra v2026.12.29.</li>
@@ -228,10 +230,12 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li>Filer og mapper er varig lagringsvalg. <a href="#part2">D18</a> beskriver ny struktur. Ingen migrering, lesing av gammelt sesjonsarkiv eller oppgradering midt i brygging. Gamle data blir liggende. Tidligere P1-panel er tatt ut av utviklingskoden.</li>
 <li>Prosedyrer og vedlegg på faser og punkter, samt visning under brygging, prioriteres før Excel. Tilbakeføring og forståelige feil skal være mulig. Ingen felles mediekatalog.</li>
 </ul>
+<h2 id="part1-vurdert-prototype">Vurdert prototype</h2>
+<p>Den 30.12.2026 vurderte eieren andre prototype av utgave 2 som et godt visuelt grunnlag. Før videre utvikling skal dokumentasjon og etterprøvbarhet sikres. Bevar B01–B21 med konkrete eksempler, og skill automatisk delprøve fra en operatørs godkjenning i HA. Ingen utgivelse eller produktaksept følger av vurderingen.</p>
 <h2 id="part1-under-utprøving">Under utprøving</h2>
 <p>Plasser ordinære felt og prosedyre under valgt rad i editoren. Slå sammen områder og kontroller i Systemkontroll. Prøv versjon 2.0 med samme grunnfelter som 1.0, en valgfri prosedyre på hvert nivå og en maskingenerert filliste med kontrollsummer. Hold tidsinformasjonen i Tidslinje til eventuell flytting er vurdert. Ingen av disse skjermforslagene er ferdig implementert i HA.</p>
 <h2 id="part1-hvordan-bruke-eldre-krav">Hvordan bruke eldre krav</h2>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">RC3.3.2 og RC1</a> viser hvorfor informasjonen er der. Ved motstrid går senere eierbeslutninger foran. Deretter kontrolleres den <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">låste leveransen</a>. En demo, en gruppert kravtekst eller en bestått test erstatter aldri dette grunnlaget.</p>
+<p><a href="revisjon.md">RC3.3.2 og RC1</a> viser hvorfor informasjonen er der. Ved motstrid går senere eierbeslutninger foran. Deretter kontrolleres den <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">låste leveransen</a>. En demo, en gruppert kravtekst eller en bestått test erstatter aldri dette grunnlaget.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -267,11 +271,11 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <h2 id="part1-historikk">Historikk</h2>
-<p><a href="https://github.com/stboee/ha-brewday/tree/f88768346b3ec4f7c686504d4a7ea47d39836830/docs">Forrige dokumenttre, prøver og design</a> er bevart med full revisjonshistorikk. <a href="https://github.com/stboee/ha-brewday/blob/main/spec/requirements.yaml">Tidligere forslag og prøveideer</a> er bakgrunn. Tekniske forsøk i den gamle P1-linjen er frakoblet gjeldende godkjenning.</p>
+<p><a href="https://github.com/stboee/ha-brewday/tree/f88768346b3ec4f7c686504d4a7ea47d39836830/docs">Forrige dokumenttre, prøver og design</a> er bevart med full revisjonshistorikk. <a href="../spec/requirements.yaml">Tidligere forslag og prøveideer</a> er bakgrunn. Tekniske forsøk i den gamle P1-linjen er frakoblet gjeldende godkjenning.</p>
 </section>
 <section id="part2"><h1 id="part2-d18--utgave-2--lagring-omstart-og-dokumentasjon">D18 · Utgave 2 – lagring, omstart og dokumentasjon</h1>
-<p>30.12.2026 · <a href="#part1">Eierbeslutninger</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/edition2.schema.json">Formatforslag</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_edition2.py">Eksempelprøver</a> · <a href="#part3">Prøvestatus</a></p>
-<p>Dette er arbeidsgrunnlaget for neste utgave. <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> bruker fortsatt <a href="https://github.com/stboee/ha-brewday/blob/main/custom_components/bryggedagsassistent/archive.py">dagens arkiv</a>. Ingen av operasjonene beskrevet her er installert med denne planen.</p>
+<p>30.12.2026 · <a href="#part1">Eierbeslutninger</a> · <a href="../spec/edition2.schema.json">Formatforslag</a> · <a href="../tools/test_edition2.py">Eksempelprøver</a> · <a href="#part3">Prøvestatus</a></p>
+<p>Dette er arbeidsgrunnlaget for neste utgave. <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> bruker fortsatt <a href="../custom_components/bryggedagsassistent/archive.py">dagens arkiv</a>. Ingen av operasjonene beskrevet her er installert med denne planen.</p>
 <h2 id="part2-avtalt-retning">Avtalt retning</h2>
 <ul>
 <li>Utgave 2 bryter med det gamle lageret. Oppgrader mellom brygg. Ta vare på gammel programversjon og hele det tilhørende lageret sammen. Bli på utgave 1 dersom du trenger fortsatt tilgang til gamle data i integrasjonen. Ingen migrering, historikkleser eller overtakelse av en pågående sesjon. La gamle filer ligge urørt.</li>
@@ -355,7 +359,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Begge begynner med lokal <strong>genereringstid</strong> i HA, <code>YYYY-MM-DD.HH-MM-SS</code>. Den første fortsetter med templatenavnet. Den andre fortsetter med <strong>hele opprinnelig sesjons-ID</strong>, inkludert starttid. Bruk ID-en fra mappen også ved endret tidssone. Historisk generering leser den frosne kopien og journalen og lar journalen stå urørt. Finn rapporter per sesjon, også i samlet rapportoversikt.</p>
 <p>Kontroller filnavnlengde i byte før start, inkludert den lengste rapportvarianten. Opprett nye filer uten overskriving. Ved kollisjon, også i en gjentatt klokktime, gi beskjed og la brukeren prøve igjen på et ledig tidspunkt. Behold formatet. Utgave 1 har en reserve med millisekunder som må bort.</p>
 <h2 id="part2-teknisk-utforming-til-utprøving">Teknisk utforming til utprøving</h2>
-<p><a href="https://github.com/stboee/ha-brewday/blob/main/spec/edition2.schema.json">JSON-skjemaet</a> beskriver tre filformer og tilleggene til dagens template. Behold editorens fagvalidering av eksisterende felt. Sjekk på tvers av filer, forsøk, klokkeslett og løpenumre i tillegg til skjemakontroll.</p>
+<p><a href="../spec/edition2.schema.json">JSON-skjemaet</a> beskriver tre filformer og tilleggene til dagens template. Behold editorens fagvalidering av eksisterende felt. Sjekk på tvers av filer, forsøk, klokkeslett og løpenumre i tillegg til skjemakontroll.</p>
 <h3 id="part2-fra-editor-til-bryggedag">Fra editor til bryggedag</h3>
 <ol type="1">
 <li>Bruk <code>schema_version</code> lik <code>2.0</code> og <code>files</code> med lokale filnavn og SHA-256 av filinnhold. Fase og fasepunkt kan hver ha sin egen <code>procedure</code> med tittel, ordnede instruksjoner og filnavn. Tillat tekst alene, vedlegg alene eller begge. Vis enkle tekstlinjer uten kjørbar HTML. Eksempel på en prosedyre følger under.</li>
@@ -371,7 +375,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <span id="part2-cb1-4"><a href="#part2-cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;attachments&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;innmesk.jpg&quot;</span><span class="ot">,</span> <span class="st">&quot;prosedyre.pdf&quot;</span><span class="ot">]</span></span>
 <span id="part2-cb1-5"><a href="#part2-cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <h3 id="part2-journal-og-omstart">Journal og omstart</h3>
-<p>Én skriver. Hver operasjon lagres som én UTF-8-linje med LF. Feltene er <code>version</code>, <code>session</code>, <code>seq</code> (fra 1), <code>at_ms</code> (UTC i millisekunder), <code>events</code> og <code>sha256</code>. Beregn kontrollsummen over de andre feltene med <a href="https://github.com/stboee/ha-brewday/blob/main/custom_components/bryggedagsassistent/contracts.py">encode</a>. Startposten skal identifisere templatekopien og dens kontrollsum. Behold hendelsenes faktiske tider og stabile ID-er. Et faseskifte med avslutning og ny start tilhører samme linje. Kontroller tillatte hendelser og overganger under avspilling. Avvis ukjente versjoner.</p>
+<p>Én skriver. Hver operasjon lagres som én UTF-8-linje med LF. Feltene er <code>version</code>, <code>session</code>, <code>seq</code> (fra 1), <code>at_ms</code> (UTC i millisekunder), <code>events</code> og <code>sha256</code>. Beregn kontrollsummen over de andre feltene med <a href="../custom_components/bryggedagsassistent/contracts.py">encode</a>. Startposten skal identifisere templatekopien og dens kontrollsum. Behold hendelsenes faktiske tider og stabile ID-er. Et faseskifte med avslutning og ny start tilhører samme linje. Kontroller tillatte hendelser og overganger under avspilling. Avvis ukjente versjoner.</p>
 <p>Synkroniser før utført handling vises. Ved skrivefeil stopp nye endringer og les tilbake før nytt forsøk. Vanlige tidsoppdateringer beregnes fra klokke og journal. Ingen sekundvis skriving. Kontrollsummen oppdager mange skader, men kan ikke avsløre at hele gyldige linjer har forsvunnet fra slutten eller gjenopprette et ødelagt lagringsmedium.</p>
 <p>Les peker og journal ved oppstart. Bruk systemklokken og lagrede tidsstempler. Ved bakoverhopp, unngå negativ brukt tid og dobbel registrering. Vis avvik i Systemkontroll. Ingen egen tidskilde. Med 7:43 igjen og 126 sekunder nedetid blir det <strong>5:37</strong> ved aktiv brygging og <strong>7:43</strong> ved pause. Behold forsøk og kommentarer. Vis alle forfalte punkter. Registrer automatiske forfall én gang. Manuelle bekreftelser og fasebytter krever operatøren.</p>
 <p>«Avslutt» eller siste fase lar pekeren stå til «Klargjør ny bryggedag». Lag sluttrapport, synkroniser avsluttende journalpost og fjern pekeren sist. En feil før dette skal kunne følges opp uten dobbeltføring.</p>
@@ -420,6 +424,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tbody>
 </table></div>
 <h2 id="part2-arbeidsrekkefølge">Arbeidsrekkefølge</h2>
+<p>Trinn 1–4 er gjennomgått som plan og lokal prototype. <a href="#part5">Prøvematrise</a> viser gjenstående kontroller. Virkelig filhåndtering og betjening i HA gjenstår.</p>
 <ol type="1">
 <li>Beskriv lagring, filformater og gjenoppretting. Kontroller eksemplene.</li>
 <li>Prøv Systemkontroll med simulerte avvik.</li>
@@ -430,7 +435,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </ol>
 </section>
 <section id="part3"><h1 id="part3-d13--hva-er-prøvd">D13 · Hva er prøvd?</h1>
-<p>Se <a href="#part0">brukerkrav</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/.github/workflows/verify.yml">arbeidsflyt</a> og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">kjøringer for konkret commit</a>. Dette er et prøvekart. Verifiser resultat og commit i den aktuelle kjøringen.</p>
+<p>Se <a href="#part0">brukerkrav</a>, <a href="../.github/workflows/verify.yml">arbeidsflyt</a> og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">kjøringer for konkret commit</a>. Dette er et prøvekart. Verifiser resultat og commit i den aktuelle kjøringen.</p>
 <div class="grid"><table>
 <thead>
 <tr class="header">
@@ -442,22 +447,22 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tbody>
 <tr class="odd">
 <td>B01–B02, B08–B16</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_dashboard.py">Kort, symboler, felter og rekkefølge</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_lovelace.py">leverte sensorverdier, kommentarer og omstart</a></td>
+<td><a href="../tools/test_dashboard.py">Kort, symboler, felter og rekkefølge</a>, <a href="../tests/test_lovelace.py">leverte sensorverdier, kommentarer og omstart</a></td>
 <td>Kildekontroll og motorprøve må suppleres av faktisk visning.</td>
 </tr>
 <tr class="even">
 <td>B03–B06</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/test_template_library.py">Editor, tidsgrenser, konflikt og kladd</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/tests/ha_trial.py">HA-prøve</a></td>
+<td><a href="../tests/test_template_library.py">Editor, tidsgrenser, konflikt og kladd</a>, <a href="../tests/ha_trial.py">HA-prøve</a></td>
 <td>Kontroller operatørens eget oppsett separat.</td>
 </tr>
 <tr class="odd">
 <td>B01–B06, B08–B17</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/tests/lovelace_browser.py">Visuell sammenligning med bundet YAML i HA Container</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/screenshots/brew-day.png">tidligere skjermbilde av Innmesk</a>, <a href="https://github.com/stboee/ha-brewday/blob/main/docs/screenshots/timer.png">timere</a></td>
+<td><a href="../tests/lovelace_browser.py">Visuell sammenligning med bundet YAML i HA Container</a>, <a href="screenshots/brew-day.png">tidligere skjermbilde av Innmesk</a>, <a href="screenshots/timer.png">timere</a></td>
 <td>Samme grunn-YAML gir ikke en uavhengig visuell fasit. Sammenlign også manuelt mot D02 og originalen.</td>
 </tr>
 <tr class="even">
 <td>B17, B19, B21</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_edition2.py">Format, omstartsskader og rapportnavn</a></td>
+<td><a href="../tools/test_edition2.py">Format, omstartsskader og rapportnavn</a></td>
 <td>Eksempelprøver av D18. Rapportskriveren bruker erstattet HTML-innhold.</td>
 </tr>
 <tr class="odd">
@@ -467,12 +472,80 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 <tr class="even">
 <td>Installasjon</td>
-<td><a href="https://github.com/stboee/ha-brewday/blob/main/tools/trial.py">Pakkekontroll</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/tests/return_trial.py">isolert tilbakeføring</a></td>
+<td><a href="../tools/trial.py">Pakkekontroll</a> og <a href="../tests/return_trial.py">isolert tilbakeføring</a></td>
 <td>Kode og filer prøves mellom v2026.12.29 og utviklingspakken. Ingen overgang til nytt D18-lager ennå.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Ved endring i programkode kjør <code>python -B tools/trial.py --write</code> og vurder det endrede filavtrykket. Kontroller med <code>python -B tools/trial.py</code> og <code>python -B -m unittest discover -s tools</code>. For dokumentene, kjør <code>python -B tools/design.py</code> og <code>python -B tools/review.py</code>. Bruk <code>--write</code> ved regenerering. Resultat fra en tidligere utgave godkjenner ingen ny utgave.</p>
+<h2 id="part3-fra-krav-til-prøve">Fra krav til prøve</h2>
+<p><a href="#part0">D02</a> gir ordlyd og praktiske eksempler. <a href="#part5">Prøvematrise</a> viser navngitte prøver og åpne oppgaver for hvert krav. <a href="#part6">Kildearkiv</a> bevarer begrunnelsene fra tidligere leveranser. I <a href="../spec/akseptanse.yaml">akseptanse.yaml</a> står bare koblinger, kort tittel og gjenstående arbeid. Der skal samme prøve alltid ha samme type.</p>
+<p>Eksempel B09. Operatøren skal se én rute per minutt og 15 per rad. <a href="../tests/test_operator.py">Visningsprøven</a> gjengir den leverte kortmalen med kontrollerte verdier og data fra bryggemotoren. Ved 16 planlagte minutter og 18 brukte skal andre rad ha én blå og to grønne ruter. En bestått tekstprøve sier ingenting om faktisk rutebredde i en bestemt nettleser.</p>
+<h2 id="part3-les-siste-resultat">Les siste resultat</h2>
+<p>Åpne <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">GitHub Actions</a>, velg riktig gren og revisjon og les sammendraget for jobben <code>check</code>. Den vedlagte prøvepakken <code>brewday-evidence-&lt;commit&gt;</code> har <code>evidence/krav.json</code> med revisjon, krav, tilknyttede metoder, avvik og restarbeid. Pakken er tidsbegrenset. Bevar varige godkjenninger med versjon, miljø, observasjon og eventuelle avvik i en egen revisjon i prosjektet.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Resultat</th>
+<th>Tolkning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Delprøver bestått</td>
+<td>Minst én produktprøve er koblet til kravet. Alle tilknyttede produkt- og modellprøver besto.</td>
+</tr>
+<tr class="even">
+<td>Kun modell</td>
+<td>Bare format eller modell er prøvd. Virkelig funksjon i HA gjenstår.</td>
+</tr>
+<tr class="odd">
+<td>Åpen</td>
+<td>Ingen tilknyttet prøve. Les oppgaven som gjenstår.</td>
+</tr>
+<tr class="even">
+<td>Mangler bestått prøve</td>
+<td>Minst én navngitt prøve manglet, var duplisert, feilet eller ble hoppet over. Kontrollen stopper.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Se også utfallet av pakking, tilbakeføring og separat HA-prøve. Dersom kjøringen stopper før sammendraget, finnes intet nytt prøveresultat. Ingen status betyr full godkjenning. Ved manuell kontroll registreres krav-ID, revisjon, miljø, handling, forventet og faktisk resultat, samt eventuell oppfølging.</p>
+<h2 id="part3-endre-og-kontrollere">Endre og kontrollere</h2>
+<ol type="1">
+<li>Behold ID-en når samme brukerbehov videreføres. Ved erstatning behold historikken og forklar hva som overtar i D01. En ny oppgave får ny ID i D02 og sin egen rad i akseptanse.yaml.</li>
+<li>Oppdater relevante delprøver og åpen kontroll. Bruk <code>test</code> for produkt og <code>modell</code> for isolerte modeller. Nye krav kan være åpne. Oppgi eksisterende kilde-ID-er eller tom liste ved nytt behov.</li>
+<li>Kjør <code>python -B tools/design.py --write</code> for å regenerere register og matrise. Uregistrerte endringer gir avvik. Se på endringen i Git før du registrerer den. Endringer i en B-tekst, tilhørende tabell eller prøvekobling, D01 eller D18 krever begrunnelse i <a href="../spec/kravlogg.jsonl">kravloggen</a>.</li>
+<li>Registrer kun endrede ID-er, for eksempel <code>python -B tools/design.py --write --record B09 --reason "Presiserte siste rad ved overtid"</code>. Loggen bevarer forrige og nytt kontrollavtrykk. Git viser selve tekstendringen. Vanlig <code>--write</code> endrer aldri loggen.</li>
+<li>Kjør <code>python -B tools/review.py --write</code> ved endret leseutgave. Sjekk genererte filer i samme revisjon som grunnlaget. Originaler og eldre forslag har egne kontrollsummer.</li>
+</ol>
+<h2 id="part3-lokal-kontroll">Lokal kontroll</h2>
+<p>Bruk Python 3.12 med avhengighetene i <a href="../tools/requirements.txt">tools/requirements.txt</a> og Pandoc 3.1.11.1. Kjør fra prosjektroten.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Når</th>
+<th>Kommando</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Under endring av kort</td>
+<td><code>python -B -m unittest discover -s tests -p test_operator.py</code></td>
+</tr>
+<tr class="even">
+<td>Bare krav, kilder og leseutgave</td>
+<td><code>python -B tools/design.py</code> og <code>python -B tools/review.py</code></td>
+</tr>
+<tr class="odd">
+<td>Alle lokale delprøver med kravresultat</td>
+<td><code>python -B tools/acceptance.py</code></td>
+</tr>
+<tr class="even">
+<td>Arbeidspakke med kontroll av installasjonsarkiv</td>
+<td><code>python -B tools/trial.py</code> inkluderer delprøvene ovenfor én gang.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ved endring av integrasjonskode brukes <code>python -B tools/trial.py --write</code> etter gjennomgang av det endrede filavtrykket. Kontroller deretter det nye arkivet. Hold brukerdata og produksjonsinstallasjonen utenfor prøvene.</p>
 </section>
 <section id="part4"><h1 id="part4-d11--installasjon-og-retur-for-brew-day-assistant">D11 – Installasjon og retur for Brew Day Assistant</h1>
 <h2 id="part4-ordinær-utgave-v20261229--samlet-templateeditor">Ordinær utgave <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> · Samlet templateeditor</h2>
@@ -491,18 +564,342 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <h2 id="part4-før-en-senere-oppgradering">Før en senere oppgradering</h2>
 <p>Åpne eldre brygg må avsluttes i samme versjon. Utviklingsgrenen leser kun filarkivet og endrer ingen tidligere P1-data. <a href="#part2">Utgave 2</a> vil kreve et eget, nytt lager. Ingen utgivelse eller flytting av eksisterende driftsdata er bestilt.</p>
 </section>
-<section id="part5"><h1 id="part5-brew-day-assistant--overlevering">Brew Day Assistant · overlevering</h1>
+<section id="part5"><h1 id="part5-hvilke-deler-av-kravene-prøves">Hvilke deler av kravene prøves?</h1>
+<p>Generert fra <a href="../spec/akseptanse.yaml">prøvekoblingene</a>. Les <a href="#part0">kravteksten</a> først. Dette er en plan. Faktiske resultater for hver revisjon står i <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">GitHub Actions</a>.</p>
+<p><strong>Produkt</strong> betyr en avgrenset prøve av levert kode eller kort. <strong>Modell</strong> gjelder kun et skjema eller en forsøksmodell. <strong>Åpen</strong> betyr at ingen delprøve er koblet til. Siste kolonne må følges opp også etter grønt bygg.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Operatøroppgave</th>
+<th>Prøver</th>
+<th>Gjenstår å kontrollere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B01</td>
+<td>Språk, faner og kortrekkefølge</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_original_dashboard</a> · Produkt · <a href="../tools/test_dashboard.py">test_layout</a></td>
+<td>Kontroller plass og lesbarhet på mobil, nettbrett og stor skjerm med lange verdier.</td>
+</tr>
+<tr class="even">
+<td>B02</td>
+<td>Valg av template og sperre ved start</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_layout</a> · Produkt · <a href="../tests/test_lovelace.py">test_saved_and_external_changes</a></td>
+<td>Prøv feilretting fra startkortet med ulagret kladd og ugyldig fil.</td>
+</tr>
+<tr class="odd">
+<td>B03</td>
+<td>Templatebibliotek og samtidig redigering</td>
+<td>Produkt · <a href="../tests/test_template_library.py">test_template_conflict_and_delete</a> · Produkt · <a href="../tests/test_template_library.py">test_template_limits</a></td>
+<td>Kontroller import, eksport, angre, gjør om, feilplassering og lagring fra to nettlesere.</td>
+</tr>
+<tr class="even">
+<td>B04</td>
+<td>Faser, fasepunkter og stabile koblinger</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_all_slots_and_template_save</a></td>
+<td>Følg en timerkobling etter flytting, deaktivering og ny åpning i samlet editor.</td>
+</tr>
+<tr class="odd">
+<td>B05</td>
+<td>Automatisk fasevarighet</td>
+<td>Produkt · <a href="../tests/test_template_library.py">test_automatic_ipl_durations</a> · Produkt · <a href="../tests/test_template_library.py">test_template_boundaries</a></td>
+<td>Kontroller at forskjellen mellom åpnet fil og beregnet tid er forståelig før lagring.</td>
+</tr>
+<tr class="even">
+<td>B06</td>
+<td>Timereditor og hendelser</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_all_slots_and_template_save</a> · Produkt · <a href="../tests/test_template_library.py">test_template_limits</a></td>
+<td>Prøv hele hendelsesvelgeren og les forklaringene for hver referanse og begge pausevalg.</td>
+</tr>
+<tr class="odd">
+<td>B07</td>
+<td>Redigering under valgt rad</td>
+<td>Modell · <a href="../tools/test_edition2.py">test_template</a></td>
+<td>Prøv alle felt, lange trinn, vedlegg og bytte av rad uten å miste kladd i HA.</td>
+</tr>
+<tr class="even">
+<td>B08</td>
+<td>Fasebytte, tilbake og nytt forsøk</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_minute_grid</a> · Produkt · <a href="../tests/test_lovelace.py">test_bounce_and_restart_phase</a></td>
+<td>Kontroller avbryt i bekreftelsesdialogen og synlig fasehistorikk.</td>
+</tr>
+<tr class="odd">
+<td>B09</td>
+<td>Minuttruter og overtid</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_minute_grid</a> · Produkt · <a href="../tests/test_operator.py">test_minutes</a></td>
+<td>Bekreft radbredde, lesbarhet og kontrast i begge HA-temaer.</td>
+</tr>
+<tr class="even">
+<td>B10</td>
+<td>Neste fasepunkt og frist</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_heading_and_points</a> · Produkt · <a href="../tests/test_operator.py">test_next_and_list</a></td>
+<td>Se overgang ved null, lang punkttekst og tomtilstand på fysisk skjerm.</td>
+</tr>
+<tr class="odd">
+<td>B11</td>
+<td>Symboler og rekkefølge i punktlisten</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_heading_and_points</a> · Produkt · <a href="../tests/test_operator.py">test_next_and_list</a></td>
+<td>Prøv samtidig forfall, mange åpne punkter og lange beskrivelser på mobil.</td>
+</tr>
+<tr class="even">
+<td>B12</td>
+<td>Riktig mål for bekreftelse</td>
+<td>Produkt · <a href="../tests/test_operator.py">test_confirm_target</a> · Produkt · <a href="../tests/test_lovelace.py">test_bounce_and_restart_phase</a></td>
+<td>Kontroller at operatøren ser hvilket manuelt punkt som faktisk ble kvittert ut.</td>
+</tr>
+<tr class="odd">
+<td>B13</td>
+<td>Fasepunktkommentar og kvittering</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_notes_and_clock</a> · Produkt · <a href="../tests/test_operator.py">test_comment_receipt</a> · Produkt · <a href="../tests/test_lovelace.py">test_innmesk_json_restore</a></td>
+<td>Gjenta med neste, forrige og tom tekst ved nytt faseforsøk.</td>
+</tr>
+<tr class="even">
+<td>B14</td>
+<td>Pause, tidsstyring og aktive timere</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_notes_and_clock</a> · Produkt · <a href="../tests/test_operator.py">test_pause</a> · Produkt · <a href="../tests/test_lovelace.py">test_ipl_original_sensors</a></td>
+<td>Følg veksling av status, lokal sluttid og timerstart etter flyttet fase i HA.</td>
+</tr>
+<tr class="odd">
+<td>B15</td>
+<td>Kommandoresultat og siste rapport</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_notes_and_clock</a> · Produkt · <a href="../tests/test_operator.py">test_confirm_target</a> · Produkt · <a href="../tests/test_lovelace.py">test_bounce_and_restart_phase</a></td>
+<td>Åpne korrekt rapport i ny fane og avbryt avslutning uten at klokken stopper.</td>
+</tr>
+<tr class="even">
+<td>B16</td>
+<td>Avslutning, klargjøring og sperrer</td>
+<td>Produkt · <a href="../tools/test_dashboard.py">test_layout</a> · Produkt · <a href="../tests/test_template_library.py">test_template_session_isolation</a> · Produkt · <a href="../tests/test_lovelace.py">test_storage_and_finish</a> · Produkt · <a href="../tests/test_lovelace.py">test_journal_failure_and_corruption</a></td>
+<td>Se sluttkort og sperret editor frem til klargjøring. Prøv aktiv vei til feildetaljer.</td>
+</tr>
+<tr class="odd">
+<td>B17</td>
+<td>Ordinær og historisk rapport</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_bounce_and_restart_phase</a> · Produkt · <a href="../tools/test_edition2.py">test_report_names_against_existing_writer</a></td>
+<td>Sammenlign innhold med journal etter endring av originaltemplate. Navneprøven erstatter HTML-innholdet.</td>
+</tr>
+<tr class="even">
+<td>B18</td>
+<td>Prosedyrevisning under brygging</td>
+<td>Åpen</td>
+<td>Åpne bilde, PDF og video over en frist og i pause. Sjekk tid, bekreftelser og fase i HA.</td>
+</tr>
+<tr class="odd">
+<td>B19</td>
+<td>Sesjonskopi og egne vedlegg</td>
+<td>Modell · <a href="../tools/test_edition2.py">test_scope</a></td>
+<td>Prøv reell kopiering, korrekt forsøksnummer og gjenbruk fra en avsluttet sesjon.</td>
+</tr>
+<tr class="even">
+<td>B20</td>
+<td>Systemkontroll, meldinger og arkiv</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_original_dashboard</a> · Produkt · <a href="../tests/test_lovelace.py">test_storage_and_finish</a></td>
+<td>Kontroller utvidbare rader, feildetaljer, filtrering og sikker opprydding i den nye visningen.</td>
+</tr>
+<tr class="odd">
+<td>B21</td>
+<td>Omstart, nedetid og skadet journal</td>
+<td>Produkt · <a href="../tests/test_lovelace.py">test_innmesk_json_restore</a> · Produkt · <a href="../tests/test_lovelace.py">test_journal_failure_and_corruption</a> · Produkt · <a href="../tests/test_operator.py">test_deadline_during_restart</a> · Modell · <a href="../tools/test_edition2.py">test_pointer</a> · Modell · <a href="../tools/test_edition2.py">test_torn_operation</a> · Modell · <a href="../tools/test_edition2.py">test_invalid_complete_line</a></td>
+<td>Gjenta i nytt lager med virkelig filavbrudd, manglende peker, reparasjon og nødavslutning.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part5-bakgrunn-for-hvert-krav">Bakgrunn for hvert krav</h2>
+<p>Dette er utvalgte forbindelser til <a href="revisjon.md">kilderegisteret</a>. Eldre ordlyd kan være erstattet ved senere <a href="#part1">beslutninger</a>.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Kilder fra den opprinnelige løsningen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B01</td>
+<td>HA-BRUK-001, HA-BRUK-003, HA-BRUK-005, HA-BRUK-006, HA-STR-002, HA-BRY-001, HA-NF-005</td>
+</tr>
+<tr class="even">
+<td>B02</td>
+<td>HA-LIV-002, HA-LIV-007, HA-SLU-001, HA-SLU-002, NR-EDIT-005, NR-RES-005</td>
+</tr>
+<tr class="odd">
+<td>B03</td>
+<td>HA-TPL-002, HA-TPL-005, HA-TPL-006, HA-TPL-007, NR-EDIT-003, NR-SAVE-002, NR-SAVE-005</td>
+</tr>
+<tr class="even">
+<td>B04</td>
+<td>HA-FAS-003, HA-FAS-004, HA-RED-002, HA-RED-004, NR-TPL-013, NR-TPL-015, NR-TPL-016</td>
+</tr>
+<tr class="odd">
+<td>B05</td>
+<td>NR-TPL-012, NR-TPL-022, NR-TPL-023</td>
+</tr>
+<tr class="even">
+<td>B06</td>
+<td>HA-HEN-002, HA-HEN-003, HA-HEN-004, HA-HEN-005, NR-TPL-025, NR-TPL-029, NR-TPL-033</td>
+</tr>
+<tr class="odd">
+<td>B07</td>
+<td>Ny funksjon i utgave 2</td>
+</tr>
+<tr class="even">
+<td>B08</td>
+<td>HA-TL-001, HA-TL-002, HA-TL-003, HA-TL-004, HA-TL-005, NR-FAS-003, NR-FAS-004, NR-FAS-005</td>
+</tr>
+<tr class="odd">
+<td>B09</td>
+<td>HA-TL-006, HA-TL-007, NR-TID-001</td>
+</tr>
+<tr class="even">
+<td>B10</td>
+<td>HA-PKT-001, HA-PKT-002, HA-PKT-003, NR-PKT-003, NR-PKT-004</td>
+</tr>
+<tr class="odd">
+<td>B11</td>
+<td>HA-PKT-004, HA-PKT-005, NR-PKT-001, NR-PKT-002, NR-PKT-008</td>
+</tr>
+<tr class="even">
+<td>B12</td>
+<td>HA-PKT-001, NR-PKT-003, NR-PKT-005</td>
+</tr>
+<tr class="odd">
+<td>B13</td>
+<td>HA-PKT-006, HA-PKT-007, HA-PKT-008, NR-PKT-006, NR-PKT-007</td>
+</tr>
+<tr class="even">
+<td>B14</td>
+<td>HA-TID-001, HA-TID-002, HA-TID-003, HA-TID-004, NR-TID-002, NR-TID-003, NR-TID-004, NR-TID-005</td>
+</tr>
+<tr class="odd">
+<td>B15</td>
+<td>HA-TID-005, HA-TID-006, HA-RAP-002, HA-RAP-004, HA-RAP-005, NR-RAP-001</td>
+</tr>
+<tr class="even">
+<td>B16</td>
+<td>HA-LIV-003, HA-LIV-004, HA-LIV-005, HA-LIV-006, HA-SLU-003, NR-CMD-008, NR-CMD-009</td>
+</tr>
+<tr class="odd">
+<td>B17</td>
+<td>HA-RAP-003, HA-RAP-007, NR-RAP-003, NR-RAP-008, NR-RAP-009, NR-RAP-010, NR-RAP-011</td>
+</tr>
+<tr class="even">
+<td>B18</td>
+<td>Ny funksjon i utgave 2</td>
+</tr>
+<tr class="odd">
+<td>B19</td>
+<td>Ny funksjon i utgave 2</td>
+</tr>
+<tr class="even">
+<td>B20</td>
+<td>HA-SYS-001, HA-SYS-002, HA-SYS-003, HA-SYS-004, HA-SYS-005, HA-SYS-006, HA-SYS-007, HA-SYS-008, HA-SYS-009, HA-TEK-001, HA-FEIL-004</td>
+</tr>
+<tr class="odd">
+<td>B21</td>
+<td>NR-RES-006, NR-RES-007, NR-RES-008, NR-PKT-003, NR-LOG-006</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="part6"><h1 id="part6-kilder-og-tidligere-dokumentasjon">Kilder og tidligere dokumentasjon</h1>
+<p>Bruk <a href="#part0">D02</a> for dagens krav. Kildene nedenfor bevarer begrunnelsene og de opprinnelige prøvene. Tidligere beslutninger om teknologi og faner kan være erstattet i <a href="#part1">D01</a>.</p>
+<h2 id="part6-originaler-som-følger-prosjektpakken">Originaler som følger prosjektpakken</h2>
+<p>De fire filene er uendrede kopier fra <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e/package/dokumentasjon">bryggeassistent, 2026.11.07-1</a>. <a href="kilder/LICENSE.txt">Opprinnelig lisens</a> følger disse filene. Se også <a href="revisjon.md">kilderegisteret med de 342 ID-ene</a>.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Fil</th>
+<th style="text-align: right;">Antall</th>
+<th>Hva finner jeg her?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="kilder/KRAV-02.md">KRAV-02</a></td>
+<td style="text-align: right;">104</td>
+<td>Kort, knapper, symboler, livsløp, kontroll og rapportvisning</td>
+</tr>
+<tr class="even">
+<td><a href="kilder/KRAV-01.md">KRAV-01</a></td>
+<td style="text-align: right;">184</td>
+<td>Motor, template, tid, hendelser, lagring og rapportgenerering</td>
+</tr>
+<tr class="odd">
+<td><a href="kilder/KRAV-00.md">KRAV-00</a></td>
+<td style="text-align: right;">20</td>
+<td>Dokumentasjon, versjoner og leveranse</td>
+</tr>
+<tr class="even">
+<td><a href="kilder/KRAV-03.md">KRAV-03</a></td>
+<td style="text-align: right;">34</td>
+<td>Den tidligere installasjonsmetoden</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kopiene er fra den låste leveransen. RC1 og RC3.3.2 ble brukt til sammenligning. De private vedleggene er ikke del av dette arkivet. Like ID-er garanterer ikke samme ordlyd.</p>
+<p><a href="../spec/kilder.json">Kontrollsummer</a> gjelder originalene, lisensen, <a href="../spec/crosswalk.yaml">opprinnelige koblinger</a> og <a href="../spec/requirements.yaml">106 tidligere forslag med prøveideer</a>. Behold gamle kopier når en ny kildeversjon skal inn. Vurder endringen, legg til ny versjon separat og oppdater kontrollen. Vanlig dokumentgenerering endrer ingen av disse filene.</p>
+<h2 id="part6-dokumentene-før-omleggingen">Dokumentene før omleggingen</h2>
+<p>Tidligere HA-dokumentasjon er lesbar ved <a href="https://github.com/stboee/ha-brewday/tree/f88768346b3ec4f7c686504d4a7ea47d39836830/docs">siste revisjon før omleggingen</a>. Følg lenkene dersom du trenger begrunnelsen for et eldre forslag. De krever nettforbindelse.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Tema</th>
+<th>Tidligere materiale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mål, funksjon og teknikk</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D01.md">D01</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D02.md">D02</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D03.md">D03</a></td>
+</tr>
+<tr class="even">
+<td>Arkitektur, sesjoner, kontrakter</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D04.md">D04</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D05.md">D05</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D06.md">D06</a></td>
+</tr>
+<tr class="odd">
+<td>Template, tid og HA</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D07.md">D07</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D08.md">D08</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D08a.md">D08a</a></td>
+</tr>
+<tr class="even">
+<td>Betjening og rapport</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D09.md">D09</a></td>
+</tr>
+<tr class="odd">
+<td>Prøver og akseptanse</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D10.md">D10</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D13.md">D13</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/akseptanse.md">akseptanseplan</a></td>
+</tr>
+<tr class="even">
+<td>Tidligere lagringsforslag</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D14.md">D14 med vedlegg a–e</a></td>
+</tr>
+<tr class="odd">
+<td>Prosedyrer og medier</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D15.md">D15</a></td>
+</tr>
+<tr class="even">
+<td>Plan og kilder</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D16.md">D16</a></td>
+</tr>
+<tr class="odd">
+<td>Systemkontroll</td>
+<td><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D17.md">D17</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/D17a.md">D17a</a>, <a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/docs/notat-systemkontroll.md">notat</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="part7"><h1 id="part7-brew-day-assistant--overlevering">Brew Day Assistant · overlevering</h1>
 <p>30.12.2026 · <a href="https://github.com/stboee/ha-brewday">Repository</a> · Arbeidsspråk norsk</p>
-<h2 id="part5-leserekkefølge">Leserekkefølge</h2>
+<h2 id="part7-leserekkefølge">Leserekkefølge</h2>
 <ol type="1">
-<li>Kontroller gren, commit, <a href="https://github.com/stboee/ha-brewday/releases/latest">siste ordinære utgave</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/README.md">README</a>. Skill mellom publisert pakke, utviklingskode, prototype og installasjonen eieren faktisk bruker.</li>
-<li>Les <a href="#part0">brukerkrav og akseptanse</a> før <a href="#part1">beslutninger</a>. Bruk <a href="https://github.com/stboee/ha-brewday/blob/main/docs/revisjon.md">kilderegisteret</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/funn.md">observasjoner</a> når en detalj er usikker. Åpne aktuell YAML, skjermbilde og funksjon før du endrer betjeningen.</li>
-<li>Les <a href="#part2">filstruktur og omstart</a>, <a href="#part3">prøver</a> og <a href="#part4">installasjon og retur</a>. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a>.</li>
+<li>Kontroller gren, commit, <a href="https://github.com/stboee/ha-brewday/releases/latest">siste ordinære utgave</a> og <a href="../README.md">README</a>. Skill mellom publisert pakke, utviklingskode, prototype og installasjonen eieren faktisk bruker.</li>
+<li>Les <a href="#part0">brukerkrav og akseptanse</a> før <a href="#part1">beslutninger</a>. Se <a href="#part5">prøvematrise med åpne kontroller</a>. Bruk <a href="revisjon.md">kilderegisteret</a> og <a href="funn.md">observasjoner</a> når en detalj er usikker. Åpne aktuell YAML, skjermbilde og funksjon før du endrer betjeningen.</li>
+<li>Les <a href="#part2">filstruktur og omstart</a>, <a href="#part3">prøver</a> og <a href="#part4">installasjon og retur</a>. <a href="README.md">Dokumentkart</a>.</li>
 <li>Oppgi hva som er besluttet, foreslått, målt og uavklart. Oppgi kilder du ikke har kunnet kontrollere. Vent på oppdrag før installasjon eller publisering.</li>
 </ol>
-<h2 id="part5-status-og-neste-prioritet">Status og neste prioritet</h2>
+<h2 id="part7-status-og-neste-prioritet">Status og neste prioritet</h2>
 <p>v2026.12.29 er utgave 1. Den inneholder samlet editor og opprinnelig operatørvisning. Utviklingsversjon 2026.12.30a1 beholder den filbaserte kjøringen og fjerner det tidligere P1-panelet. Den har fortsatt JSON 1.0 og <code>current.json</code>. Ingen ny utgivelse.</p>
-<p>Eier har valgt filarkiv. Neste utgave skal følge D18 med komplette templater og sesjoner. Ny prototype må vise ordinære felt, symboler, kommentarer og timere sammen med prosedyrer før samlet HA-implementasjon. Systemkontroll prøves som utvidbare rader. Behold tidsinformasjonen i Tidslinje foreløpig. Excel kommer senere.</p>
+<p>Eier har valgt filarkiv. Neste utgave skal følge D18 med komplette templater og sesjoner. Eieren har sett den andre prototypen med ordinære felt, symboler, kommentarer, timere og prosedyrer. Behold redigering under raden og Systemkontroll med utvidbare rader som utgangspunkt for samlet HA-implementasjon. <a href="#part3">D13</a> beskriver kravlogg, prøver og resterende kontroll. Oppdater berørte krav og prøver før neste leveranse. <a href="#part6">Kildearkivet</a> bevarer eldre detaljer. Behold tidsinformasjonen i Tidslinje foreløpig. Excel kommer senere.</p>
 <p><strong>Omstartsprøven</strong> har 7:43 igjen til Fyll meskevann, samme faseforsøk og en lagret kommentar. 126 sekunder nedetid gir 463 − 126 = 337 sekunder, altså 5:37 igjen. Ved pause er det 7:43. Manuelle punkter som forfaller under nedetid skal fortsatt vente på operatøren.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/OVERLEVERING.md">Historisk overlevering med tidligere planer og kilder</a></p>
 </section>

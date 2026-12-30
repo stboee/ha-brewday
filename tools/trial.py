@@ -11,7 +11,7 @@ from package import ASSET, ROOT, archive, inputs, verify
 
 
 def main():
-    run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], cwd=ROOT, check=True)
+    run([sys.executable, "-B", "tools/acceptance.py"], cwd=ROOT, check=True)
     files = inputs()
     data = archive(files)
     verify(data, files)
