@@ -1,6 +1,6 @@
 # Brew Day Assistant – overlevering til ny chat
 
-**Sist gjennomgått 29.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
+**Sist gjennomgått 30.12.2026.** Prosjekt: [stboee/ha-brewday](https://github.com/stboee/ha-brewday). Arbeidsspråk: norsk. [Dokumentkart](docs/README.md) · [Beslutninger](docs/D01.md) · [Verifikasjon og kontroller](docs/D13.md)
 
 ## Lim dette inn i en ny chat
 
@@ -8,12 +8,16 @@
 
 ## Hvor står vi?
 
+**30.12.2026 · Utgave 2 er under utforming.** Les [D18](docs/D18.md) etter D01. Eieren har godkjent retningen og arbeidsrekkefølgen. Ny mappestruktur, sesjonspeker og journal, komplette kopier og eksisterende rapportnavn. Ingen migrering. Vurder Systemkontroll, prosedyrer i editoren og dokumentasjon under brygging i prototype før samlet implementasjon. Be om siste tilbakemelding på prototypen dersom den mangler. [Eksempelprøvene](tools/test_edition2.py) er designkontroller. Ingen endring i installasjon, tagg eller publisert pakke i dette steget.
+
+### Siste utgitte versjon
+
 **29.12.2026 · Utgave 1, v2026.12.29.** Eieren godkjente ordinær utgivelse etter beståtte kontroller. Kontroller [utgaven](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29), `build.json` og [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) for samme commit. Installasjon på eierens HA er en separat beslutning. Tidligere utgave fungerte ifølge eieren.
 
 - Samlet [Templateeditor](custom_components/bryggedagsassistent/template-editor.js) erstatter de tre redigeringsfanene. Behold kortoppsettet i Bryggedag og Teknisk. Varighet følger aktive punkter ved lagring. [D01](docs/D01.md) har forrang ved avvik fra eldre krav.
 - JSON 1.0 beholdes. Lovelace-arkivet flyttes mellom brygg til `.storage/brewday/lovelace`. Domenet og entitets-ID-ene beholdes. Se [oppgradering og retur](docs/D11.md). Fra denne utgaven gjelder AGPL-3.0-only. Eldre MIT-utgaver beholdes med historikk.
 - **Neste kontroll** · Prøv en kopi av IPL på eierens HA etter klarsignal. Kontroller faserekkefølge og timerkoblinger, lagre, velg kopien på Bryggedag og prøv en hel bryggedag.
-- **Neste utviklingsprioritet** · Prosedyrer på både faser og fasepunkter, bilder og illustrasjoner, PDF og video, med relevant visning under brygging. Behold driftssikkerhet, backup og gjenoppretting i planen. Excel er flyttet bak disse brukerfunksjonene. SQLite avventer. Se [D01](docs/D01.md) og det tidligere [designforslaget i D15](docs/D15.md). Avklar utforming og datalagring før gjennomføring.
+- **Prioritering per 29.12** · Prosedyrer på både faser og fasepunkter, bilder og illustrasjoner, PDF og video, med relevant visning under brygging. Behold driftssikkerhet, backup og gjenoppretting i planen. Excel er flyttet bak disse brukerfunksjonene. SQLite avventer. Se [D01](docs/D01.md) og det tidligere [designforslaget i D15](docs/D15.md). Se nå [D18](docs/D18.md).
 
 ### Status før editorbeslutningen
 

@@ -31,20 +31,23 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <a href="#part9">Nullverdier</a>
 <a href="#part10">Feltflyt</a>
 <a href="#part11">Installasjon</a>
+<a href="#part12">Utgave 2</a>
 </nav><main><p>HA BREWDAY · AP4b-1 · P1 · prøvekandidat. Andre dokumenter åpnes på GitHub (main).</p>
 <section id="part0"><h1 id="part0-brew-day-assistant--overlevering-til-ny-chat">Brew Day Assistant – overlevering til ny chat</h1>
-<p><strong>Sist gjennomgått 29.12.2026.</strong> Prosjekt: <a href="https://github.com/stboee/ha-brewday">stboee/ha-brewday</a>. Arbeidsspråk: norsk. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part2">Beslutninger</a> · <a href="#part7">Verifikasjon og kontroller</a></p>
+<p><strong>Sist gjennomgått 30.12.2026.</strong> Prosjekt: <a href="https://github.com/stboee/ha-brewday">stboee/ha-brewday</a>. Arbeidsspråk: norsk. <a href="https://github.com/stboee/ha-brewday/blob/main/docs/README.md">Dokumentkart</a> · <a href="#part2">Beslutninger</a> · <a href="#part7">Verifikasjon og kontroller</a></p>
 <h2 id="part0-lim-dette-inn-i-en-ny-chat">Lim dette inn i en ny chat</h2>
 <blockquote>
 <p>Les <a href="https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md">https://github.com/stboee/ha-brewday/blob/main/OVERLEVERING.md</a> og følg leserekkefølgen der. Kontroller gjeldende main. Oppsummer hvor vi står, hva som er besluttet, hva som fortsatt er forslag, og hva vi bør gjøre først. Forklar omstartseksemplet. Si fra om kilder du ikke fikk lest. Vent med endringer til jeg ber deg starte.</p>
 </blockquote>
 <h2 id="part0-hvor-står-vi">Hvor står vi?</h2>
+<p><strong>30.12.2026 · Utgave 2 er under utforming.</strong> Les <a href="#part12">D18</a> etter D01. Eieren har godkjent retningen og arbeidsrekkefølgen. Ny mappestruktur, sesjonspeker og journal, komplette kopier og eksisterende rapportnavn. Ingen migrering. Vurder Systemkontroll, prosedyrer i editoren og dokumentasjon under brygging i prototype før samlet implementasjon. Be om siste tilbakemelding på prototypen dersom den mangler. <a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_edition2.py">Eksempelprøvene</a> er designkontroller. Ingen endring i installasjon, tagg eller publisert pakke i dette steget.</p>
+<h3 id="part0-siste-utgitte-versjon">Siste utgitte versjon</h3>
 <p><strong>29.12.2026 · Utgave 1, v2026.12.29.</strong> Eieren godkjente ordinær utgivelse etter beståtte kontroller. Kontroller <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">utgaven</a>, <code>build.json</code> og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">Actions</a> for samme commit. Installasjon på eierens HA er en separat beslutning. Tidligere utgave fungerte ifølge eieren.</p>
 <ul>
 <li>Samlet <a href="https://github.com/stboee/ha-brewday/blob/main/custom_components/bryggedagsassistent/template-editor.js">Templateeditor</a> erstatter de tre redigeringsfanene. Behold kortoppsettet i Bryggedag og Teknisk. Varighet følger aktive punkter ved lagring. <a href="#part2">D01</a> har forrang ved avvik fra eldre krav.</li>
 <li>JSON 1.0 beholdes. Lovelace-arkivet flyttes mellom brygg til <code>.storage/brewday/lovelace</code>. Domenet og entitets-ID-ene beholdes. Se <a href="#part11">oppgradering og retur</a>. Fra denne utgaven gjelder AGPL-3.0-only. Eldre MIT-utgaver beholdes med historikk.</li>
 <li><strong>Neste kontroll</strong> · Prøv en kopi av IPL på eierens HA etter klarsignal. Kontroller faserekkefølge og timerkoblinger, lagre, velg kopien på Bryggedag og prøv en hel bryggedag.</li>
-<li><strong>Neste utviklingsprioritet</strong> · Prosedyrer på både faser og fasepunkter, bilder og illustrasjoner, PDF og video, med relevant visning under brygging. Behold driftssikkerhet, backup og gjenoppretting i planen. Excel er flyttet bak disse brukerfunksjonene. SQLite avventer. Se <a href="#part2">D01</a> og det tidligere <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">designforslaget i D15</a>. Avklar utforming og datalagring før gjennomføring.</li>
+<li><strong>Prioritering per 29.12</strong> · Prosedyrer på både faser og fasepunkter, bilder og illustrasjoner, PDF og video, med relevant visning under brygging. Behold driftssikkerhet, backup og gjenoppretting i planen. Excel er flyttet bak disse brukerfunksjonene. SQLite avventer. Se <a href="#part2">D01</a> og det tidligere <a href="https://github.com/stboee/ha-brewday/blob/main/docs/D15.md">designforslaget i D15</a>. Se nå <a href="#part12">D18</a>.</li>
 </ul>
 <h3 id="part0-status-før-editorbeslutningen">Status før editorbeslutningen</h3>
 <p><strong>16.12.2026 · Ny eierbeslutning.</strong> Flytt <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">Bryggeassistent 2026.11.07-1</a> til én HA-integrasjon. Bevar utseende og funksjon i alle fem faner. Sammenlign med faktisk leveranse ved avvik i kravtekst. SQLite, medier, nye dialoger, endret profil og nye arbeidsmåter må vente når de påvirker dette målet. Se <a href="#part2">D01</a> og <a href="#part7">prøvene i D13</a>.</p>
@@ -324,6 +327,8 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p><a href="https://github.com/stboee/ha-brewday/actions/runs/49757716285">P1-kandidaten</a> besto de isolerte prøvene. Eieren har valgt ordinær GitHub-utgave <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.16">v2026.12.16</a>. Se <a href="#part7">D13</a> for prøvegrunnlaget. Neste beslutning gjelder første installasjon på eierens HA etter <a href="#part11">D11</a>. P1b krever egen tillatelse.</p>
 </section>
 <section id="part2"><h1 id="part2-d01--hva-skal-bli-enklere">D01 – Hva skal bli enklere?</h1>
+<h2 id="part2-eierbeslutning-30122026--utgave-2">Eierbeslutning 30.12.2026 · Utgave 2</h2>
+<p><a href="#part12">Ny lagringsmodell og arbeidsrekkefølge</a> har forrang for utgave 2. Hver template og hver sesjon samler alle egne filer i én mappe. Bruk sesjonspeker, JSONL, komplette sikkerhetskopier og eksisterende rapportnavn. Brudd med utgave 1 uten migrering eller historikkleser. Oppgrader mellom brygg. Bruk systemklokken. Prøv ny Systemkontroll, utvidet editor og visning under brygging før samlet implementasjon. De tekniske detaljene i D18 og prototypene er til utprøving. Utgave 1 forblir uendret.</p>
 <h2 id="part2-eierbeslutning-29122026--prioritering-etter-utgave-1">Eierbeslutning 29.12.2026 · Prioritering etter utgave 1</h2>
 <p><strong>v2026.12.29</strong> samler editoren, lagringsflytting, navneopprydding, HACS-kontroll og skjermbilder. AGPL versjon 3 gjelder fra denne utgaven. Historiske MIT-utgaver står uendret. Tagg og ordinær publisering er godkjent etter beståtte kontroller.</p>
 <p><strong>Neste brukerfunksjoner</strong> er prosedyrer knyttet til faser og fasepunkter, bilder og illustrasjoner, PDF-dokumenter og video. Vis relevant dokumentasjon mens operatøren følger bryggedagen. Prioriter dette før Excel-import og -eksport. Behold arbeidet med pålitelig omstart, tidsavvik, journal, sikkerhetskopier og tilbakeføring. JSON videreføres foreløpig.</p>
@@ -1134,6 +1139,8 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Gammel AKS-01 dekkes av leveransekontrollene. AKS-02 erstattes av A01–A03, AKS-03 av U02/U07, AKS-04 av J03/J04, AKS-05 av R01–R09, AKS-06 av B01–B11, AKS-07 av A07 og AKS-08 av A05. Dette er sporbarhet for planer, ingen overføring av testresultater.</p>
 </section>
 <section id="part7"><h1 id="part7-d13--verifikasjonsgrunnlag-og-resultater">D13 – Verifikasjonsgrunnlag og resultater</h1>
+<h2 id="part7-utgave-2--kontroll-av-design-før-implementasjon">Utgave 2 · kontroll av design før implementasjon</h2>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_edition2.py">Prøvene for D18</a> inngår i <code>python -B -m unittest discover -s tools</code>. De prøver <a href="https://github.com/stboee/ha-brewday/blob/main/spec/edition2.schema.json">skjemaet</a>, avgrensning av sesjonsvedlegg, avbrudd gjennom en hel operasjon og feil i journalen. Begge filnavnene i <a href="#part12">D18</a> sammenlignes med dagens rapportskriver i en midlertidig mappe med lokal tid i Oslo og erstattet HTML-innhold. Ingen påstand om fungerende gjenoppretting, kopiering, filkollisjoner eller HA-drift i utgave 2. Disse må prøves på implementasjonen.</p>
 <h2 id="part7-utgivelseskontroll-for-v20261229">Utgivelseskontroll for v2026.12.29</h2>
 <p><a href="https://github.com/stboee/ha-brewday/blob/main/.github/workflows/verify.yml">Arbeidsflyten</a> krever bestått HACS-kontroll og beståtte integrasjonsprøver. HA Container bruker en midlertidig konfigurasjon med en tidligere Lovelace-mappe. Prøven sammenligner både template og sikkerhetskopi før og etter flytting. Nettleseren kontrollerer kildekodelenken, editoren og sperren under brygging. Utgivelsesjobben kontrollerer filavtrykk, ordinær tagg, tre vedlegg og nedlastede byte. Kontroller faktisk status i <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">Actions</a> mot <code>commit</code> i utgavens <code>build.json</code>.</p>
 <p>Skjermbildene av <a href="https://github.com/stboee/ha-brewday/blob/main/docs/screenshots/brew-day.png">Innmesk</a> og <a href="https://github.com/stboee/ha-brewday/blob/main/docs/screenshots/timer.png">timere</a> i README er hentet fra <a href="https://github.com/stboee/ha-brewday/actions/runs/52571097402">HA-prøven av editoren</a> med testdata. Siste versjon har i tillegg en kildekodelenke under editoren. Ingen driftsdata fra eierens HA ble brukt.</p>
@@ -4020,5 +4027,165 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p><strong>Første installasjon:</strong> Hvis oppsettet ikke virker, ikke gjenta opprettelse eller slett filer for å komme videre. Avklar aktivitet først. Når inaktivitet er bekreftet: deaktiver det nye oppsettet, bevar prøvedata separat, fjern eventuelt oppsettet og integrasjonen gjennom HA og Marketplace. Gjør avtalt omstart. Kontroller at den gamle løsningen fremdeles virker. Ingen Node-RED-data skal flyttes.</p>
 <p><strong>Oppdatering A → B:</strong> Ta vare på A-artefakten med kontrollsum og en dokumentert, lukket kopi av hele <code>/config/.storage/bryggedagsassistent/</code> med <code>brewday.sqlite</code>. Ta kopien med HA stanset etter bekreftet inaktivitet. Et avbrutt eller ukjent brygg er ikke en inaktiv kopi. Oppdater til B først etter bekreftet returprøve. Sammenlign antall sesjoner, planrevisjoner, journal og versjoner før nytt syntetisk brygg.</p>
 <p><strong>B → A:</strong> Ved feil, stans videre bruk. Ved usikker aktivitet: ikke bytt filer. Bekreft inaktivitet i både mål og kopi. Deaktiver integrasjonen, bevar B-kode og B-lager separat, velg eksakt A-utgave, og ha HA stanset når den tilhørende A-datakatalogen legges tilbake som en helhet med samme eier og rettigheter. Ikke bland databasefiler, importer rader eller rull tilbake andre HA-data. Kontroller samsvar før oppsettet aktiveres. Ved manglende versjonsvalg eller uavklart tilstand: stopp og avklar. Kontroller journalen, fravær av senere B-brygg, Teknisk og gammel løsning. Dette er ikke en generell migreringsprosedyre for senere dataversjoner.</p>
+</section>
+<section id="part12"><h1 id="part12-d18--utgave-2--lagring-omstart-og-dokumentasjon">D18 · Utgave 2 – lagring, omstart og dokumentasjon</h1>
+<p>30.12.2026 · <a href="#part2">Eierbeslutninger</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/spec/edition2.schema.json">Formatforslag</a> · <a href="https://github.com/stboee/ha-brewday/blob/main/tools/test_edition2.py">Eksempelprøver</a> · <a href="#part7">Prøvestatus</a></p>
+<p>Dette er arbeidsgrunnlaget for neste utgave. <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> bruker fortsatt <a href="https://github.com/stboee/ha-brewday/blob/main/custom_components/bryggedagsassistent/archive.py">dagens arkiv</a>. Ingen av operasjonene beskrevet her er installert med denne planen.</p>
+<h2 id="part12-avtalt-retning">Avtalt retning</h2>
+<ul>
+<li>Utgave 2 bryter med det gamle lageret. Oppgrader mellom brygg. Ta vare på gammel programversjon og hele det tilhørende lageret sammen. Bli på utgave 1 dersom du trenger fortsatt tilgang til gamle data i integrasjonen. Ingen migrering, historikkleser eller overtakelse av en pågående sesjon. La gamle filer ligge urørt.</li>
+<li>Hold hver template, sikkerhetskopi og sesjon selvstendig. Behold filbasert drift og én aktiv sesjon. Bruk HAs systemtid. Prioriter ny Systemkontroll, prosedyrer og vedlegg i editoren og visning under brygging. Excel og SQLite venter.</li>
+<li>Behold arbeidsflyten fra Bryggedag, den samlede editoren, ID-er på faser og punkter, visningsrekkefølge, automatisk varighet og navn på rapporter. Ikke innfør felles mediebibliotek eller en egen revisjonsdatabase.</li>
+</ul>
+<h2 id="part12-lagring">Lagring</h2>
+<p>Eksemplene er relative til <code>/config/.storage/brewday/</code>. Fire faste mapper. Ingen mellommappe <code>lovelace/</code> for nye filer.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Plassering</th>
+<th>Innhold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>state/current_state.json</code></td>
+<td>Kun <code>{"active_session":"2026-09-25.12-40-12-2026-09-25-Gyllen-pils"}</code>. Mangler ved normal tomgang.</td>
+</tr>
+<tr class="even">
+<td><code>templates/2026-09-25-Gyllen-pils/</code></td>
+<td><code>2026-09-25-Gyllen-pils.json</code> sammen med f.eks. <code>innmesk.jpg</code>, <code>prosedyre.pdf</code> og <code>omrøring.mp4</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>template-backups/</code></td>
+<td>Én komplett ZIP av forrige mappe ved hver endring eller sletting, f.eks. <code>2026-09-25.11-24-10-2026-09-25-Gyllen-pils.zip</code>.</td>
+</tr>
+<tr class="even">
+<td><code>sessions/2026-09-25.12-40-12-2026-09-25-Gyllen-pils/</code></td>
+<td>Hele bryggedagen. Sesjonsnavn er lokalt starttidspunkt, bindestrek og templatenavn uten filendelse.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Innenfor denne sesjonen ligger følgende.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Fil eller mappe</th>
+<th>Betydning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>2026-09-25.12-40-12-2026-09-25-Gyllen-pils.jsonl</code></td>
+<td>Én journal med samme navn som sesjonsmappen. Tilføy hele operasjoner.</td>
+</tr>
+<tr class="even">
+<td><code>2026-09-25-Gyllen-pils/</code></td>
+<td>Frosset kopi av hele templatemappen med uendret JSON og alle filer. Senere endring eller sletting av originalen påvirker aldri sesjonen.</td>
+</tr>
+<tr class="odd">
+<td><code>uploads/</code></td>
+<td>Bilder, dokumenter og opptak fra denne bryggingen.</td>
+</tr>
+<tr class="even">
+<td><code>reports/</code></td>
+<td>Alle HTML-rapporter for denne sesjonen.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="part12-rapportnavn">Rapportnavn</h3>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Når</th>
+<th>Navn under <code>reports/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Under brygging eller ved klargjøring</td>
+<td><code>2026-09-25.21-58-45-2026-09-25-Gyllen-pils-brewday-report.html</code></td>
+</tr>
+<tr class="even">
+<td>Generert fra historikken</td>
+<td><code>2026-09-25.23-05-50-2026-09-25.12-40-12-2026-09-25-Gyllen-pils-historisk-rapport.html</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Begge begynner med lokal <strong>genereringstid</strong> i HA, <code>YYYY-MM-DD.HH-MM-SS</code>. Den første fortsetter med templatenavnet. Den andre fortsetter med <strong>hele opprinnelig sesjons-ID</strong>, inkludert starttid. Bruk ID-en fra mappen også ved endret tidssone. Historisk generering leser den frosne kopien og journalen og lar journalen stå urørt. Finn rapporter per sesjon, også i samlet rapportoversikt.</p>
+<p>Kontroller filnavnlengde i byte før start, inkludert den lengste rapportvarianten. Opprett nye filer uten overskriving. Ved kollisjon, også i en gjentatt klokktime, gi beskjed og la brukeren prøve igjen på et ledig tidspunkt. Behold formatet. Utgave 1 har en reserve med millisekunder som må bort.</p>
+<h2 id="part12-teknisk-utforming-til-utprøving">Teknisk utforming til utprøving</h2>
+<p><a href="https://github.com/stboee/ha-brewday/blob/main/spec/edition2.schema.json">JSON-skjemaet</a> beskriver tre filformer og tilleggene til dagens template. Behold editorens fagvalidering av eksisterende felt. Sjekk på tvers av filer, forsøk, klokkeslett og løpenumre i tillegg til skjemakontroll.</p>
+<h3 id="part12-fra-editor-til-bryggedag">Fra editor til bryggedag</h3>
+<ol type="1">
+<li>Bruk <code>schema_version</code> lik <code>2.0</code> og <code>files</code> med lokale filnavn og SHA-256 av filinnhold. Fase og fasepunkt kan hver ha sin egen <code>procedure</code> med tittel, ordnede instruksjoner og filnavn. Tillat tekst alene, vedlegg alene eller begge. Vis enkle tekstlinjer uten kjørbar HTML. Eksempel på en prosedyre følger under.</li>
+<li>Kontroller navn, filtype og innhold ved import. Vis manglende vedlegg konkret. Sperr start for den berørte templaten. Ingen absolutte stier, undermapper i vedleggsnavn, eksterne URL-er, lenker eller tvetydige navn. Behandle ZIP i en egen arbeidsmappe med kontroll av utpakket størrelse, stier og duplikater. Bruk HA-tilgangskontroll for visning og endring.</li>
+<li>Ved lagring, bygg ny mappe separat. Sjekk ledig plass til både ny mappe og backup. Lag og verifiser komplett ZIP av forrige tilstand før utskifting, også ved endring av navn eller gjenoppretting over en eksisterende template. Ved feil, behold originalen. Avbrutt mappebytte må kunne gjenkjennes og reverseres. Ingen automatisk utrenskning. Vis størrelse, dato og manuell sletting med bekreftelse. Første lagring har ingen forgjenger.</li>
+<li>«Lagre som» lager en uavhengig kopi. Mappe og JSON får samme nye navn. Full ZIP er den flyttbare enheten. Ren JSON inneholder kun referansene til vedlegg. Filer hentet fra en tidligere sesjon kopieres eksplisitt inn i ny template.</li>
+<li>Lås endringer og sjekk kladd, plass og valgt template ved start. Kopier hele mappen og verifiser kopien før klokken starter. Opprett startpost og publiser komplett sesjonsmappe før pekeren skrives. Publiser med synkronisering av filer og berørte kataloger. Avbrudd her kan etterlate en åpen sesjon uten peker.</li>
+<li>Vis prosedyrer fra sesjonskopien uten å påvirke tid eller bekreftelser. Bilder (JPEG, PNG, WebP), PDF og video (MP4, WebM) åpnes på forespørsel. Gi nedlasting hvis enheten ikke kan vise formatet. Last opp nye filer i <code>uploads/</code> før journalføring. Knytt <code>upload</code> til sesjon, fase med forsøk eller fasepunkt med både fase og forsøk. Registrer filnavn, kontrollsum og bildetekst. En fil uten journalpost etter avbrudd skal kunne inspiseres.</li>
+</ol>
+<div class="sourceCode" id="part12-cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="part12-cb1-1"><a href="#part12-cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="part12-cb1-2"><a href="#part12-cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Kontroller innmesk&quot;</span><span class="fu">,</span></span>
+<span id="part12-cb1-3"><a href="#part12-cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;steps&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Rør godt i mesken.&quot;</span><span class="ot">,</span> <span class="st">&quot;Mål og noter temperaturen.&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="part12-cb1-4"><a href="#part12-cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;attachments&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;innmesk.jpg&quot;</span><span class="ot">,</span> <span class="st">&quot;prosedyre.pdf&quot;</span><span class="ot">]</span></span>
+<span id="part12-cb1-5"><a href="#part12-cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="part12-journal-og-omstart">Journal og omstart</h3>
+<p>Én skriver. Hver operasjon lagres som én UTF-8-linje med LF. Feltene er <code>version</code>, <code>session</code>, <code>seq</code> (fra 1), <code>at_ms</code> (UTC i millisekunder), <code>events</code> og <code>sha256</code>. Beregn kontrollsummen over de andre feltene med <a href="https://github.com/stboee/ha-brewday/blob/main/custom_components/bryggedagsassistent/contracts.py">encode</a>. Startposten skal identifisere templatekopien og dens kontrollsum. Behold hendelsenes faktiske tider og stabile ID-er. Et faseskifte med avslutning og ny start tilhører samme linje. Kontroller tillatte hendelser og overganger under avspilling. Avvis ukjente versjoner.</p>
+<p>Synkroniser før utført handling vises. Ved skrivefeil stopp nye endringer og les tilbake før nytt forsøk. Vanlige tidsoppdateringer beregnes fra klokke og journal. Ingen sekundvis skriving. Kontrollsummen oppdager mange skader, men kan ikke avsløre at hele gyldige linjer har forsvunnet fra slutten eller gjenopprette et ødelagt lagringsmedium.</p>
+<p>Les peker og journal ved oppstart. Bruk systemklokken og lagrede tidsstempler. Ved bakoverhopp, unngå negativ brukt tid og dobbel registrering. Vis avvik i Systemkontroll. Ingen egen tidskilde. Med 7:43 igjen og 126 sekunder nedetid blir det <strong>5:37</strong> ved aktiv brygging og <strong>7:43</strong> ved pause. Behold forsøk og kommentarer. Vis alle forfalte punkter. Registrer automatiske forfall én gang. Manuelle bekreftelser og fasebytter krever operatøren.</p>
+<p>«Avslutt» eller siste fase lar pekeren stå til «Klargjør ny bryggedag». Lag sluttrapport, synkroniser avsluttende journalpost og fjern pekeren sist. En feil før dette skal kunne følges opp uten dobbeltføring.</p>
+<h3 id="part12-systemkontroll-og-gjenoppretting">Systemkontroll og gjenoppretting</h3>
+<p>Vis kontroll, funn, konsekvens, anbefalt tiltak og berørte filer. «Gjenopprett normal drift» analyserer først og viser konsekvensen før bekreftelse. Kontroller at grunnlaget er uendret før handling, og kjør kontrollen igjen etterpå.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Funn</th>
+<th>Tiltak</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingen peker og ingen åpen sesjon</td>
+<td>Normal tomgang.</td>
+</tr>
+<tr class="even">
+<td>Én åpen, gyldig sesjon uten peker</td>
+<td>Vis kandidat med sist registrerte handling. Tilby å gjenopprette pekeren.</td>
+</tr>
+<tr class="odd">
+<td>Ugyldig peker, manglende journal eller flere kandidater</td>
+<td>Sperr ny start. Vis hvilke mapper som må undersøkes. Ingen valg basert på nyeste dato. Verifiser eventuell gjenopprettet kopi først.</td>
+</tr>
+<tr class="even">
+<td>Siste linje mangler LF etter ellers gyldige operasjoner</td>
+<td>Vis siste sikre operasjon og mulig tap. Bevar hele originalen, gjenopprett gyldig del kun etter bekreftelse.</td>
+</tr>
+<tr class="odd">
+<td>Feil midt i journalen, ugyldig komplett linje eller ingen gyldig start</td>
+<td>Stopp. Ikke hopp over hendelser eller skriv videre. Vis mulighet for tilbakeføring.</td>
+</tr>
+<tr class="even">
+<td>Ferdig arkivert sesjon med gjenværende peker</td>
+<td>Verifiser sluttpost og rapport før tilbud om å fjerne foreldet peker.</td>
+</tr>
+<tr class="odd">
+<td>Full disk eller tapt skrivetilgang</td>
+<td>Oppgi hva som feilet. Frigjør plass eller rett tilgang og kontroller på nytt.</td>
+</tr>
+<tr class="even">
+<td>Ingen trygg reparasjon</td>
+<td>Separat bekreftet nødavslutning. Bevar rådata og merk sesjonen ufullført, eventuelt med egen statusfil i sesjonsmappen ved uleselig journal. Fjern pekeren først når statusen er varig lagret.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part12-arbeidsrekkefølge">Arbeidsrekkefølge</h2>
+<ol type="1">
+<li>Beskriv lagring, filformater og gjenoppretting. Kontroller eksemplene.</li>
+<li>Prøv Systemkontroll med simulerte avvik.</li>
+<li>Prøv prosedyrer og vedlegg i Templateeditor.</li>
+<li>Prøv visning og registrering under brygging. Gjennomgå prototypene før implementasjon.</li>
+<li>Implementer samlet i HA og prøv blant annet avbrudd ved lagring, full disk, reell omstart, manglende vedlegg og komplett tilbakeføring på en isolert kopi.</li>
+<li>Verifiser mot driftsmiljøet, dokumenter bruddet og klargjør ordinær HACS-utgave. Tagg, publisering og endringer i eierens HA krever egne klarsignal.</li>
+</ol>
 </section>
 </main></body></html>

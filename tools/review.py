@@ -12,7 +12,7 @@ PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Arbeidsplan",
          "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og Marketplace",
          "docs/D08a.md": "P1-grenser", "docs/akseptanse.md": "Prøver", "docs/D13.md": "Bevis",
          "docs/D17.md": "Systemkontroll", "docs/D17a.md": "Nullverdier", "docs/D14e.md": "Feltflyt",
-         "docs/D11.md": "Installasjon"}
+         "docs/D11.md": "Installasjon", "docs/D18.md": "Utgave 2"}
 STYLE = """
 :root{color-scheme:light dark;--page:#f7f6f1;--ink:#192f36;--paper:white;--accent:#08675c;--rule:#cedad6}
 @media(prefers-color-scheme:dark){:root{--page:#112428;--ink:#e9f2ef;--paper:#182f35;--accent:#86dfc6;--rule:#486169}}

@@ -1,5 +1,7 @@
 # Brew Day Assistant · dokumentkart
 
+**Under arbeid 30.12.2026** · [Utgave 2 – lagring, omstart og dokumentasjon](D18.md) · [Eksempelprøver](../tools/test_edition2.py). Ny lagringsstruktur gjelder først ved senere implementasjon.
+
 **Brew Day Assistant [v2026.12.29](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29)** · [Endringslogg](../CHANGELOG.md) · [Installasjon og retur](D11.md) · [Prøver og status](D13.md). Samlet editor og JSON-lagring. Prosedyrer og medier prioriteres før Excel.
 
 **Ny samtale:** [Overlevering og leserekkefølge](../OVERLEVERING.md) · [Sammenligning med Gjæringsassistentens systemkontroll](notat-systemkontroll.md) (vurdering, ikke krav).
