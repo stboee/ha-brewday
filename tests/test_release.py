@@ -1,7 +1,7 @@
 """L04 examples only; no local or remote Git writes."""
 import unittest
 
-import test_runtime  # sets up the tools path for standalone discovery
+import fixtures  # sets up the tools path for standalone discovery
 from package import archive, inputs, verify as verify_archive
 from release_check import check, date_key, SECTIONS, verify
 
@@ -20,8 +20,8 @@ class Release(unittest.TestCase):
         self.assertFalse(any(name.startswith("docs/") for name in files))
         original = archive(files)
         verify_archive(original, files)
-        for change in ({"runtime.json": b"{}"}, {"private.sqlite": b"x"},
-                       {"panel.js": files["panel.js"] + b" "}):
+        for change in ({"runtime.json": b"{}"}, {"private.json": b"x"},
+                       {"editor-card.js": files["editor-card.js"] + b" "}):
             with self.assertRaises(ValueError):
                 verify_archive(archive(files | change), files)
         files.pop("translations/nb.json")

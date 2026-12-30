@@ -3,7 +3,6 @@ from pathlib import Path
 import json
 import argparse
 
-import yaml
 
 
 def sources():
@@ -12,9 +11,7 @@ def sources():
         return (folder / name).read_text("utf8")
 
     return dict(models=json.loads(read("contracts.schema.json"))["$defs"],
-                p1=yaml.safe_load(read("p1.yaml")),
-                checks=yaml.safe_load(read("controls.yaml"))["checks"],
-                ddl=read("storage.sql"))
+                settings=json.loads(read("settings.json")))
 
 
 def generate(write=False):

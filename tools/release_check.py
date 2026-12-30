@@ -67,7 +67,7 @@ def check(tag=None, notes=None):
         line, = re.findall(r'^' + prefix + r'VERSION = "([^"]+)";?$', text, re.M)
         return line
     return verify((ROOT / "CHANGELOG.md").read_text("utf8"), manifest["version"],
-                  value("contracts.py", ""), value("panel.js", "const "), tag=tag, notes=notes)
+                  value("contracts.py", ""), value("editor-card.js", "const "), tag=tag, notes=notes)
 
 
 if __name__ == "__main__":

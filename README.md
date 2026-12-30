@@ -43,6 +43,8 @@ Backups of replaced or deleted templates are stored in `template-backups/`. To r
 
 ## Development
 
+Start with the [operator requirements and acceptance examples](docs/D02.md). The development build uses only the file-based Lovelace workflow. Finish a brew in its original version before upgrading. The [new archive layout](docs/D18.md) and the revised user interface are still under review.
+
 - [Original dashboard](https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e) · [Current decisions and priorities](docs/D01.md) · [Verification record](docs/D13.md)
 - [Norwegian documentation](docs/README.md) · [Handover](OVERLEVERING.md) · [Design review](docs/plan-og-kontroller.html)
 

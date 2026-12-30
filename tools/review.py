@@ -5,14 +5,11 @@ from pathlib import Path
 import re
 import subprocess
 
-from design import ROOT, DOC, check_links, read_sources, render, validate
+from design import ROOT, DOC, check
 
 TARGET = DOC / "plan-og-kontroller.html"
-PARTS = {"OVERLEVERING.md": "Plan og status", "docs/D16.md": "Arbeidsplan",
-         "docs/D01.md": "Valg", "docs/D05.md": "Sesjon", "docs/D08.md": "HA og Marketplace",
-         "docs/D08a.md": "P1-grenser", "docs/akseptanse.md": "Prøver", "docs/D13.md": "Bevis",
-         "docs/D17.md": "Systemkontroll", "docs/D17a.md": "Nullverdier", "docs/D14e.md": "Feltflyt",
-         "docs/D11.md": "Installasjon", "docs/D18.md": "Utgave 2"}
+PARTS = {"docs/D02.md":"Brukerkrav", "docs/D01.md":"Beslutninger", "docs/D18.md":"Utgave 2",
+         "docs/D13.md":"Prøver", "docs/D11.md":"Installasjon", "OVERLEVERING.md":"Overlevering"}
 STYLE = """
 :root{color-scheme:light dark;--page:#f7f6f1;--ink:#192f36;--paper:white;--accent:#08675c;--rule:#cedad6}
 @media(prefers-color-scheme:dark){:root{--page:#112428;--ink:#e9f2ef;--paper:#182f35;--accent:#86dfc6;--rule:#486169}}
@@ -34,15 +31,14 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 """
 
 
-def generate(sources):
+def generate():
     numbers = {name: f"part{i}" for i, name in enumerate(PARTS)}
     out = ['<!doctype html><html lang="nb"><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width,initial-scale=1">',
            '<title>HA Brewday – plan og kontroller</title><style>' + STYLE + '</style><body><nav>']
     for name, title in PARTS.items():
         out.append(f'<a href="#{numbers[name]}">{escape(title)}</a>')
-    out.append('</nav><main><p>HA BREWDAY · ' + escape(sources[0]["versjon"]) +
-               ' · P1 · prøvekandidat. Andre dokumenter åpnes på GitHub (main).</p>')
+    out.append('</nav><main><p>BREW DAY ASSISTANT · 30.12.2026 · Brukerkrav og prøver</p>')
     for path, ident in numbers.items():
         def href(match):
             target = match[1]
@@ -65,17 +61,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    sources = read_sources()
-    validate(*sources)
-    for path, body in render(*sources).items():
-        if path.read_bytes() != body.encode():
-            raise SystemExit("Regenerer først: " + str(path))
-    output = generate(sources).encode()
+    output = generate().encode()
     if args.write:
         TARGET.write_bytes(output)
     if not TARGET.is_file() or TARGET.read_bytes() != output:
         raise SystemExit("Utdatert: " + str(TARGET))
-    check_links()
+    check()
     print("HTML OK:", TARGET.name, len(PARTS), "kapitler")
 
 

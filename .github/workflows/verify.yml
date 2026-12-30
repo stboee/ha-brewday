@@ -1,14 +1,14 @@
 name: Brew Day Assistant verification
 on:
   push:
-    branches: [main]
+    branches: [main, utgave-2-filarkiv]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: p1-${{ github.ref }}
+  group: brewday-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
           version: "3.1.11.1"
       - name: Test dependencies
         run: python -m pip install -r tools/requirements.txt playwright==1.56.0
-      - name: Version, engine, SQLite, panel and archive
+      - name: Template, timeline, journal, reports and archive
         run: python -B tools/trial.py
       - name: Contracts, design and documentation
         run: |
@@ -66,15 +66,14 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-          ref: 55d9804f4ad464e06eca287d2d20696d2859d2db
+          ref: 10c5d19cedd2b6ab61656d35e6e7c25990be73a4
           path: previous
       - name: Isolated code and data return
         run: python -B tests/return_trial.py previous dist/bryggedagsassistent.zip
-      - name: Chromium, desktop and mobile
+      - name: Install Chromium for the desktop and mobile dashboard tests
         run: |
           python -m playwright install --with-deps chromium
           mkdir -p evidence
-          python -B tests/browser_trial.py --screens evidence
       - name: Home Assistant Container with disposable configuration
         run: |
           cp tests/ha_trial.py tests/ipl-1.0.json dist/
@@ -82,7 +81,7 @@ jobs:
       - name: Verified candidate, not a release
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: p1-candidate-${{ github.sha }}
+          name: brewday-candidate-${{ github.sha }}
           path: |
             dist/*.zip
             dist/build.json
@@ -92,10 +91,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: p1-evidence-${{ github.sha }}
+          name: brewday-evidence-${{ github.sha }}
           path: |
             evidence/*.png
-            tests/p1a-result.json
+            tests/archive-result.json
           retention-days: 7
 
   # Only the approved v2026.12.29 release push from the tested editor commit.
@@ -122,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh run download "$GITHUB_RUN_ID" -n "p1-candidate-$GITHUB_SHA" -D dist
+          gh run download "$GITHUB_RUN_ID" -n "brewday-candidate-$GITHUB_SHA" -D dist
           cd dist
           jq -e --arg sha "$GITHUB_SHA" --arg version "${TAG#v}" \
             '.commit == $sha and .version == $version and (.archives | length == 2)' build.json

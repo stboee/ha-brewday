@@ -1,4 +1,4 @@
-"""Load the pinned AP4b sources on the worker thread, never on HA's event loop."""
+"""Load the template validation rules on the worker thread, never on HA's event loop."""
 import json
 from pathlib import Path
 
@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator, validators
 DOMAIN = "bryggedagsassistent"
 NAME = "Brew Day Assistant"
 SIDEBAR_ICON = "mdi:hops"
-VERSION = "2026.12.29"
+VERSION = "2026.12.30a1"
 ROOT = Path(__file__).parent
 STRICT = validators.extend(Draft202012Validator, type_checker=(
     Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)))
@@ -38,10 +38,7 @@ class Contracts:
     def __init__(self):
         bundle = ROOT / "runtime.json"
         data = json.loads(bundle.read_bytes())
-        self.ddl = data["ddl"]
-        self.rules = data["checks"]
-        self.spec = spec = data["p1"]
-        self.routes = {route[0]: route[1:3] for route in spec["routes"]}
+        self.spec = data["settings"]
         self.validators = {name: STRICT({"$defs": data["models"], "$ref": "#/$defs/" + name})
                            for name in data["models"]}
 

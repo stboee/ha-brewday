@@ -1,6 +1,7 @@
 /* Lovelace owns the authenticated connection. Only the dedicated editor protocol
  * crosses the sandbox boundary. No access token is passed into the frame. */
-const VERSION = import.meta.url.split("/").at(-2);
+const VERSION = "2026.12.30a1";
+if (import.meta.url.split("/").at(-2) !== VERSION) throw new Error("Last inn Templateeditor på nytt.");
 const TYPE = "bryggedagsassistent/editor";
 const fallback = new Map();
 const editorActions = new Set(["list", "open", "sample", "create", "save", "delete"]);

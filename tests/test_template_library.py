@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from test_runtime import NOW
+from fixtures import NOW
 from bryggedagsassistent import library_root
 from bryggedagsassistent.archive import NONE, SAMPLE
 from bryggedagsassistent.brew import Brew

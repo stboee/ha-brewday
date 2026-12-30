@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 import yaml
 
-from test_runtime import HERE, IPL, NOW
+from fixtures import HERE, IPL, NOW
 from bryggedagsassistent.archive import NONE, SAMPLE
 from bryggedagsassistent.brew import Brew, COMMANDS
 from bryggedagsassistent.contracts import ROOT, encode

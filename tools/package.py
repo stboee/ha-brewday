@@ -12,13 +12,13 @@ from sources import generate, sources
 
 DOMAIN = COMPONENT.name
 ASSET = DOMAIN + ".zip"
-NAMES = {"__init__.py", "config_flow.py", "contracts.py", "engine.py", "service.py",
+NAMES = {"__init__.py", "config_flow.py", "contracts.py",
          "archive.py", "brew.py", "button.py", "dashboard.py", "editor.py", "editor_api.py", "template_library.py",
          "editor-card.js", "template-editor.js", "template-editor.html", "entity.py", "number.py",
-         "p1_adapter.py", "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
+         "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
          "dashboard.yaml", "referansetemplate-2026-09-26-IPL-schema-1.0.json",
-         "checks.py", "plans.py", "storage.py", "worker.py", "transport.py", "runtime.json",
-         "panel.js", "manifest.json", "translations/en.json", "translations/nb.json",
+         "plans.py", "runtime.json",
+         "manifest.json", "translations/en.json", "translations/nb.json",
          "brand/icon.png", "brand/icon@2x.png"}
 
 
@@ -28,7 +28,7 @@ def digest(data):
 
 def inputs():
     check()
-    target = sources()["p1"]
+    target = sources()["settings"]
     metadata = json.loads((ROOT / "hacs.json").read_bytes())
     manifest = json.loads((COMPONENT / "manifest.json").read_bytes())
     if metadata != dict(name=manifest["name"], zip_release=True, filename=ASSET,
@@ -89,13 +89,13 @@ def build(output, commit):
     files = inputs()
     data = archive(files)
     verify(data, files)
-    record = json.loads((ROOT / "tests/p1a-result.json").read_bytes())
+    record = json.loads((ROOT / "tests/archive-result.json").read_bytes())
     if record["temporary_archive"]["sha256"] != digest(data):
         raise ValueError("Feil arkiv i testbevis")
     meta = json.loads(files["manifest.json"])
     project = {p.relative_to(ROOT).as_posix(): p.read_bytes() for folder in ("spec", "docs", "tools", "tests")
                for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts
-               and p.suffix in {".py", ".json", ".yaml", ".sql", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
+               and p.suffix in {".py", ".json", ".yaml", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
     for name in ("LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
                  "docs/screenshots/brew-day.png", "docs/screenshots/timer.png",
                  ".github/workflows/verify.yml"):
@@ -109,8 +109,8 @@ def build(output, commit):
     verify(docs, project)
     version = meta["version"]
     package_name = f"ha-brewday-{version}-project.zip"
-    manifest = dict(version=version, commit=commit, domain=DOMAIN, target=sources()["p1"]["target"],
-                    requirements=meta["requirements"], data_version=3,
+    manifest = dict(version=version, commit=commit, domain=DOMAIN, target=sources()["settings"]["target"],
+                    requirements=meta["requirements"], template_schema="1.0",
                     files={k: digest(v) for k, v in sorted(project.items())},
                     archives={ASSET: digest(data), package_name: digest(docs)})
     output.mkdir(parents=True, exist_ok=True)

@@ -2,6 +2,8 @@
 
 ## Ikke utgitt
 
+Utviklingsversjon 2026.12.30a1. Bare den filbaserte Lovelace-løsningen lastes. Ingen åpning eller endring av det første P1-lageret. Avslutt gamle brygg i riktig utgave før en eventuell oppgradering. Oppdatert kravgrunnlag og prøver av betjeningsflaten. D18 og prototypen beskriver senere arbeid.
+
 ## v2026.12.29 – Samlet templateeditor og nytt lagringssted
 
 ### Før installasjon
@@ -69,7 +71,7 @@ Legg til `https://github.com/stboee/ha-brewday` som egendefinert integrasjon i M
 - Åpne Bryggedag i sidefeltet som HA-administrator. Panelet og motoren følger samme integrasjon.
 - Importer [IPL-eksemplet i JSON 1.0](https://github.com/stboee/ha-brewday/blob/v2026.12.16/tests/ipl-1.0.json), lagre en revisjon og følg faser, fasepunkter og timere.
 - Bekreft neste manuelle punkt, lagre kommentarer, sett bryggingen på pause og fortsett.
-- Gjenoppta en aktiv sesjon fra SQLite-journalen etter ny innlasting. Se fase, forsøk, punkt og tidsavvik.
+- Gjenoppta en aktiv sesjon fra den opprinnelige journalen etter ny innlasting. Se fase, forsøk, punkt og tidsavvik.
 
 ### Rettet
 
@@ -78,7 +80,7 @@ Legg til `https://github.com/stboee/ha-brewday` som egendefinert integrasjon i M
 
 ### Data og oppgradering
 
-Første utgave bruker en privat SQLite-database med dataversjon 3. Gamle Node-RED-sesjoner og rapporter blir liggende i den gamle løsningen. `build.json` viser kildecommit, avhengigheter og SHA-256 for begge arkivene.
+Første utgave bruker et eget privat lager med dataversjon 3. Gamle Node-RED-sesjoner og rapporter blir liggende i den gamle løsningen. `build.json` viser kildecommit, avhengigheter og SHA-256 for begge arkivene.
 
 ### Verifikasjon og begrensninger
 
