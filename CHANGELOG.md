@@ -2,13 +2,32 @@
 
 ## Ikke utgitt
 
-**2026.12.31a1 · Utgave 2 under utvikling. Bryter med tidligere lagring.**
+## v2026.12.31 – Utgave 2 med ny bryggevisning, prosedyrer og filarkiv
 
-- Avslutt brygg i gammel versjon. Sikre kode og data samlet. Ingen migrering eller lesing av gammelt arkiv. Tidligere data blir liggende. Se [installasjon og retur](docs/D11.md).
-- Bryggedag får tidslinje med klokkeslett, samlet tidsstyring og bredere plass til fasepunkter. Beholder minuttruter, frister og kommentarer.
-- Rediger ordinære felt, trinn og vedlegg under valgt rad. Flytt en hel template som ZIP. Åpne kopierte prosedyrer og lagre egne vedlegg under brygging.
-- Nytt [filarkiv](docs/D18.md) med liten peker, journal per sesjon, komplette sikkerhetskopier og rapporter under sesjonen. Systemkontroll tilbyr forklaring og bekreftet gjenoppretting ved entydig grunnlag.
-- [Brukerkrav](docs/D02.md), kildearkiv, kravlogg og [prøver](docs/D13.md) følger utviklingen. Eldre P1-panel er tatt ut. Se prøvematrise før bruk.
+### Før installasjon
+
+**Brytende endring. Utgave 2 åpner et nytt arkiv.** Gamle filer blir liggende urørt. Trenger du tilgang til gamle sesjoner i integrasjonen, behold utgave 1 med tilhørende data.
+
+Fullfør brygg og velg **Klargjør ny bryggedag** i gammel versjon. Eksporter templater du vil ta med som JSON. Ta en sikkerhetskopi av hele HA-konfigurasjonen med skjult `.storage` og behold gammel programversjon. Velg **2026.12.31** i HACS eller Marketplace, start Home Assistant på nytt og last nettlesersiden på nytt. [Installasjon og retur](https://github.com/stboee/ha-brewday/blob/v2026.12.31/docs/D11.md)
+
+### Nytt
+
+- **Bryggedag** viser en felles tidslinje med lokale klokkeslett. På brede skjermer får Tidsstyring venstre tredel og Fasepunkter høyre to tredeler. Minuttruter, frister, bekreftelser og kommentarer er beholdt.
+- **Templateeditor** viser feltene under valgt fase eller fasepunkt. Legg til trinn, bilder, PDF og video. Eksporter en komplett template som ZIP.
+- Åpne prosedyrer under brygging. Lagre egne vedlegg på brygget, fasen eller fasepunktet og kopier ønskede filer til en senere template.
+- **Teknisk** har utvidbare kontroller med funn, konsekvens og tiltak. Kontroller og bekreft foreslått gjenoppretting før en endring gjøres.
+
+### Rettet
+
+Etter avbrudd kontrolleres sesjonspekeren og journalen før ny start. Manuelle punkter venter på bekreftelse. Ved flere mulige aktive sesjoner blir start sperret. En ufullstendig siste journallinje kan fjernes etter bekreftelse med originalen bevart.
+
+### Data og oppgradering
+
+Nye data ligger under `.storage/brewday/`. Det gamle `lovelace/`-arkivet migreres ikke. Bruk **Importer** i Templateeditor for hver ønsket JSON 1.0-fil og kontroller beregnede tider før lagring. Hver sesjon får en egen kopi av templaten med vedlegg, en JSONL-journal, egne opplastinger og rapporter. Før endring eller sletting av en lagret template opprettes en komplett ZIP-sikkerhetskopi. [Filstruktur og gjenoppretting](https://github.com/stboee/ha-brewday/blob/v2026.12.31/docs/D18.md)
+
+### Verifikasjon og begrensninger
+
+Prøvd i Home Assistant Container 2026.12.2 med testdata, Chromium på mobil- og PC-bredder, HACS-validering og isolert tilbakeføring. Filgrensene er 128 MiB per vedlegg og 256 MiB per utpakket template. PDF- og videovisning avhenger av nettleseren. Prøv egne filer og sikkerhetskopier før første brygg. Fysisk strømbrudd og full gjenoppretting av et driftsmiljø gjenstår. [Prøveoversikt](https://github.com/stboee/ha-brewday/blob/v2026.12.31/docs/D13.md)
 
 ## v2026.12.29 – Samlet templateeditor og nytt lagringssted
 

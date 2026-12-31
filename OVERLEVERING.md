@@ -11,11 +11,13 @@
 
 ## Status og neste prioritet
 
-Den siste ordinære utgaven ved oppstart var v2026.12.29. Den har samlet editor, opprinnelig operatørvisning og `lovelace/current.json`. **2026.12.31a1 på utgave-2-filarkiv er utviklingskode.** Kontroller utfallet i Actions for den konkrete revisjonen. Det foreligger ingen godkjenning av utgave 2 for publisering eller endring av eierens installasjon.
+[v2026.12.31](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31) er utgave 2. Eieren har godkjent ordinær utgivelse. Kontroller tagg, siste utgave og [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) før videre arbeid. Installasjon i eierens HA er en egen oppgave.
+
+**Oppgrader bare mellom brygg.** Ingen migrering av gammelt arkiv. Behold [v2026.12.29](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29) med tilhørende data for å åpne utgave 1-sesjoner. Eldre JSON-templater kan importeres enkeltvis. Se [installasjon og retur](docs/D11.md).
 
 Utgangspunktet er godkjent prototype 6. [Bryggedag og Teknisk](custom_components/bryggedagsassistent/workspace.js), [editor](custom_components/bryggedagsassistent/template-editor.js) og [filarkiv](docs/D18.md) er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold de tomme plassene. `tests/reference.yaml` er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. [Kildene](docs/kilder/README.md) og endringsloggen for krav skal følge videre arbeid.
 
-Prioriter praktisk kontroll av [åpne punkter](docs/provematrise.md) med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Kontroller dato, HACS, skjermbilder og retur før egen beslutning om ordinær utgave. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.
+Prioriter praktisk kontroll av [åpne punkter](docs/provematrise.md) med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.
 
 **Omstartsprøven** har 7:43 igjen til Fyll meskevann, samme faseforsøk og en lagret kommentar. 126 sekunder nedetid gir 463 − 126 = 337 sekunder, altså 5:37 igjen. Ved pause er det 7:43. Manuelle punkter som forfaller under nedetid skal fortsatt vente på operatøren.
 
