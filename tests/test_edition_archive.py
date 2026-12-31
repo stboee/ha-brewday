@@ -71,6 +71,14 @@ class Files(unittest.TestCase):
                 self.a.install(SAMPLE,sha(IPL),json.loads(IPL),self.clock)
         self.assertEqual((folder/SAMPLE).read_bytes(),IPL)
         self.assertEqual(list(self.a.backups.iterdir()),[])
+        self.a.install(SAMPLE,sha(IPL),json.loads(IPL),self.clock)
+        after = (folder/SAMPLE).read_bytes()
+        saved = next(self.a.backups.iterdir())
+        original_zip = saved.read_bytes()
+        with self.assertRaisesRegex(ValueError, "dette sekundet"):
+            self.a.install(SAMPLE,sha(after),None,self.clock)
+        self.assertEqual(saved.read_bytes(),original_zip)
+        self.assertEqual((folder/SAMPLE).read_bytes(),after)
 
     def test_frozen(self):
         plan = json.loads(IPL)
@@ -101,6 +109,11 @@ class Files(unittest.TestCase):
         self.assertEqual(self.log.read_bytes(),raw)
         path = self.log.parent/"reports"/(self.a.stamp(self.clock)+"-"+self.sid+"-historisk-rapport.html")
         self.assertIn("bilde.png",path.read_text())
+        photo = self.log.parent/"uploads"/"bilde.png"
+        photo.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        self.a.inspect()
+        self.assertTrue(any("bilde.png" in msg for msg in self.a.orphans))
+        self.assertFalse(self.a.problem)  # An observation warning must not damage the log.
         with self.assertRaises(ValueError):
             self.a.report(self.a.replay(self.sid),self.clock,True)
 

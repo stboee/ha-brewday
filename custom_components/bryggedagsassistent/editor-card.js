@@ -141,7 +141,13 @@ class BrewdayTemplateEditor extends HTMLElement {
           pdf.src=URL.createObjectURL(data.file);
           pdf.title="Dokument";
           pdf.style.cssText="display:block;width:88vw;height:82dvh;border:0";
-          pop.append(close,pdf);
+          const download = document.createElement("a");
+          download.href=pdf.src;
+          download.download=data.file.name||"dokument.pdf";
+          download.textContent="Last ned " + download.download;
+          download.style.cssText="margin-inline-start:12px;overflow-wrap:anywhere";
+          pop.style.cssText="border:0;border-radius:12px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#222)";
+          pop.append(close,download,pdf);
           pop.onclose=()=>{URL.revokeObjectURL(pdf.src);pop.remove()};
           this.shadowRoot.append(pop);
           pop.showModal();

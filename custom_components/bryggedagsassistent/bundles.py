@@ -128,6 +128,20 @@ def base_plan(plan):
     return encode(copy)
 
 
+def check_media(path, digest, contracts):
+    """Avoid rereading unchanged videos on every phase transition. Recheck on file change."""
+    ensure(not path.is_symlink() and path.is_file(), f"Mangler gyldig fil {path.name}")
+    info = path.stat()
+    key = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    cache = vars(contracts).setdefault("_checked_media", {})
+    if cache.get(path) != (key, digest):
+        ensure(media(path.name, read_file(path)) == digest, f"Ugyldig vedlegg {path.name}")
+        if len(cache) >= 4096:
+            cache.pop(next(iter(cache)))
+        cache[path] = (key, digest)
+    return info.st_size
+
+
 def checked(folder, name, contracts):
     from .editor import validate
     directory(folder)
@@ -139,9 +153,8 @@ def checked(folder, name, contracts):
     total = len(raw)
     for file, digest in files.items():
         p = folder / file
-        data = read_file(p)
-        total += len(data)
-        ensure(total <= MAX_BUNDLE and media(file, data) == digest, f"Ugyldig vedlegg {file}")
+        total += check_media(p, digest, contracts)
+        ensure(total <= MAX_BUNDLE, "For stor template med vedlegg")
     ensure({p.name for p in folder.iterdir()} == {name, *files}, "Uregistrerte filer i " + folder.name)
     return plan, warnings, sha(raw), path.stat().st_mtime_ns // 1000000
 

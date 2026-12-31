@@ -328,7 +328,7 @@ function historyPanel(){
  return `<section class="card stack pad"><h2>Historisk rapport</h2>
  <label>Sesjon<select id="history">${options(state.history,state.chosen)}</select></label>
  ${btn("historical","paper","Generer historisk rapport","soft","Generer historisk rapport",state.chosen==="Ingen sesjoner"?"disabled":"")}
- ${reportLink(state.reports.find(n=>n.endsWith("-historisk-rapport.html")))}</section>`;
+ ${reportLink(state.reports.find(n=>n.slice(20)===state.chosen+"-historisk-rapport.html"))}</section>`;
 }
 function screen(){
  const top=`<div class="split brewTop"><div class="row"><h1>Bryggedag</h1>${badge(state.name,"blue")}${flow==="run"?badge("Forsøk "+state.attempt):""}</div></div>`;

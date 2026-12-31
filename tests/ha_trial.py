@@ -163,6 +163,9 @@ async def exercise(hass, session, icons):
         request["plan"]["note"] = "Ny kopi"
         written = await editor(author, 3, "save", request)
         await editor(author, 4, "save", request, "invalid")
+        # Each ZIP has a unique local-second name. A second change in the
+        # same second would correctly be rejected rather than overwrite it.
+        await asyncio.sleep(1.05)
         await editor(author, 5, "delete", dict(file=testfile, rev=written["rev"]))
         await editor(author, 6, "draft", {"dirty": True})
         await call(author, 7, "button", "start", denied=True)

@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 from tempfile import mkdtemp
 
-from .bundles import SID, atomic, checked, decode, directory, ensure, media, media_name, read_file, sha, space, sync
+from .bundles import SID, atomic, check_media, checked, decode, directory, ensure, media, media_name, read_file, sha, space, sync
 from .contracts import Fault, encode
 from .timeline import phases
 
@@ -208,9 +208,15 @@ class Journal:
                 self.records[sid] = session["outcome"]
                 if not session["closed"]:
                     opened.append(sid)
-                names = {e["file"] for e in session["events"] if e["kind"] == "upload"}
-                actual = {f.name for f in directory(p / "uploads").iterdir() if not f.is_symlink()}
-                self.orphans.extend(f"{sid}/uploads/{n}" for n in names ^ actual)
+                expected = {e["file"]:e["sha256"] for e in session["events"] if e["kind"] == "upload"}
+                folder = directory(p / "uploads")
+                actual = {f.name for f in folder.iterdir()}
+                self.orphans.extend(f"{sid}/uploads/{n}" for n in expected.keys() ^ actual)
+                for n in expected.keys() & actual:
+                    try:
+                        check_media(folder / n, expected[n], self.contracts)
+                    except (OSError, ValueError):
+                        self.orphans.append(f"{sid}/uploads/{n} (kontroll feilet)")
             except ERRORS as exc:
                 self.records[sid] = "unclassified"
                 damaged.append((sid, str(exc)))

@@ -47,7 +47,7 @@ def run(folder, pw):
 
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1440,"height":1100},locale="nb-NO")
-    page.set_default_timeout(5000)
+    page.set_default_timeout(11000)
     page.on("pageerror",lambda e: (errors.append(e.message),print(e.stack[:350])))
     page.on("console",lambda m: errors.append(m.text[:180]) if m.type=="error" else None)
     page.expose_function("rpc",rpc)
@@ -73,8 +73,29 @@ def run(folder, pw):
         click("pAdd")
         click("pStep")
         f.locator('[data-p="0"]').fill("Kontroller nivået")
-        f.locator("#pInput").set_input_files(ROOT/"brand/icon.png")
-        ready(".pfile")
+        page_pdf=browser.new_page()
+        page_pdf.set_content("<h1>Kontroller vannmengden</h1>")
+        pdf=page_pdf.pdf()
+        page_pdf.close()
+        video=bytes(page.evaluate("""async()=>{
+          const canvas=document.createElement('canvas');
+          canvas.width=96;canvas.height=64;
+          const ctx=canvas.getContext('2d'),stream=canvas.captureStream(12);
+          const capture=new MediaRecorder(stream,{mimeType:"video/webm;codecs=vp8"});
+          const chunk=new Promise(resolve=>capture.ondataavailable=e=>resolve(e.data));
+          capture.start();
+          for(const color of ["#167561","#fff","#ffb300"]){
+            ctx.fillStyle=color;ctx.fillRect(0,0,96,64);
+            await new Promise(r=>setTimeout(r,150));
+          }
+          capture.stop();
+          return Array.from(new Uint8Array(await (await chunk).arrayBuffer()));
+        }"""))
+        f.locator("#pInput").set_input_files([
+            dict(name="icon.png",mimeType="image/png",buffer=(ROOT/"brand/icon.png").read_bytes()),
+            dict(name="test.pdf",mimeType="application/pdf",buffer=pdf),
+            dict(name="test.webm",mimeType="video/webm",buffer=video)])
+        ready('[data-a="pFile:2"]')
         click("saveAs")
         f.locator("#libname").fill("Prøve")
         click("ok")
@@ -85,7 +106,7 @@ def run(folder, pw):
             click("zip")
         z=downloaded.value.path()
         with ZipFile(z) as archive:
-            assert set(archive.namelist())=={"Prove.json","icon.png"}
+            assert set(archive.namelist())=={"Prove.json","icon.png","test.pdf","test.webm"}
         print("Procedure, upload, save as and complete ZIP OK")
         f=go("brew")
         ready("#selection")
@@ -112,9 +133,18 @@ def run(folder, pw):
         click("file:0")
         ready("dialog img")
         page.keyboard.press("Escape")
+        click("file:1")
+        page.get_by_role("link",name="Last ned test.pdf").wait_for()
+        page.get_by_role("button",name="Lukk PDF").click()
+        click("file:2")
+        ready("dialog video")
+        f.locator("dialog video").evaluate("v=>v.readyState>=1||new Promise((ok,fail)=>{v.onloadedmetadata=()=>ok(true);v.onerror=fail;setTimeout(()=>fail(Error('video')),4000)})")
+        assert f.locator("dialog video").evaluate("v=>v.videoWidth")==96
+        f.locator("dialog video").evaluate("async v=>{v.muted=true;await v.play()}")
+        page.keyboard.press("Escape")
         page.keyboard.press("Escape")
         ready("#note")
-        now += 206000
+        now = brew.view(now).attempts[-1]["start"] + 209000  # save advances another three seconds
         f.locator("#note").fill("Prøvenotat · 76,5 °C før innmesk")
         click("note")
         f.locator("#lastNote").get_by_text("Prøvenotat",exact=False).first.wait_for()
@@ -167,8 +197,21 @@ def run(folder, pw):
         ready(".checkline")
         click("expandall")
         ready(".explanation")
-        assert not errors,errors
         print("Reports and expandable system checks OK")
+        f=go("editor")
+        ready(".pcard")
+        f.locator("#file").set_input_files(dict(name="Prove.zip", mimeType="application/zip",buffer=z.read_bytes()))
+        f.get_by_role("heading",name="Prove-2",exact=True).first.wait_for()
+        click("pChoose")
+        click("pLink:3")
+        ready('[data-a="pFile:3"]')
+        click("saveAs")
+        f.locator("#libname").fill("Kopi")
+        click("ok")
+        f.get_by_text("Lagret i Home Assistant",exact=False).first.wait_for()
+        assert len(brew.archive.read_template("Kopi.json")[0]["files"])==4
+        assert not errors,errors
+        print("PDF dialog, WebM decoding, ZIP import and session attachment reuse OK")
     except Exception:
         print(f.locator("body").inner_text(timeout=800)[-500:])
         page.screenshot(path="evidence/failed.png")

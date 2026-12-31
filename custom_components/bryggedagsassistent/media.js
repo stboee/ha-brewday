@@ -42,6 +42,10 @@ const mediaIO=(()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
   async function show(file){
+    if(file.type==="application/pdf"){
+      port.postMessage({kind:"pdf",file});
+      return;
+    }
     const dialog=document.createElement("dialog");
     dialog.style.cssText="width:min(96vw,1180px);padding:12px;color:var(--ink);background:var(--paper);border-radius:12px";
     const bar=document.createElement("div");
@@ -53,22 +57,17 @@ const mediaIO=(()=>{
     const url=URL.createObjectURL(file);
     action("Last ned",()=>save(file));
     action("Lukk",()=>dialog.close());
-    if(file.type==="application/pdf"){
-      const open=()=>port.postMessage({kind:"pdf",file});
-      action("Vis PDF",open);open();
+    const report=file.type==="text/html";
+    const el=document.createElement(report?"iframe":file.type.startsWith("video/")?"video":"img");
+    el.style.cssText="width:100%;height:72dvh;object-fit:contain;border:0;background:#fff";
+    if(report){
+      el.sandbox="";el.title=file.name;
+      el.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'+await file.text();
     }else{
-      const report=file.type==="text/html";
-      const el=document.createElement(report?"iframe":file.type.startsWith("video/")?"video":"img");
-      el.style.cssText="width:100%;height:72dvh;object-fit:contain;border:0;background:#fff";
-      if(report){
-        el.sandbox="";el.title=file.name;
-        el.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'+await file.text();
-      }else{
-        el.controls=true;el.src=url;el.alt=file.name;
-        el.onerror=()=>el.replaceWith("Nettleseren kan ikke vise filen. Bruk Last ned.");
-      }
-      dialog.append(el);
+      el.controls=true;el.src=url;el.alt=file.name;
+      el.onerror=()=>el.replaceWith("Nettleseren kan ikke vise filen. Bruk Last ned.");
     }
+    dialog.append(el);
     document.body.append(dialog);
     dialog.onclose=()=>{dialog.remove();URL.revokeObjectURL(url)};
     dialog.showModal();
