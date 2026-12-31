@@ -13,7 +13,7 @@ from sources import generate, sources
 DOMAIN = COMPONENT.name
 ASSET = DOMAIN + ".zip"
 NAMES = {"__init__.py", "config_flow.py", "contracts.py",
-         "archive.py", "brew.py", "button.py", "dashboard.py", "editor.py", "editor_api.py", "template_library.py",
+         "archive.py", "journal.py", "bundles.py", "workspace.py", "media.js", "workspace.js", "workspace.html", "brew.py", "button.py", "dashboard.py", "editor.py", "editor_api.py", "template_library.py",
          "editor-card.js", "template-editor.js", "template-editor.html", "entity.py", "number.py",
          "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
          "dashboard.yaml", "referansetemplate-2026-09-26-IPL-schema-1.0.json",
@@ -97,7 +97,7 @@ def build(output, commit):
                for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts
                and p.suffix in {".py", ".json", ".jsonl", ".yaml", ".md", ".html", ".js", ".cjs", ".mjs", ".svg", ".txt"}}
     for name in ("LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "OVERLEVERING.md", "hacs.json",
-                 "docs/screenshots/brew-day.png", "docs/screenshots/timer.png",
+                 "docs/screenshots/utgave-2.png", "docs/screenshots/brew-day.png", "docs/screenshots/timer.png",
                  ".github/workflows/verify.yml"):
         project[name] = (ROOT / name).read_bytes()
     for name in sorted(NAMES | {"strings.json"}):

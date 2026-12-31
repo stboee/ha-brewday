@@ -89,8 +89,11 @@ def render(session, now, local):
     items = {i["id"]: i for p in view.phases for i in p["items"]}
     log, buttons = [], []
     for e in events:
-        kind, key = e["kind"], e["phase"]
-        title = label(key, e["attempt"])
+        kind, key = e["kind"], e.get("phase")
+        title = label(key, e.get("attempt", 0))
+        if kind == "upload":
+            log.append(row([clock(e["at"]), title, e.get("point", "Vedlegg"), e["file"], e["caption"], ""]))
+            continue
         if kind == "button":
             buttons.append(row([clock(e["at"]), title, e.get("name", "–"), e["label"], e["command"], e["result"]]))
             continue

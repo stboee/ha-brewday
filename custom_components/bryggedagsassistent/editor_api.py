@@ -5,7 +5,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 
 from .contracts import DOMAIN, ROOT, VERSION, Fault
-from .template_library import execute
+from .workspace import Transfers
 
 ROUTE = f"/brewday-assets/{VERSION}"
 MODULE = ROUTE + "/editor-card.js"
@@ -14,7 +14,7 @@ COMMAND = f"{DOMAIN}/editor"
 
 async def register(hass, state):
     if not state.get("editor_registered"):
-        files = ("editor-card.js", "template-editor.html", "template-editor.js")
+        files = ("workspace.html", "workspace.js", "media.js", "editor-card.js", "template-editor.html", "template-editor.js")
         await hass.http.async_register_static_paths([
             StaticPathConfig(f"{ROUTE}/{name}", str(ROOT / name), False) for name in files
         ])
@@ -70,10 +70,22 @@ async def handle(hass, connection, msg):
                 draft(controller, connection, data["dirty"])
                 result = {}
             else:
+                slot = (DOMAIN, "transfers", controller)
+                if slot not in connection.subscriptions:
+                    channel = await hass.async_add_executor_job(Transfers)
+
+                    @callback
+                    def cleanup():
+                        hass.async_add_executor_job(channel.tmp.cleanup)
+
+                    cleanup.channel = channel
+                    connection.subscriptions[slot] = cleanup
+                transfers = connection.subscriptions[slot].channel
+
                 def work():
                     stamp = now()
-                    reply = execute(controller.brew, stamp, op, data)
-                    snapshot = controller.brew.project(stamp) if op in ("create", "save", "delete") else None
+                    reply = transfers.run(controller.brew, stamp, op, data, bool(controller.drafts))
+                    snapshot = controller.brew.project(stamp) if op in ("create", "save", "delete","observe","repair","act","scan","undoSwap") else None
                     return reply, snapshot
 
                 result, snapshot = await hass.async_add_executor_job(work)

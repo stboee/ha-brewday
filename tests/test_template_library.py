@@ -17,12 +17,14 @@ class Library(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.brew = Brew(self.root / DOMAIN / "lovelace", "Europe/Oslo", NOW)
+        self.clock = NOW
+        self.brew = Brew(library_root(self.root), "Europe/Oslo", NOW)
         self.brew.load(SAMPLE)
         self.original = self.call("open", file=SAMPLE)
 
     def call(self, op, **data):
-        return execute(self.brew, NOW, op, data)
+        self.clock += 1000
+        return execute(self.brew, self.clock, op, data)
 
     def test_automatic_ipl_durations(self):
         original = self.original["plan"]
@@ -91,16 +93,12 @@ class Library(unittest.TestCase):
         self.assertEqual(self.brew.session["plan"]["phases"][1]["duration_min"], 15)
 
     def test_json_folder_upgrade(self):
-        old = self.brew.archive.root
-        (old / "reports" / "keep.html").write_bytes(b"archive")
         new = library_root(self.root)
-        self.assertEqual(new, self.root / "brewday" / "lovelace")
-        self.assertFalse(old.exists())
-        self.assertEqual(library_root(self.root), new)
-        self.assertEqual((new / "reports" / "keep.html").read_bytes(), b"archive")
-        other = Brew(new, "Europe/Oslo", NOW)
-        self.assertEqual(other.archive.read_template(SAMPLE)[2], self.original["rev"])
-        old.mkdir()
-        with self.assertRaises(ValueError):
-            library_root(self.root)
-        self.assertTrue((new / "templates" / SAMPLE).exists())
+        self.assertEqual(new, self.root / "brewday")
+        for old in (new / "lovelace", self.root / DOMAIN / "lovelace"):
+            old.mkdir(parents=True)
+            (old / "current.json").write_bytes(b"previous session")
+            other = Brew(library_root(self.root), "Europe/Oslo", NOW)
+            self.assertEqual(other.values["status"], "idle")
+            self.assertEqual((old / "current.json").read_bytes(), b"previous session")
+            self.assertEqual(other.archive.read_template(SAMPLE)[2], self.original["rev"])

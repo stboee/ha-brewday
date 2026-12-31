@@ -19,5 +19,5 @@
     "jsonschema==4.26.0"
   ],
   "single_config_entry": true,
-  "version": "2026.12.30a1"
+  "version": "2026.12.31a1"
 }

@@ -4,17 +4,19 @@
 - id: B01
   navn: Språk, faner og kortrekkefølge
   kilder: [HA-BRUK-001, HA-BRUK-003, HA-BRUK-005, HA-BRUK-006, HA-STR-002, HA-BRY-001, HA-NF-005]
-  test: [test_lovelace.Original.test_original_dashboard, test_dashboard.Operator.test_layout]
+  test: [test_edition_archive.Files.test_views]
+  modell: [test_lovelace.Original.test_original_dashboard, test_dashboard.Operator.test_layout]
   rest: Kontroller plass og lesbarhet på mobil, nettbrett og stor skjerm med lange verdier.
 - id: B02
   navn: Valg av template og sperre ved start
   kilder: [HA-LIV-002, HA-LIV-007, HA-SLU-001, HA-SLU-002, NR-EDIT-005, NR-RES-005]
-  test: [test_dashboard.Operator.test_layout, test_lovelace.Original.test_saved_and_external_changes]
+  test: [test_lovelace.Original.test_saved_and_external_changes, test_edition_archive.Files.test_maintenance]
+  modell: [test_dashboard.Operator.test_layout]
   rest: Prøv feilretting fra startkortet med ulagret kladd og ugyldig fil.
 - id: B03
   navn: Templatebibliotek og samtidig redigering
   kilder: [HA-TPL-002, HA-TPL-005, HA-TPL-006, HA-TPL-007, NR-EDIT-003, NR-SAVE-002, NR-SAVE-005]
-  test: [test_template_library.Library.test_template_conflict_and_delete, test_template_library.Library.test_template_limits]
+  test: [test_template_library.Library.test_template_conflict_and_delete, test_template_library.Library.test_template_limits, test_edition_archive.Files.test_zip, test_edition_archive.Files.test_maintenance]
   rest: Kontroller import, eksport, angre, gjør om, feilplassering og lagring fra to nettlesere.
 - id: B04
   navn: Faser, fasepunkter og stabile koblinger
@@ -34,75 +36,88 @@
 - id: B07
   navn: Redigering under valgt rad
   kilder: []
+  test: [test_edition_archive.Files.test_frozen]
   modell: [test_edition2.EditionTwo.test_template]
   rest: Prøv alle felt, lange trinn, vedlegg og bytte av rad uten å miste kladd i HA.
 - id: B08
   navn: Fasebytte, tilbake og nytt forsøk
   kilder: [HA-TL-001, HA-TL-002, HA-TL-003, HA-TL-004, HA-TL-005, NR-FAS-003, NR-FAS-004, NR-FAS-005]
-  test: [test_dashboard.Operator.test_minute_grid, test_lovelace.Original.test_bounce_and_restart_phase]
+  test: [test_lovelace.Original.test_bounce_and_restart_phase, test_edition_archive.Files.test_views]
+  modell: [test_dashboard.Operator.test_minute_grid]
   rest: Kontroller avbryt i bekreftelsesdialogen og synlig fasehistorikk.
 - id: B09
   navn: Minuttruter og overtid
   kilder: [HA-TL-006, HA-TL-007, NR-TID-001]
-  test: [test_dashboard.Operator.test_minute_grid, test_operator.Screen.test_minutes]
+  test: [test_edition_archive.Files.test_clock]
+  modell: [test_dashboard.Operator.test_minute_grid, test_operator.Screen.test_minutes]
   rest: Bekreft radbredde, lesbarhet og kontrast i begge HA-temaer.
 - id: B10
   navn: Neste fasepunkt og frist
   kilder: [HA-PKT-001, HA-PKT-002, HA-PKT-003, NR-PKT-003, NR-PKT-004]
-  test: [test_dashboard.Operator.test_heading_and_points, test_operator.Screen.test_next_and_list]
+  test: [test_edition_archive.Files.test_views, test_edition_archive.Files.test_clock]
+  modell: [test_dashboard.Operator.test_heading_and_points, test_operator.Screen.test_next_and_list]
   rest: Se overgang ved null, lang punkttekst og tomtilstand på fysisk skjerm.
 - id: B11
   navn: Symboler og rekkefølge i punktlisten
   kilder: [HA-PKT-004, HA-PKT-005, NR-PKT-001, NR-PKT-002, NR-PKT-008]
-  test: [test_dashboard.Operator.test_heading_and_points, test_operator.Screen.test_next_and_list]
+  test: [test_edition_archive.Files.test_views, test_edition_archive.Files.test_clock]
+  modell: [test_dashboard.Operator.test_heading_and_points, test_operator.Screen.test_next_and_list]
   rest: Prøv samtidig forfall, mange åpne punkter og lange beskrivelser på mobil.
 - id: B12
   navn: Riktig mål for bekreftelse
   kilder: [HA-PKT-001, NR-PKT-003, NR-PKT-005]
-  test: [test_operator.Screen.test_confirm_target, test_lovelace.Original.test_bounce_and_restart_phase]
+  test: [test_lovelace.Original.test_bounce_and_restart_phase, test_edition_archive.Files.test_views]
+  modell: [test_operator.Screen.test_confirm_target]
   rest: Kontroller at operatøren ser hvilket manuelt punkt som faktisk ble kvittert ut.
 - id: B13
   navn: Fasepunktkommentar og kvittering
   kilder: [HA-PKT-006, HA-PKT-007, HA-PKT-008, NR-PKT-006, NR-PKT-007]
-  test: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_comment_receipt, test_lovelace.Original.test_innmesk_json_restore]
+  test: [test_lovelace.Original.test_innmesk_json_restore, test_edition_archive.Files.test_clock]
+  modell: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_comment_receipt]
   rest: Gjenta med neste, forrige og tom tekst ved nytt faseforsøk.
 - id: B14
   navn: Pause, tidsstyring og aktive timere
   kilder: [HA-TID-001, HA-TID-002, HA-TID-003, HA-TID-004, NR-TID-002, NR-TID-003, NR-TID-004, NR-TID-005]
-  test: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_pause, test_lovelace.Original.test_ipl_original_sensors]
+  test: [test_lovelace.Original.test_ipl_original_sensors, test_edition_archive.Files.test_paused]
+  modell: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_pause]
   rest: Følg veksling av status, lokal sluttid og timerstart etter flyttet fase i HA.
 - id: B15
   navn: Kommandoresultat og siste rapport
   kilder: [HA-TID-005, HA-TID-006, HA-RAP-002, HA-RAP-004, HA-RAP-005, NR-RAP-001]
-  test: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_confirm_target, test_lovelace.Original.test_bounce_and_restart_phase]
+  test: [test_lovelace.Original.test_bounce_and_restart_phase, test_edition_archive.Files.test_frozen]
+  modell: [test_dashboard.Operator.test_notes_and_clock, test_operator.Screen.test_confirm_target]
   rest: Åpne korrekt rapport i ny fane og avbryt avslutning uten at klokken stopper.
 - id: B16
   navn: Avslutning, klargjøring og sperrer
   kilder: [HA-LIV-003, HA-LIV-004, HA-LIV-005, HA-LIV-006, HA-SLU-003, NR-CMD-008, NR-CMD-009]
-  test: [test_dashboard.Operator.test_layout, test_template_library.Library.test_template_session_isolation, test_lovelace.Original.test_storage_and_finish, test_lovelace.Original.test_journal_failure_and_corruption]
+  test: [test_template_library.Library.test_template_session_isolation, test_lovelace.Original.test_storage_and_finish, test_lovelace.Original.test_journal_failure_and_corruption, test_edition_archive.Files.test_frozen]
+  modell: [test_dashboard.Operator.test_layout]
   rest: Se sluttkort og sperret editor frem til klargjøring. Prøv aktiv vei til feildetaljer.
 - id: B17
   navn: Ordinær og historisk rapport
   kilder: [HA-RAP-003, HA-RAP-007, NR-RAP-003, NR-RAP-008, NR-RAP-009, NR-RAP-010, NR-RAP-011]
-  test: [test_lovelace.Original.test_bounce_and_restart_phase, test_edition2.EditionTwo.test_report_names_against_existing_writer]
+  test: [test_lovelace.Original.test_bounce_and_restart_phase, test_edition2.EditionTwo.test_report_names_against_existing_writer, test_edition_archive.Files.test_frozen]
   rest: Sammenlign innhold med journal etter endring av originaltemplate. Navneprøven erstatter HTML-innholdet.
 - id: B18
   navn: Prosedyrevisning under brygging
   kilder: []
+  test: [test_edition_archive.Files.test_frozen]
   rest: Åpne bilde, PDF og video over en frist og i pause. Sjekk tid, bekreftelser og fase i HA.
 - id: B19
   navn: Sesjonskopi og egne vedlegg
   kilder: []
+  test: [test_edition_archive.Files.test_frozen, test_edition_archive.Files.test_zip]
   modell: [test_edition2.EditionTwo.test_scope]
   rest: Prøv reell kopiering, korrekt forsøksnummer og gjenbruk fra en avsluttet sesjon.
 - id: B20
   navn: Systemkontroll, meldinger og arkiv
   kilder: [HA-SYS-001, HA-SYS-002, HA-SYS-003, HA-SYS-004, HA-SYS-005, HA-SYS-006, HA-SYS-007, HA-SYS-008, HA-SYS-009, HA-TEK-001, HA-FEIL-004]
-  test: [test_lovelace.Original.test_original_dashboard, test_lovelace.Original.test_storage_and_finish]
+  test: [test_lovelace.Original.test_storage_and_finish, test_edition_archive.Files.test_views, test_edition_archive.Files.test_maintenance, test_edition_archive.Files.test_pointer]
+  modell: [test_lovelace.Original.test_original_dashboard]
   rest: Kontroller utvidbare rader, feildetaljer, filtrering og sikker opprydding i den nye visningen.
 - id: B21
   navn: Omstart, nedetid og skadet journal
   kilder: [NR-RES-006, NR-RES-007, NR-RES-008, NR-PKT-003, NR-LOG-006]
-  test: [test_lovelace.Original.test_innmesk_json_restore, test_lovelace.Original.test_journal_failure_and_corruption, test_operator.Screen.test_deadline_during_restart]
-  modell: [test_edition2.EditionTwo.test_pointer, test_edition2.EditionTwo.test_torn_operation, test_edition2.EditionTwo.test_invalid_complete_line]
-  rest: Gjenta i nytt lager med virkelig filavbrudd, manglende peker, reparasjon og nødavslutning.
+  test: [test_lovelace.Original.test_innmesk_json_restore, test_lovelace.Original.test_journal_failure_and_corruption, test_edition_archive.Files.test_clock, test_edition_archive.Files.test_paused, test_edition_archive.Files.test_damage, test_edition_archive.Files.test_pointer]
+  modell: [test_operator.Screen.test_deadline_during_restart, test_edition2.EditionTwo.test_pointer, test_edition2.EditionTwo.test_torn_operation, test_edition2.EditionTwo.test_invalid_complete_line]
+  rest: Prøv strømbrudd og full HA-omstart med fysisk lagring på isolert kopi. Kontroller sikkerhetskopi ved filtap.

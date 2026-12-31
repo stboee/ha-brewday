@@ -1,6 +1,6 @@
 # Brew Day Assistant · overlevering
 
-30.12.2026 · [Repository](https://github.com/stboee/ha-brewday) · Arbeidsspråk norsk
+31.12.2026 · [Repository](https://github.com/stboee/ha-brewday) · Arbeidsspråk norsk
 
 ## Leserekkefølge
 
@@ -11,9 +11,11 @@
 
 ## Status og neste prioritet
 
-v2026.12.29 er utgave 1. Den inneholder samlet editor og opprinnelig operatørvisning. Utviklingsversjon 2026.12.30a1 beholder den filbaserte kjøringen og fjerner det tidligere P1-panelet. Den har fortsatt JSON 1.0 og `current.json`. Ingen ny utgivelse.
+Den siste ordinære utgaven ved oppstart var v2026.12.29. Den har samlet editor, opprinnelig operatørvisning og `lovelace/current.json`. **2026.12.31a1 på utgave-2-filarkiv er utviklingskode.** Kontroller utfallet i Actions for den konkrete revisjonen. Det foreligger ingen godkjenning av utgave 2 for publisering eller endring av eierens installasjon.
 
-Eier har valgt filarkiv. Neste utgave skal følge D18 med komplette templater og sesjoner. Eieren har sett den andre prototypen med ordinære felt, symboler, kommentarer, timere og prosedyrer. Behold redigering under raden og Systemkontroll med utvidbare rader som utgangspunkt for samlet HA-implementasjon. [D13](docs/D13.md) beskriver kravlogg, prøver og resterende kontroll. Oppdater berørte krav og prøver før neste leveranse. [Kildearkivet](docs/kilder/README.md) bevarer eldre detaljer. Behold tidsinformasjonen i Tidslinje foreløpig. Excel kommer senere.
+Utgangspunktet er godkjent prototype 6. [Bryggedag og Teknisk](custom_components/bryggedagsassistent/workspace.js), [editor](custom_components/bryggedagsassistent/template-editor.js) og [filarkiv](docs/D18.md) er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold de tomme plassene. `tests/reference.yaml` er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. [Kildene](docs/kilder/README.md) og endringsloggen for krav skal følge videre arbeid.
+
+Prioriter praktisk kontroll av [åpne punkter](docs/provematrise.md) med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Kontroller dato, HACS, skjermbilder og retur før egen beslutning om ordinær utgave. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.
 
 **Omstartsprøven** har 7:43 igjen til Fyll meskevann, samme faseforsøk og en lagret kommentar. 126 sekunder nedetid gir 463 − 126 = 337 sekunder, altså 5:37 igjen. Ved pause er det 7:43. Manuelle punkter som forfaller under nedetid skal fortsatt vente på operatøren.
 

@@ -1,10 +1,5 @@
-"""Whole schema-1.0 templates, accessed under the dashboard controller lock."""
-from hashlib import sha256
-import json
-import os
-from tempfile import NamedTemporaryFile
-
-from .archive import NONE, SAMPLE, VALID, atomic
+"""Whole templates and attachments, accessed under the dashboard controller lock."""
+from .archive import NONE, SAMPLE, VALID
 from .contracts import ROOT, encode
 from .editor import validate
 
@@ -30,20 +25,6 @@ def check_name(name):
         raise ValueError("Bruk filnavn med bokstaver a–z, tall, punktum, bindestrek eller understrek.")
 
 
-def create(archive, name, plan):
-    """Publish a complete, flushed file without ever clobbering an existing entry."""
-    raw = json.dumps(plan, ensure_ascii=False, indent=2, allow_nan=False).encode() + b"\n"
-    validate(archive.contracts, raw)
-    with NamedTemporaryFile(dir=archive.templates) as f:
-        f.write(raw)
-        f.flush()
-        os.fsync(f.fileno())
-        try:
-            os.link(f.name, archive.templates / name)
-        except FileExistsError as exc:
-            raise ValueError("Navnet er i bruk. Velg et annet navn.") from exc
-
-
 def catalog(brew):
     a = brew.archive
     a.catalog()
@@ -58,7 +39,7 @@ def read(archive, filename):
     return dict(file=filename, plan=plan, rev=rev, saved=saved)
 
 
-def execute(brew, now, op, payload):
+def execute(brew, now, op, payload, attachments=None):
     """Run in the executor. Never mutate open/archived sessions or silently upgrade files."""
     a = brew.archive
     if brew.session or brew.error or a.current.exists():
@@ -81,23 +62,16 @@ def execute(brew, now, op, payload):
         if not isinstance(revision, str) or not revision:
             raise ValueError("Mangler versjon. Åpne filen på nytt.")
         try:
-            path = a.verify(filename, revision)
+            a.verify(filename, revision)
         except (ValueError, OSError) as exc:
             raise ValueError("Templaten er endret eller slettet. Åpne på nytt eller velg Lagre som.") from exc
     if op == "delete":
-        source = path.read_bytes()
-        if sha256(source).hexdigest() != revision:
-            raise ValueError("Templaten ble endret under sletting.")
-        atomic(a.backups / f"{now}-deleted-{revision[:12]}-{filename}", source)
-        a.verify(filename, revision).unlink()
+        a.install(filename, revision, None, now)
         if brew.name == filename:
             brew.clear()
     else:
         plan = prepared(a.contracts, payload.get("plan"))
-        if op == "create":
-            create(a, filename, plan)
-        else:
-            a.save(filename, revision, plan, now)
+        a.install(filename, None if op == "create" else revision, plan, now, attachments)
         # Do not change a selection made in a different window.
         if brew.name in (NONE, filename):
             brew.load(filename)

@@ -3,6 +3,7 @@ import json
 
 from .contracts import encode
 from .plans import parse_v1
+from .bundles import base_plan, decode, ensure
 
 TYPES = dict(activity="Aktivitet", addition="Tilsetning", measurement="Måling",
              control="Kontroll", warning="Varsel")
@@ -28,12 +29,22 @@ SLOTS = range(1, 16)
 
 def validate(contracts, raw):
     # The converter validates a separate copy. Never write its 2.1 output to a 1.0 file.
-    converted = parse_v1(contracts, raw)
-    data = json.loads(raw)
+    ensure(len(raw) <= 5242880, "For stor template")
+    data = decode(raw)
+    cache = vars(contracts).setdefault("_valid_plans", {})
+    if raw in cache:
+        return data, list(cache[raw])
+    try:
+        converted = parse_v1(contracts, base_plan(data) if data.get("schema_version") == "2.0" else raw)
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("Ugyldig template") from exc
     if not any(p["enabled"] for p in data["phases"]):
         raise ValueError("Minst én fase må være aktiv")
     warnings = [c["message"] for c in converted["changes"] if c["source"] == c["target"]
                 and c["source"] not in ("schema_version",) and c["message"] != "Fase-ID"]
+    if len(cache) >= 12:
+        cache.pop(next(iter(cache)))
+    cache[raw] = tuple(warnings)
     return data, warnings
 
 

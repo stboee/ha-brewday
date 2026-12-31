@@ -2,7 +2,13 @@
 
 ## Ikke utgitt
 
-Utviklingsversjon 2026.12.30a1. Bare den filbaserte Lovelace-løsningen lastes. Ingen åpning eller endring av det første P1-lageret. Avslutt gamle brygg i riktig utgave før en eventuell oppgradering. Oppdatert kravgrunnlag og prøver av betjeningsflaten. D18 og prototypen beskriver senere arbeid.
+**2026.12.31a1 · Utgave 2 under utvikling. Bryter med tidligere lagring.**
+
+- Avslutt brygg i gammel versjon. Sikre kode og data samlet. Ingen migrering eller lesing av gammelt arkiv. Tidligere data blir liggende. Se [installasjon og retur](docs/D11.md).
+- Bryggedag får tidslinje med klokkeslett, samlet tidsstyring og bredere plass til fasepunkter. Beholder minuttruter, frister og kommentarer.
+- Rediger ordinære felt, trinn og vedlegg under valgt rad. Flytt en hel template som ZIP. Åpne kopierte prosedyrer og lagre egne vedlegg under brygging.
+- Nytt [filarkiv](docs/D18.md) med liten peker, journal per sesjon, komplette sikkerhetskopier og rapporter under sesjonen. Systemkontroll tilbyr forklaring og bekreftet gjenoppretting ved entydig grunnlag.
+- [Brukerkrav](docs/D02.md), kildearkiv, kravlogg og [prøver](docs/D13.md) følger utviklingen. Eldre P1-panel er tatt ut. Se prøvematrise før bruk.
 
 ## v2026.12.29 – Samlet templateeditor og nytt lagringssted
 

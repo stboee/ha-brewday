@@ -5,20 +5,11 @@ from .contracts import DOMAIN, NAME, VERSION
 
 
 def library_root(storage):
-    """Move only closed Lovelace data within the same HA storage volume."""
-    old = storage / DOMAIN / "lovelace"
-    new = storage / "brewday" / "lovelace"
-    if any(p.is_symlink() for p in (old.parent, new.parent, old, new)):
-        raise ValueError("Kontroller lagringsstiene. Symbolske lenker kan ikke flyttes automatisk.")
-    if old.exists():
-        if new.exists():
-            raise ValueError("Begge bryggearkiver finnes. Avklar riktig kopi før oppstart.")
-        current = old / "current.json"
-        if current.exists() or current.is_symlink():
-            return old
-        new.parent.mkdir(mode=0o700, exist_ok=True)
-        old.rename(new)
-    return new
+    """Keep all earlier archives intact, including legacy lovelace/current.json."""
+    root = storage / "brewday"
+    if root.is_symlink():
+        raise ValueError("Kontroller lagringsstien for brewday.")
+    return root
 
 
 async def async_setup_entry(hass, entry):

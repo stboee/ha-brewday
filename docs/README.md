@@ -10,7 +10,7 @@ Begynn med det operatøren skal se og kunne gjøre. Gå deretter til kildekrav, 
 | Slå opp et opprinnelig krav og begrunnelsen | [Kilderegister med 342 ID-er](revisjon.md) |
 | Se hva som er avtalt og hva som prøves | [D01 · beslutninger og avvik](D01.md) |
 | Forstå tidligere oppførsel | [Funn fra den leverte løsningen](funn.md) |
-| Se neste filstruktur og omstart | [D18 · utgave 2](D18.md) |
+| Se filstruktur og omstart | [D18 · utgave 2](D18.md) |
 | Installere eller gå tilbake | [D11 · utgitt versjon](D11.md) |
 | Endre et krav, kjøre tester eller lese et resultat | [D13 · prøver og begrensninger](D13.md) |
 | Fortsette utviklingen | [Overlevering](../OVERLEVERING.md) |

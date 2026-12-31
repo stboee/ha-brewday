@@ -36,7 +36,7 @@ async def connect(session, access):
 
 async def exercise(hass, session, icons):
     old = Path(hass.config.path(".storage", DOMAIN, "lovelace"))
-    new = Path(hass.config.path(".storage", "brewday", "lovelace"))
+    new = Path(hass.config.path(".storage", "brewday"))
     sample = "referansetemplate-2026-09-26-IPL-schema-1.0.json"
 
     def seed_legacy_library():
@@ -46,10 +46,10 @@ async def exercise(hass, session, icons):
         (old / "template-backups").mkdir()
         (old / "template-backups" / "prior.json").write_bytes(b"original backup")
 
-    def check_migration():
-        assert not old.exists()
-        assert (new / "templates" / sample).read_bytes() == (HERE / "ipl-1.0.json").read_bytes()
-        assert (new / "template-backups" / "prior.json").read_bytes() == b"original backup"
+    def check_separation():
+        assert (old / "templates" / sample).read_bytes() == (HERE / "ipl-1.0.json").read_bytes()
+        assert (new / "templates" / sample[:-5] / sample).read_bytes() == (HERE / "ipl-1.0.json").read_bytes()
+        assert (old / "template-backups" / "prior.json").read_bytes() == b"original backup"
 
     await hass.async_add_executor_job(seed_legacy_library)
     flow = hass.config_entries.flow
@@ -77,11 +77,10 @@ async def exercise(hass, session, icons):
     print("OK: Brew Day Assistant, HA and Marketplace both serve the packaged icons")
     other = await token(hass, GROUP_ID_USER)
     from homeassistant.components.lovelace.const import LOVELACE_DATA
-    from homeassistant.helpers.template import Template
     import re
     assert entry.state is ConfigEntryState.LOADED, entry.state
-    await hass.async_add_executor_job(check_migration)
-    print("OK: existing Lovelace template and backup preserved in .storage/brewday")
+    await hass.async_add_executor_job(check_separation)
+    print("OK: old library untouched, new template folder created")
     panel = hass.data[frontend.DATA_PANELS][DOMAIN]
     assert panel.sidebar_icon == "mdi:hops" and panel.sidebar_title == "Brew Day"
     print("OK: loaded native Lovelace panel")
@@ -92,9 +91,9 @@ async def exercise(hass, session, icons):
     raw = json.dumps(config, ensure_ascii=False)
     ids = set(re.findall(r"\w+\." + DOMAIN + r"_\w+", raw))
     missing = [uid for uid in ids if hass.states.get(uid) is None]
-    assert len(ids) == 34 and not missing and ".brygging_" not in raw, (len(ids), missing)
+    assert len(ids) == 2 and not missing and ".brygging_" not in raw, (len(ids), missing)
     assert len(hass.data[DOMAIN]["controller"].entities) == 230
-    print("OK: 3 tabs, 34 dashboard references, 230 compatible entities")
+    print("OK: 3 tabs, 2 dashboard references, 230 compatible entities")
 
     async def editor(socket, mid, op, payload, fail=None):
         from importlib import import_module
@@ -146,20 +145,7 @@ async def exercise(hass, session, icons):
     assert state("aktiv_template").state == sample, state("kommandoresultat")
     # Only the disposable Docker test has a host-side browser rendezvous.
     if Path("/screen").is_dir():
-        from homeassistant.components.lovelace.dashboard import LovelaceYAML
-        from homeassistant.components.lovelace.const import LOVELACE_DATA
-        original_path = "brygging-original"
-        reference = LovelaceYAML(hass, original_path, dict(title="Bryggedag", mode="yaml", show_in_sidebar=False,
-            require_admin=True, filename=f"custom_components/{DOMAIN}/dashboard.yaml"))
-        hass.data[LOVELACE_DATA].dashboards[original_path] = reference
-        frontend.async_register_built_in_panel(hass, "lovelace", frontend_url_path=original_path,
-            sidebar_title="Bryggedag", show_in_sidebar=False, require_admin=True, config={"mode":"yaml"})
-
         async def compare(stage):
-            # Give both dashboards identical readings, including the seconds in the countdown.
-            for uid in ids:
-                item = hass.states.get(uid)
-                hass.states.async_set(uid.replace("." + DOMAIN + "_", ".brygging_"), item.state, dict(item.attributes))
             signal = Path("/screen") / stage
             await hass.async_add_executor_job(signal.write_text, owner)
             async with asyncio.timeout(115):
@@ -193,9 +179,6 @@ async def exercise(hass, session, icons):
     assert state("aktiv_fase").state == "Innmesk", state("kommandoresultat")
     await call(ws, 6, "text", "fasepunktkommentar", "Måling 76,5")
     if Path("/screen").is_dir():
-        # Hold displayed readings still during the pixel comparison only.
-        hass.data[DOMAIN]["controller"].cancel()
-        hass.data[DOMAIN]["controller"].cancel = lambda: None
         await compare("active")
     await call(ws, 7, "button", "lagre_fasepunktkommentar")
     await call(ws, 8, "button", "pause")
@@ -214,16 +197,14 @@ async def exercise(hass, session, icons):
     assert points[0]["name"] == "Fyll meskevann" and not points[0]["requires_confirmation"]
     assert points[0]["status"] != "Bekreftet"
     assert points[1]["name"] == "Temperatur innmesk." and points[1]["status"] == "Bekreftet", points[:2]
-    for group in config["views"][0]["cards"]:
-        if group.get("title") == "Tidslinje":
-            rendered = Template(group["cards"][1]["content"], hass).async_render()
-            assert "Innmesk" in rendered and "15 min" in rendered, rendered
-    await call(ws, 11, "button", "tilbake")
+    view = await editor(ws, 11, "state", {})
+    assert view["phase"] == "02" and view["note"]["text"] == "Måling 76,5"
+    await call(ws, 12, "button", "tilbake")
     assert state("aktiv_fase").state == "Oppvarming av bryggevann"
-    await call(ws, 12, "button", "avslutt")
-    await call(ws, 13, "button", "klargjor_ny_bryggedag")
+    await call(ws, 13, "button", "avslutt")
+    await call(ws, 14, "button", "klargjor_ny_bryggedag")
     assert state("status").state == "idle", state("kommandoresultat")
-    await call(ws, 14, "button", "generer_historisk_rapport")
+    await call(ws, 15, "button", "generer_historisk_rapport")
     for kind in ("ordinary", "historical"):
         url = state("rapportarkiv").attributes[kind + "_latest_url"]
         assert url, state("kommandoresultat")
@@ -236,7 +217,7 @@ async def exercise(hass, session, icons):
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert DOMAIN not in hass.data[LOVELACE_DATA].dashboards
     assert DOMAIN not in hass.data[frontend.DATA_PANELS]
-    print("OK: native HA markdown, back, ordinary and historical report, signed links, unload")
+    print("OK: HA workspace, back, ordinary and historical report, signed links, unload")
 
 
 async def main(folder, icons):

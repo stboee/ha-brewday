@@ -21,7 +21,7 @@ import sys
 sys.path.insert(0, str(Path.cwd() / 'code'))
 from bryggedagsassistent.brew import Brew
 from bryggedagsassistent.archive import SAMPLE
-brew = Brew(Path.cwd() / 'data', 'Europe/Oslo', 1800000000000)
+brew = Brew(Path.cwd() / 'data' / ('brewday' if (Path.cwd() / 'code/bryggedagsassistent/journal.py').exists() else 'lovelace'), 'Europe/Oslo', 1800000000000)
 assert brew.values["status"] == "idle"
 brew.run(1800000003000, 'template', SAMPLE)
 assert brew.result == "Utført", brew.message
@@ -41,7 +41,7 @@ with TemporaryDirectory() as folder:
     exercise(work, """
 brew.run(1800000006000, 'start')
 assert brew.values['status'] == 'running'
-assert (Path.cwd() / 'data/current.json').is_file()
+assert (Path.cwd() / 'data/brewday/state/current_state.json').is_file()
 """)
     assert content(work / "data") != content(root / "backup" / "data")
     move(work, root / "preserved")

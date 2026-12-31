@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator, validators
 DOMAIN = "bryggedagsassistent"
 NAME = "Brew Day Assistant"
 SIDEBAR_ICON = "mdi:hops"
-VERSION = "2026.12.30a1"
+VERSION = "2026.12.31a1"
 ROOT = Path(__file__).parent
 STRICT = validators.extend(Draft202012Validator, type_checker=(
     Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda _, v: type(v) is int)))

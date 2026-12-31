@@ -40,12 +40,17 @@ class Brew:
         self.history = EMPTY
         self.error = None
         self.clear()
-        if self.archive.current.exists():
+        if self.archive.problem:
+            self.error = self.archive.problem
+        elif self.archive.current.exists():
             try:
                 session = self.archive.read(self.archive.current)
                 self.session, self.name = session, session["file"]
                 self.digest, self.saved = session["digest"], session["saved"]
                 self.editor = Editor(session["plan"])
+                if now < session["last_ms"]:
+                    self.archive.clock_warning = True
+                    now = session["last_ms"]
                 view = self.view(now)
                 if view.active:
                     session["events"].append(view.record("state_restored", view.upcoming or view.previous,
@@ -71,6 +76,8 @@ class Brew:
     def scan(self, now):
         a = self.archive
         a.scan(now, self.session, self.name, self.digest)
+        if a.problem:
+            self.error = a.problem
         if self.history not in a.history:
             self.history = a.history[0]
 
@@ -164,10 +171,10 @@ class Brew:
         # Always start from the validated, saved revision, including older unedited templates.
         self.load(self.name)
         sid = a.stamp(now) + "-" + self.name[:-5]
-        if (a.sessions / (sid + ".json")).exists():
-            sid = f"{now}-" + self.name[:-5]
+        need(not (a.sessions / sid).exists(), "Sesjonsnavnet er i bruk. Prøv igjen neste sekund.")
+        need(len((a.stamp(now)+"-"+sid+"-historisk-rapport.html").encode()) <= 255, "For langt navn")
         plan = self.editor.plan
-        return dict(schema=1, id=sid, file=self.name, saved=self.saved, digest=self.digest, plan=plan,
+        return dict(schema=2, id=sid, file=self.name, saved=self.saved, digest=self.digest, plan=plan,
                     plan_sha256=sha256(encode(plan)).hexdigest(), events=[], outcome="active")
 
     def action(self, key, value, now, command):
@@ -187,11 +194,11 @@ class Brew:
         elif key == "forkast_templateendringer":
             self.load(self.name)
         elif key == "behold_siste_100_rapporter":
-            for path in files(a.reports, REPORT)[100:]:
+            for path in a.report_files()[100:]:
                 path.unlink()
         elif key == "generer_historisk_rapport":
             need(not view.active and self.history in a.history and self.history != EMPTY, "Velg en historisk sesjon")
-            path = a.current if self.session and self.history == self.session["id"] else a.sessions / (self.history + ".json")
+            path = a.current if self.session and self.history == self.session["id"] else a.path(self.history)
             a.report(a.read(path), now, True)
         elif key != "oppdater_systemkontroll":
             self.button(key, view, now, command)
@@ -201,9 +208,10 @@ class Brew:
 
     def button(self, key, view, now, command):
         a = self.archive
-        if key == "nodavslutt_ved_systemfeil" and self.error and not self.session:
-            need(a.current.exists(), "Ingen feilrammet sesjon")
-            a.current.rename(a.sessions / f"{now}-ufullfort.json")
+        if key == "nodavslutt_ved_systemfeil" and self.error:
+            a.inspect()
+            need(a.repair and a.repair["kind"] == "emergency", "Velg en trygg handling i Systemkontroll")
+            a.recover(a.repair)
             self.error = None
             self.clear()
             return
@@ -259,12 +267,9 @@ class Brew:
             need(self.error if emergency else view.end, "Klargjøring er sperret under aktiv brygging")
             if emergency:
                 session["outcome"] = "unfinished"
+            if not emergency:
+                events.append(view.record("generated", text=a.report(session, now)))
             events.append(view.record("emergency" if emergency else "reset"))
-            try:
-                a.report(session, now)
-            except OSError:
-                if not emergency:
-                    raise
             a.finish(session)
             self.clear()
             self.error = None
@@ -291,11 +296,15 @@ class Brew:
         try:
             self.archive.persist(candidate)
         except OSError as exc:
+            self.error = str(exc)
             self.receipt(label, now, "Feilet", str(exc))
         else:
             self.session = candidate
 
     def run(self, now, key=None, value=None):
+        if self.session and now < self.session.get("last_ms", 0):
+            self.archive.clock_warning = True
+            now = self.session["last_ms"]
         if key is None:
             if self.active:
                 rows = list(self.view(now).pending())
@@ -325,6 +334,7 @@ class Brew:
         except (ValueError, Fault) as exc:
             self.rejected(now, key, label, "Sperret", str(exc))
         except OSError as exc:
+            self.error = str(exc)
             self.receipt(label, now, "Feilet", str(exc))
         result = self.project(now)
         if self.active and key in ("start", "neste_fase", "tilbake") and self.result == "Utført":

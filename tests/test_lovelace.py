@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import yaml
+from zipfile import ZipFile
 
 from fixtures import HERE, IPL, NOW
 from bryggedagsassistent.archive import NONE, SAMPLE
@@ -41,7 +42,7 @@ class Original(unittest.TestCase):
         self.act("neste_fase")
 
     def test_original_dashboard(self):
-        raw = (ROOT / "dashboard.yaml").read_bytes()
+        raw = (HERE / "reference.yaml").read_bytes()
         # Preserve the original live views byte for byte except the former discard notice.
         operator = raw.decode().split("- title: Templateeditor\n")[0].replace(
             "Start bruker den **lagrede** versjonen av valgt template. Lagre eller forkast ulagrede endringer i Templateeditor før start.",
@@ -89,7 +90,8 @@ class Original(unittest.TestCase):
         self.act("timer_start_offset_min", 13)
         self.act("timer_pauseoppforsel", "Fortsett etter klokke")
         self.act("lagre_template")
-        self.assertEqual(next(self.b.archive.backups.iterdir()).read_bytes(), IPL)
+        with ZipFile(next(self.b.archive.backups.iterdir())) as z:
+            self.assertEqual(z.read(SAMPLE), IPL)
         self.reload()
         self.act("template", SAMPLE)
         self.assertEqual(self.b.values["punkt_01_navn"], "Nytt navn")
@@ -120,7 +122,7 @@ class Original(unittest.TestCase):
         self.act("klargjor_ny_bryggedag")
         self.assertEqual(self.b.name, NONE)
         self.act("template", SAMPLE)
-        path = self.b.archive.templates / SAMPLE
+        path = self.b.archive.folder(SAMPLE) / SAMPLE
         path.write_bytes(IPL + b" ")
         self.act("lagre_template", expect="Sperret")
         self.act("start", expect="Sperret")
@@ -167,7 +169,7 @@ class Original(unittest.TestCase):
         self.act("klargjor_ny_bryggedag")
         self.act("generer_historisk_rapport")
         self.assertEqual(self.b.attrs["rapportarkiv"]["total_count"], 3)
-        for p in self.b.archive.reports.iterdir():
+        for p in self.b.archive.report_files():
             html = p.read_text()
             self.assertNotIn("<script>", html)
             for s in ("&lt;script&gt;", "Innmesk (forsøk 2)", "Knappetrykk fra dashboard", "Tidsmålinger"):
@@ -180,14 +182,16 @@ class Original(unittest.TestCase):
             self.act("neste_fase", expect="Feilet")
         self.assertEqual(self.b.values["aktiv_fase"], "Innmesk")
         self.assertEqual(self.b.archive.current.read_bytes(), raw)
-        self.b.archive.current.write_bytes(raw[:-4])
+        journal = self.b.archive.path(self.b.session["id"])
+        broken = journal.read_bytes().replace(b'"seq":1', b'"seq":8')
+        journal.write_bytes(broken)
         self.reload()
         self.assertEqual(self.b.values["status"], "error")
         self.act("start", expect="Sperret")
-        self.assertEqual(self.b.archive.current.read_bytes(), raw[:-4])
+        self.assertEqual(journal.read_bytes(), broken)
         self.act("nodavslutt_ved_systemfeil")
         self.assertEqual(self.b.values["status"], "idle")
-        self.assertEqual(next(self.b.archive.sessions.iterdir()).read_bytes(), raw[:-4])
+        self.assertEqual(journal.read_bytes(), broken)
         self.assertEqual(self.b.attrs["sesjonsarkiv"]["unfinished_count"], 1)
 
     def test_storage_and_finish(self):
@@ -198,9 +202,10 @@ class Original(unittest.TestCase):
             self.act("neste_fase")
         self.assertEqual(self.b.values["status"], "completed")
         self.act("klargjor_ny_bryggedag")
+        folder = self.b.archive.reports_for(self.b.history)
         for i in range(101):
-            (self.b.archive.reports / f"{i}-brewday-report.html").write_text("test")
-        unrelated = self.b.archive.reports / "annet.html"
+            (folder / f"{i}-brewday-report.html").write_text("test")
+        unrelated = folder / "annet.html"
         unrelated.write_text("keep")
         self.act("behold_siste_100_rapporter")
         self.assertEqual(self.b.attrs["rapportarkiv"]["total_count"], 100)

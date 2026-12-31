@@ -33,7 +33,7 @@ def bind(root, spec, mapping):
     if not set(BINDING.findall(raw)) <= expected or set(mapping) != expected:
         raise HomeAssistantError("Dashboardet mangler en eller flere aktive entiteter")
     data = BINDING.sub(lambda match: mapping[match.groups()], raw)
-    atomic(root / "dashboard.yaml", data.encode("utf-8"))
+    atomic(root / "state" / "dashboard.yaml", data.encode("utf-8"))
 
 
 class ReportView(HomeAssistantView):
@@ -49,9 +49,8 @@ class ReportView(HomeAssistantView):
         controller = hass.data[DOMAIN].get("controller")
         if not controller or not REPORT.fullmatch(filename):
             raise web.HTTPNotFound
-        path = controller.brew.archive.reports / filename
         def read():
-            return path.read_bytes() if path.is_file() and not path.is_symlink() else None
+            return next((p.read_bytes() for p in controller.brew.archive.report_files() if p.name == filename), None)
         data = await hass.async_add_executor_job(read)
         if data is None:
             raise web.HTTPNotFound
@@ -123,7 +122,7 @@ async def setup(hass, entry, root):
         await hass.async_add_executor_job(bind, root, brew.spec, mapping)
         config = dict(title=sidebar_title(hass.config.language), icon=SIDEBAR_ICON,
                       mode="yaml", show_in_sidebar=True,
-                      require_admin=True, filename=f".storage/{root.parent.name}/lovelace/dashboard.yaml")
+                      require_admin=True, filename=f".storage/{root.name}/state/dashboard.yaml")
         panel = LovelaceYAML(hass, DOMAIN, config)
         await panel.async_load(True)
         await editor_api.register(hass, state)

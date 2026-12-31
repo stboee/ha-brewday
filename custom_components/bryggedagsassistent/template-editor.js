@@ -119,7 +119,7 @@ function readJSON(text){
       stack.at(-1).add(key);
     }
   }
-  return checkStructure(d);
+  return checkDoc(d);
 }
 function checkStructure(d){
   const need=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -378,7 +378,7 @@ function remember(){
     lastDraft=state;port.postMessage({kind:'cache',draft:state?JSON.parse(state):null});
   }
 }
-const entryFrom=r=>({name:stem(r.file),key:r.file,doc:checkStructure(r.plan),rev:r.rev,ts:r.saved});
+const entryFrom=r=>({name:stem(r.file),key:r.file,doc:checkDoc(r.plan),rev:r.rev,ts:r.saved});
 async function openFile(file){
   const r=await rpc('open',{file});
   load(entryFrom(r));
@@ -389,7 +389,7 @@ async function boot(cached){
   try{await task(async()=>{
     const catalog=await rpc('list');files=catalog.names;
     if(cached){
-      checkStructure(cached.doc);checkStructure(cached.base.doc);checkStructure(cached.docInput);
+      checkDoc(cached.doc,true);checkDoc(cached.base.doc,true);checkDoc(cached.docInput,true);
       load(cached.base);
       doc=copy(cached.doc);docInput=cached.docInput;name=cached.name;
       toast('Ulagret kladd hentet fra denne fanen.');
@@ -428,7 +428,7 @@ window.addEventListener('message',connect);
 function library(){
   task(async()=>{
     const result=await rpc('list');files=result.names;
-    dialog('Templatebibliotek',`<div class="libtools">${btn('new','add','Ny template','outline')}${btn('import','upload','Importer JSON','outline')}</div>
+    dialog('Templatebibliotek',`<div class="libtools">${btn('new','add','Ny template','outline')}${btn('import','upload','Importer JSON eller ZIP','outline')}</div>
     <h3>Lagret i Home Assistant</h3>
     ${files.length?files.map((file,n)=>`<div class="libraryitem"><button class="librow" data-a="load:${n}">${icon('note',21)}<span><b>${esc(stem(file))}</b>
     <small>${[file===base.key?'Åpen i editoren':'',file===result.selected?'Valgt på Bryggedag':''].filter(Boolean).join(' · ')||esc(file)}</small></span>${icon('right')}</button>
@@ -475,12 +475,13 @@ function askName(title,initial,label,fn,allow=''){
   input.oninput();
 }
 function save(asNew){
+  if(!validProcedures())return;
   if(problems.some(w=>!w.warn))return problemsView();
   const updating=base.key!=='draft'&&!asNew&&name===base.name;
   function commit(s){
     task(async()=>{
       const file=updating?base.key:asFile(s);
-      const r=await rpc(updating?'save':'create',{file,rev:updating?base.rev:null,plan:doc});
+      const r=await rpc(updating?'save':'create',{file,rev:updating?base.rev:null,plan:wirePlan(),origin:{file:base.key,rev:base.rev}});
       files=r.names;
       base=entryFrom(r);name=base.name;doc=copy(base.doc);docInput=copy(doc);
       editKey='';render();
@@ -499,7 +500,7 @@ function save(asNew){
 let showInactive=false,panel=true,problems=[],undoStack=[],redoStack=[],editKey='',dirty=false;
 const mobile=$('#mobile'),modal=$('#modal');
 mobile.addEventListener('close',()=>{if(!mobile.open)mobile.replaceChildren()});
-const activePanel=()=>narrow.matches?mobile:$('#details');
+const activePanel=()=>$('#list');
 const dataFor=id=>id==='doc'?{id:'doc',note:doc.note}:find(doc,id);
 const isShown=p=>p.enabled||showInactive||p.id===head(pick)||p.id===pick;
 const visibleF=()=>ordered(doc.phases).filter(isShown);
@@ -511,7 +512,7 @@ function toast(msg){
 }
 function navbar(){
   document.documentElement.dataset.theme=dark?'dark':'light';
-  $('#nav').innerHTML=btn('library','box','Bibliotek','nav')+btn('import','upload','Importer','nav','Importer JSON')+btn('export','download','Eksporter','nav','Eksporter JSON')+'<i></i>'+btn('theme',dark?'sun':'moon','','',dark?'Bruk lys visning':'Bruk mørk visning');
+  $('#nav').innerHTML=btn('library','box','Bibliotek','nav')+btn('backups','restore','Sikkerhetskopier','nav')+btn('import','upload','Importer','nav','Importer JSON eller ZIP')+btn('export','download','Eksporter','nav','Eksporter template')+'<i></i>'+btn('theme',dark?'sun':'moon','','',dark?'Bruk lys visning':'Bruk mørk visning');
 }
 function stats(){
   const s=summary(doc),locked=problems.some(w=>!w.warn);
@@ -542,9 +543,9 @@ function phaseRow(p){
   ${!p.enabled?'<span class="inactive">Inaktiv</span>':''}${linked.length?btn('links:'+p.id,'link','','dim','Vis tilknyttede timere'):''}${badge(p.id,true)}
   <span class="pointcount">${all.filter(enabled).length} <span>${all.filter(enabled).length===1?'punkt':'punkter'}</span></span>
   ${durationButton(p)}${btn('select:'+p.id,'edit','','dim editphase','Rediger fase '+p.id)}${btn('menu:'+p.id,'more','','dim','Valg for fase '+p.id)}</div>
-  ${expanded?`<div class="items">
+  ${panel&&pick===p.id?inspector():""}${expanded?`<div class="items">
   <div class="itemrow legend"><span>Fasepunkt</span><span>Type</span><span>Forventet</span><span>Tidspunkt</span><span>Bekreft</span><span></span></div>
-  ${visible.map(i=>pointRow(i,p)).join('')}
+  ${visible.map(i=>pointRow(i,p)+(panel&&pick===i.id?inspector():"")).join('')}
   <div class="enditems">${btn('addPoint:'+p.id,'add','Nytt fasepunkt','textonly','Legg til fasepunkt i '+label(p))}${all.length>visible.length?btn('inactive','',plural(all.length-visible.length,'inaktivt skjult','inaktive skjult'),'hint','Vis inaktive fasepunkter'):''}</div></div>`:''}
   </article>`;
 }
@@ -745,7 +746,7 @@ function inspector(){
     <div class="inspectorhead"><h2>${what} <span title="Fast ID ${pick}">${k==='phase'?numberOf(r):r.enabled&&p.enabled?numberOf(p)+'.'+pad(byTime(p).filter(enabled).findIndex(i=>i.id===pick)+1):'Inaktiv'}</span></h2>${btn('closepanel','close','','dim','Lukk detaljvisning')}</div>
     <div class="inner"><div class="subtitle"><span class="ellipsis">${p?esc(p.title||'Uten fasenavn'):k==='timer'?'Tidsstyring':'Faseinnstillinger'}</span>${toggle(r,'enabled','Aktiv')}</div>
     <div id="localerrors">${errors(r.id)}</div>${fields}</div>
-    <div class="actionrow">${btn('copy:'+pick,'copy','Kopier','textonly')}${p?btn('move:'+pick,'switch','Flytt','textonly'):''}${btn('delete:'+pick,'trash','','danger','Slett '+what.toLowerCase())}${narrow.matches?btn('closepanel','check','Ferdig','primary'):''}</div>
+    ${procedureForm(r)}<div class="actionrow">${btn('copy:'+pick,'copy','Kopier','textonly')}${p?btn('move:'+pick,'switch','Flytt','textonly'):''}${btn('delete:'+pick,'trash','','danger','Slett '+what.toLowerCase())}${narrow.matches?btn('closepanel','check','Ferdig','primary'):''}</div>
     </section>`;
 }
 function calc(p,r){
@@ -759,14 +760,7 @@ function render(){
   problems=inspect(doc);
   if(!find(doc,pick)){pick='doc';panel=false}
   stats();
-  const shown=!!(panel&&pick!=='doc'&&tab==='phases');
-  $('#workspace').classList.toggle('split',shown&&!narrow.matches);
   $('#list').innerHTML=table();
-  $('#details').innerHTML=shown&&!narrow.matches?inspector():'';
-  if(mobile.open){
-    if(!narrow.matches||!shown)mobile.close();
-    else mobile.innerHTML=inspector();
-  }
   const insp=activePanel().querySelector('.inspector');
   if(insp)insp.scrollTop=prev;
 }
@@ -776,11 +770,8 @@ function select(id,opts={}){
   tab=id==='doc'?'note':kind(id)==='timer'?'timers':'phases';
   if(kind(id)==='point'||kind(id)==='phase'&&opts.expand)openSet.add(head(id));
   render();
-  if(narrow.matches&&tab==='phases'&&id!=='doc'&&!opts.noPanel){
-    if(!mobile.open){mobile.innerHTML=inspector();mobile.showModal()}
-  }
   const pane=activePanel().querySelector('.inspector');if(pane)pane.scrollTop=0;
-  if(opts.reveal||tab==='timers')$('#row-'+id)?.scrollIntoView({block:tab==='timers'?'start':'nearest'});
+  if(opts.reveal||tab==='timers'||tab==='phases')$('#row-'+id)?.scrollIntoView({block:'start'});
   if(opts.focus)focusField(id,opts.focus);
 }
 function focusField(id,k){
@@ -831,43 +822,23 @@ function setField(el){
   problems=inspect(doc);stats();
   if(tab==='timers')updateTimerFields(r);
   else if(tab==='note'){$('#chars').textContent=lengthOf(doc.note)+' / 255 tegn';$('#noteerrors').innerHTML=errors('doc')}
-  else if(!el.closest('#list')){
-    if(key==='time.offset_min'){
-      const p=find(doc,head(id)),box=$('#row-'+p.id);
-      if(box){
-        box.querySelector('.duration').outerHTML=durationButton(p);
-        for(const i of p.items){
-          const old=$('#row-'+i.id);
-          if(old)old.outerHTML=pointRow(i,p);
-        }
-      }
-      if($('#durationFeedback'))$('#durationFeedback').textContent=durationFeedback(p,r);
-    }else $('#list').innerHTML=table();
-    if($('#calc'))$('#calc').textContent=calc(find(doc,head(id)),r);
+  else if(tab==='phases'){
+    const phase=find(doc,head(id));
+    const old=$('#row-'+phase.id+' .phasebar .duration');
+    if(old)old.outerHTML=durationButton(phase);
+    if(kind(id)==='point'){
+      const row=$('#row-'+id);if(row)row.outerHTML=pointRow(r,phase);
+      if($('#durationFeedback'))$('#durationFeedback').textContent=durationFeedback(phase,r);
+      if($('#calc'))$('#calc').textContent=calc(phase,r);
+    }else{
+      const title=$('#row-'+id+' .phaseName .ellipsis');if(title)title.textContent=label(r);
+    }
     if($('#localerrors'))$('#localerrors').innerHTML=errors(id);
-  }else{
-    const x=activePanel().querySelector('[data-id="'+id+'"][data-key="'+key+'"]');
-    if(x)x.value=v??'';
-    if($('#calc')&&pick.startsWith(id+'_'))$('#calc').textContent=calc(r,find(doc,pick));
-    if($('#localerrors'))$('#localerrors').innerHTML=errors(pick);
   }
   el.setAttribute('aria-invalid',String(warnFor(id).some(w=>w.field===key&&!w.warn)));
 }
 let refreshing=0;
-function finishField(el){
-  if(!el.dataset?.key)return;
-  if(tab==='timers'){editKey='';return}
-  editKey='';
-  if(el.type==='checkbox'||el.tagName==='SELECT'||!el.isConnected)return;
-  clearTimeout(refreshing);
-  refreshing=setTimeout(()=>{
-    if(!el.isConnected||document.activeElement===el)return;
-    const focused=document.activeElement;
-    if(focused.closest('#list')&&focused.dataset.key)return;
-    if(tab!=='note'&&!focused.closest('#list')&&el.type==='number')$('#list').innerHTML=table();
-    if(el.closest('#list')&&panel&&!focused.closest('#details')&&!mobile.open&&tab==='phases'&&!narrow.matches)$('#details').innerHTML=inspector();
-  },90);
-}
+function finishField(el){if(el.dataset?.key)editKey=""}
 document.addEventListener('input',e=>{if(e.target.dataset.key)setField(e.target)});
 document.addEventListener('change',e=>{
   const el=e.target;
@@ -942,16 +913,23 @@ function importFile(){
 $('#file').addEventListener('change',async e=>{
   const f=e.target.files?.[0];if(!f)return;
   try{
+    if(/\.zip$/i.test(f.name)){
+      await mediaIO.send(f,'bundle.zip');
+      const data=await rpc('imports');
+      const draft={key:'draft',name:uniqueName(stem(data.file)),doc:checkDoc(data.plan)};
+      unsafeSwitch(()=>load(draft));return;
+    }
     if(f.size>5242880)throw Error('Velg en fil på maks 5 MiB.');
     const input=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
     const plan=readJSON(input);
+    if(docFiles(plan).length)throw Error("Templaten har vedlegg. Importer den komplette ZIP-filen.");
     const draft={key:'draft',name:uniqueName(f.name.replace(/\.json$/i,'').trim().slice(0,120)||'Importert template'),doc:plan,rev:0,ts:0};
     unsafeSwitch(()=>{load(draft);if(diffTimes().length)showCalculation();else toast('Importert som kladd. Ingen lagrede templater er erstattet.')});
   }catch(ex){dialog('Kunne ikke importere','<p>'+esc(ex.message)+'</p><p>Den åpne templaten er uendret.</p>')}
 });
 function exportFile(){
   if(problems.some(w=>!w.warn))return problemsView();
-  const url=URL.createObjectURL(new Blob([serial(doc,null,2)+'\n'],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([serial(wirePlan(),null,2)+'\n'],{type:'application/json'}));
   const a=document.createElement('a');a.download=(name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim()||'Brewday')+'.json';
   a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
   toast('JSON-fil opprettet. Biblioteket er uendret.');
@@ -1085,6 +1063,9 @@ function closePanel(){
 function action(a,id,el){
   if(busy||context.locked)return;
   hideMenu();
+  if(/^p[A-Z]/.test(a)||a==="backups"||a==="recover"){
+    procedureAction(a,id).catch(e=>dialog("Kunne ikke fullføre",'<p>'+esc(e.message)+'</p>'));return;
+  }
   const r=id?find(doc,id):null;
   switch(a){
     case 'menu':showMenu(id,el);break;
@@ -1148,7 +1129,9 @@ function action(a,id,el){
     case 'rename':askName('Nytt navn på kopi',name,'Bruk navn',s=>{if(s!==name){checkpoint();name=s;render()}},base.key);break;
     case 'save':case 'saveAs':save(a==='saveAs');break;
     case 'import':importFile();break;
-    case 'export':exportFile();break;
+    case 'export':exportChoice();break;
+    case 'json':dismiss();exportFile();break;
+    case 'zip':dismiss();task(async()=>mediaIO.save(await mediaIO.get({source:'export',name:base.key,rev:base.rev}),stem(base.key)+'.zip'));break;
   }
 }
 document.addEventListener('click',e=>{
@@ -1175,3 +1158,131 @@ document.addEventListener('keydown',e=>{
   }else if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.dataset.key)e.target.blur();
 });
 $('#retry').onclick=()=>boot(initialDraft);
+
+function procedureForm(r){
+ const p=r.procedure;
+ const bar=`<div class="pbar"><h3>${icon('list')} Prosedyre og vedlegg</h3>${p?btn('pPreview','note','Forhåndsvis','outline'):btn('pAdd','add','Legg til prosedyre','outline')}</div>`;
+ if(!p)return `<div class="pcard">${bar}</div>`;
+ const files=p.attachments.map((n,i)=>`<div class="pfile">${btn("pFile:"+i,"note",n,"plain")}${btn("pRemove:"+i,"close","","dim","Koble fra fil")}</div>`).join("");
+ return `<div class="pcard">${bar}
+ <label class="field">Overskrift<input data-p="title" value="${esc(p.title)}"></label>
+ <div class="pbar"><b>Fremgangsmåte</b>${btn('pStep','add','Nytt trinn','textonly')}</div>
+ ${p.steps.map((s,i)=>`<div class="pstep"><b>${i+1}</b><textarea rows="1" aria-label="Trinn ${i+1}" data-p="${i}" placeholder="Beskriv handlingen">${esc(s)}</textarea>${btn('pUp:'+i,'arrowup','','dim','Flytt opp',!i?'disabled':'')}${btn('pDown:'+i,'arrowdown','','dim','Flytt ned',i===p.steps.length-1?'disabled':'')}${btn('pDelete:'+i,'trash','','dim','Fjern trinn')}</div>`).join('')}
+ <div class="pbar"><b>Vedlegg · ${p.attachments.length}</b><div>${btn('pChoose','box','Hent fra template eller sesjon','textonly')}${btn('pUpload','upload','Velg filer','outline')}</div></div>
+ <div class="pfiles">${files||'<small>Bilde, PDF eller video</small>'}</div>
+ <div class="pbar">${btn('pClear','trash','Fjern prosedyre','danger textonly')}</div></div>`;
+}
+
+// Procedure editing. Browser drafts keep file references and server-verified checksums.
+let libraryItems=[],restoreList=[];
+const docFiles=plan=>[...new Set(plan.phases.flatMap(p=>[p,...p.items]).flatMap(r=>r.procedure?.attachments||[]))];
+function wirePlan(){
+ const out=copy(doc);
+ out.schema_version="2.0";
+ out.files=Object.fromEntries(docFiles(doc).map(n=>[n,doc.files?.[n]]));
+ return out;
+}
+function checkDoc(d, draft=false){
+ if(d?.schema_version==="1.0"&&!draft)return checkStructure(d);
+ const stripped=copy(d), files=stripped.files||{},used=new Set();
+ if(!draft && (d.schema_version!=="2.0"||!d.files||Array.isArray(d.files)))throw Error("Ukjent format");
+ delete stripped.files;
+ stripped.schema_version="1.0";
+ for(const ph of stripped.phases)for(const row of [ph,...ph.items]){
+  if(!Object.hasOwn(row,"procedure"))continue;
+  const p=row.procedure;
+  if(!p||Object.keys(p).sort().join()!=="attachments,steps,title"||typeof p.title!=="string"||
+    !Array.isArray(p.steps)||!p.steps.every(t=>typeof t==="string")||!Array.isArray(p.attachments)||
+    (!draft&&(!p.title.trim()||p.steps.some(t=>!t.trim())||!p.steps.length&&!p.attachments.length)))
+    throw Error("Ugyldig prosedyre");
+  for(const n of p.attachments){
+   if(typeof n!=="string"||!Object.hasOwn(files,n)||!/^[a-f0-9]{64}$/.test(files[n]))throw Error("Mangler fil eller kontrollsum");
+   used.add(n);
+  }
+  delete row.procedure;
+ }
+ if(!draft&&used.size!==Object.keys(files).length)throw Error("Vedlegg uten referanse");
+ checkStructure(stripped);
+ return d;
+}
+function validProcedures(){
+ const row=doc.phases.flatMap(p=>[p,...p.items]).find(({procedure:p})=>p&&
+  (!p.title.trim()||p.steps.some(x=>!x.trim())||!p.steps.length&&!p.attachments.length));
+ if(!row)return true;
+ select(row.id,{reveal:true});toast("Sjekk overskrift og trinn. Legg inn minst ett trinn eller vedlegg.");return false;
+}
+function redrawForm(){editKey="";render()}
+async function attach(file,r){
+ let n=file.name;
+ if(doc.files?.[n]||docFiles(doc).includes(n)){
+  const dot=n.lastIndexOf(".");
+  for(let i=2;doc.files?.[n];i++)n=file.name.slice(0,dot)+"-"+i+file.name.slice(dot);
+ }
+ await mediaIO.send(file,n);
+ const data=await rpc("digest",{name:n});
+ checkpoint();
+ doc.schema_version="2.0";doc.files??={};doc.files[n]=data.digest;
+ r.procedure.attachments.push(n);
+ redrawForm();
+}
+async function openAttachment(n){
+ const source=base.doc.files?.[n]===doc.files[n]&&base.rev?"template":"draft";
+ return mediaIO.show(await mediaIO.get({source,template:base.key,rev:base.rev,name:n}));
+}
+async function procedureAction(a,id){
+ const r=find(doc,pick),p=r?.procedure,i=Number(id);
+ if(a==="backups"){
+  restoreList=(await rpc("library")).backups;
+  return dialog("Sikkerhetskopier",restoreList.map((n,j)=>`<div class="pbar"><span>${esc(n)}</span>${btn("recover:"+j,"restore","Åpne kopi","outline")}</div>`).join("")||"<p>Ingen kopier ennå.</p>");
+ }
+ if(a==="recover")return unsafeSwitch(()=>task(async()=>{
+   const data=await rpc("imports",{backup:restoreList[i]});
+   load({key:"draft",name:uniqueName(stem(data.file)),doc:checkDoc(data.plan)});
+   toast("Åpnet som egen kladd. Lagre når du er klar.");
+ }));
+ if(a==="pAdd"){checkpoint();r.procedure={title:r.title||r.name||"Prosedyre",steps:[],attachments:[]};doc.schema_version="2.0";doc.files??={};redrawForm();return}
+ if(!p)return;
+ if(a==="pPreview")return dialog(p.title,"<ol>"+p.steps.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ol>"+p.attachments.map((n,j)=>btn("pFile:"+j,"note",n,"outline")).join(""));
+ if(a==="pFile")return openAttachment(p.attachments[i]);
+ if(a==="pClear")return confirmIt("Fjern prosedyren?","<p>Andre prosedyrer beholdes.</p>","Fjern",()=>{checkpoint();delete r.procedure;redrawForm()},true);
+ if(a==="pUpload"){const el=$("#pInput");el.value="";el.click();return}
+ if(a==="pChoose"){
+  const saved=await rpc("library");
+  const current=docFiles(doc).filter(n=>!p.attachments.includes(n)).map(name=>({name}));
+  libraryItems=current.concat(saved.entries);
+  return dialog("Hent vedlegg",libraryItems.map((f,j)=>`<div class="pbar"><span>${esc(f.name)}<small>${esc(f.sid||"Denne templaten")} ${esc(f.caption)}</small></span>${btn("pLink:"+j,"add",f.sid?"Kopier inn":"Koble til","outline")}</div>`).join("")||"<p>Fant ingen vedlegg.</p>");
+ }
+ if(a==="pLink"){
+  const item=libraryItems[i];dismiss();
+  if(item.sid)return task(async()=>attach(await mediaIO.get(item),r));
+  checkpoint();p.attachments.push(item.name);
+ }else{
+  checkpoint();
+  if(a==="pStep")p.steps.push("");
+  if(a==="pUp"||a==="pDown"){
+   const j=i+(a==="pUp"?-1:1);
+   [p.steps[i],p.steps[j]]=[p.steps[j],p.steps[i]];
+  }
+  if(a==="pDelete")p.steps.splice(i,1);
+  if(a==="pRemove")p.attachments.splice(i,1);
+ }
+ redrawForm();
+ if(a==="pStep")$$("[data-p]").at(-1).focus();
+}
+document.addEventListener("input",e=>{
+ const k=e.target.dataset.p;
+ if(k===undefined||busy||context.locked)return;
+ checkpoint("proc"+pick+k);
+ const p=find(doc,pick).procedure;
+ if(k==="title")p.title=e.target.value;else p.steps[Number(k)]=e.target.value;
+ dirty=serial(doc)!==serial(base.doc)||base.name!==name||base.key==="draft";stats();
+});
+$("#pInput").onchange=e=>{
+ const row=find(doc,pick),items=[...e.target.files];
+ task(async()=>{for(const file of items)await attach(file,row)});
+};
+function exportChoice(){
+ if(!validProcedures())return;
+ const saved=base.rev&&!dirty;
+ dialog("Eksporter template",`<p>ZIP inneholder den lagrede templaten med alle vedlegg. JSON inneholder bare henvisninger til filene.</p>${saved?btn("zip","download","Last ned komplett ZIP","primary"):"<p>Lagre først for å hente komplett ZIP.</p>"}${btn("json","download","Last ned JSON","outline")}`);
+}

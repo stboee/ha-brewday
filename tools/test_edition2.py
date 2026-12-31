@@ -102,6 +102,8 @@ class EditionTwo(unittest.TestCase):
         with TemporaryDirectory() as directory, patch.object(archive, "render", return_value=b"example"):
             writer = archive.Archive.__new__(archive.Archive)
             writer.zone = ZoneInfo("Europe/Oslo")
+            writer.sessions = Path(directory) / "sessions"
+            writer.records = {SESSION: "active"}
             writer.reports = Path(directory) / "sessions" / SESSION / "reports"
             writer.reports.mkdir(parents=True)
             for when, history, expected in (("19:58:45", False, LIVE), ("21:05:50", True, HISTORY)):

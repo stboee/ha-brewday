@@ -1,4 +1,4 @@
-"""Exercise the shipped Lovelace templates with isolated Brew projections, without HA."""
+"""Exercise the edition 1 reference templates with isolated Brew projections, without HA."""
 import json
 from pathlib import Path
 import re
@@ -13,7 +13,7 @@ from bryggedagsassistent.archive import SAMPLE
 from bryggedagsassistent.brew import Brew
 from bryggedagsassistent.timeline import Timeline
 
-VIEW = yaml.safe_load((ROOT / "custom_components/bryggedagsassistent/dashboard.yaml").read_bytes())["views"][0]
+VIEW = yaml.safe_load((ROOT / "tests/reference.yaml").read_bytes())["views"][0]
 CARDS = {item["title"]: item["cards"] for item in VIEW["cards"] if "cards" in item}
 TIMELINE = CARDS["Tidslinje"][1]
 POINTS = CARDS["Fasepunkter"]

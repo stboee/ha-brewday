@@ -2,7 +2,7 @@
 <html lang="nb"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Templateeditor · Brew Day Assistant</title>
 <!--
 Reference template and logo from stboee/ha-brewday, revision ba002b0ee78165379185d9b4f6aa7427e732d11c
@@ -569,6 +569,27 @@ dialog::backdrop{background:#12232d66}
 body:has(main[inert]:not([hidden])){cursor:progress}
 body:has(main[inert]:not([hidden])) main{opacity:.8}
 #notice .hintbox{border:1px solid var(--edge)}
+header .brand,header .product,#details,#mobile{display:none!important}
+header{position:static!important}header .wrap{display:flex;justify-content:flex-end;min-height:46px}header nav{display:flex;flex-wrap:wrap}
+#list .inspector{max-height:none;box-shadow:none;border-radius:0;background:var(--tint);border:0;border-left:3px solid var(--primary);border-bottom:1px solid var(--edge);padding:5px 16px 12px;overflow:visible}
+#list .inspectorhead{min-height:42px;padding:4px 12px;border-bottom:0}
+#list .inner{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+#list .inner>*{grid-column:1/-1;margin:0;min-width:0}#list .inner>.field,#list .inner>.two,#list .inner>.calctime,#list .inner>.checkrow{grid-column:auto}
+#list .inner .subtitle{display:flex;align-items:center;justify-content:space-between}#localerrors:empty{display:none}#list .inner .field textarea{min-height:62px}
+#list .inner>.driver{grid-row:5;grid-column:1/-1;margin:0}
+#list .inner .two{min-width:0}#list .inner .two .field{min-width:0}
+#list .actionrow{padding:9px 12px 0;background:none;border:0}
+.pcard{padding:14px 18px;border:1px solid var(--edge);background:var(--paper);border-radius:12px;margin:10px 0 0}
+.pcard h3{font-size:15px;margin:0;display:flex;gap:8px;align-items:center;color:var(--green)}
+.pbar,.pbar>div,.pfiles,.pfile,.pfile button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pbar{justify-content:space-between;font-size:13px;margin-top:12px}.pbar:first-child{margin-top:0}
+.pbar span{overflow-wrap:anywhere}.pstep{display:grid;grid-template-columns:26px 1fr 32px 32px 32px;align-items:start;gap:6px;margin:6px 0}.pstep textarea{width:100%;font:inherit;padding:8px;line-height:1.45;field-sizing:content;min-height:37px;max-height:155px;resize:vertical;min-width:0;border:1px solid var(--input);border-radius:8px;color:var(--ink);background:var(--paper)}
+.pstep b{margin-top:6px;line-height:24px;background:var(--on);color:var(--green);text-align:center;border-radius:50%;font-size:13px}
+.pstep button.square{width:32px!important}
+.pfile{border:1px solid var(--edge);border-radius:9px;gap:2px;max-width:100%}.pfile button{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere}.pfile span{display:block;text-align:left;font-weight:700}.pfile small{display:block;color:var(--soft);font-weight:400}.pfile img{width:68px;border-radius:5px}
+.pbar>div{gap:4px}.pbar button{white-space:normal}.pfiles{margin-top:5px}
+#workspace{display:block!important}.phasebar,.itemrow{scroll-margin-top:15px}
+@media(min-width:950px){.inspector .inner .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(152px,1fr)}.inspector .calctime{align-self:end}}
+@media(max-width:740px){#list .inspector{padding:4px 6px}#list .inspectorhead{padding:2px 4px}#list .inner{display:flex;flex-direction:column;padding:10px}.pcard{padding:10px}.pstep{grid-template-columns:20px minmax(0,1fr) repeat(3,28px);gap:3px}.pstep textarea{grid-column:2/-1;min-height:56px}.pstep button:nth-of-type(1){grid-column:3}.pbar button{max-width:100%}header .wrap{padding:5px 0}#nav{justify-content:center;gap:3px}.pfiles{gap:5px}.pfile>button:first-child{flex:1}.pfile{flex-wrap:nowrap;width:100%}}
 </style></head>
 <body>
 <section id="gate" class="card"><h2>Templateeditor</h2>
@@ -596,13 +617,13 @@ body:has(main[inert]:not([hidden])) main{opacity:.8}
 <div id="bar"></div>
 <div id="workspace"><section id="list" aria-label="Redigering"></section>
 <aside id="details" aria-label="Detaljer"></aside></div>
-<footer><span>JSON 1.0 · Home Assistant</span><button data-a="help">Hjelp og hurtigtaster</button></footer>
+<footer><span>JSON 2.0 · Home Assistant</span><button data-a="help">Hjelp og hurtigtaster</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="dlgtitle"></dialog>
 <dialog id="mobile" aria-label="Rediger detaljer"></dialog>
 <div id="menu" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<input id="file" type="file" accept=".json,application/json" hidden>
+<input id="file" type="file" accept=".json,.zip,application/json,application/zip" hidden>
 <noscript>Åpne filen i en nettleser med JavaScript aktivert for å bruke editoren.</noscript>
-<script src="template-editor.js"></script>
+<input id="pInput" type="file" accept=".jpg,.jpeg,.webp,.png,.pdf,.mp4,.webm" multiple hidden><script src="media.js"></script><script src="template-editor.js"></script>
 </body></html>

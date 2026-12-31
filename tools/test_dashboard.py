@@ -1,10 +1,10 @@
-"""User-visible invariants. Keep these separate from the whole-view fingerprint."""
+"""Edition 1 reference invariants. Keep these separate from the whole-view fingerprint."""
 from pathlib import Path
 import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWS = yaml.safe_load((ROOT / "custom_components/bryggedagsassistent/dashboard.yaml").read_bytes())["views"]
+VIEWS = yaml.safe_load((ROOT / "tests/reference.yaml").read_bytes())["views"]
 CARDS = {c["title"]: c for c in VIEWS[0]["cards"]}
 
 
