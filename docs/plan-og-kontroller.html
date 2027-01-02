@@ -547,7 +547,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tr class="odd">
 <td>Installasjon</td>
 <td><a href="../tools/trial.py">Pakkekontroll</a> og <a href="../tests/return_trial.py">isolert tilbakeføring</a></td>
-<td>Bytter kode og data mellom v2026.12.29 og v2026.12.31 i en midlertidig mappe. Full gjenoppretting av en HA-installasjon må prøves separat.</td>
+<td>Bytter kode og data mellom v2026.12.29 og den aktuelle utgivelseskandidaten i en midlertidig mappe. Full gjenoppretting av en HA-installasjon må prøves separat.</td>
 </tr>
 </tbody>
 </table></div>
@@ -622,28 +622,27 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Ved endring av integrasjonskode brukes <code>python -B tools/trial.py --write</code> etter gjennomgang av det endrede filavtrykket. Kontroller deretter det nye arkivet. Hold brukerdata og produksjonsinstallasjonen utenfor prøvene.</p>
 </section>
 <section id="part4"><h1 id="part4-d11--installasjon-og-retur-for-brew-day-assistant">D11 – Installasjon og retur for Brew Day Assistant</h1>
-<h2 id="part4-før-neste-oppgradering-fra-utgave-2">Før neste oppgradering fra utgave 2</h2>
-<p>Utviklingskoden på main bruker <code>template-versions/</code>. Gamle lokale kopier i <code>template-backups/</code> flyttes ikke. Last ned komplette ZIP-filer før bytte og behold hele konfigurasjonen. Vent med installasjon fra HACS til en ordinær utgave er publisert. Se <a href="#part2">versjonsarkiv og avvik</a>.</p>
-<h2 id="part4-ordinær-utgave-v20261231--utgave-2">Ordinær utgave <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31">v2026.12.31</a> · Utgave 2</h2>
-<p><strong>Brytende endring.</strong> Utgave 2 bruker et nytt arkiv. Trenger du å åpne eldre sesjoner i integrasjonen, må du beholde <a href="https://github.com/stboee/ha-brewday/blob/v2026.12.29/docs/D11.md">utgave 1 med tilhørende data</a>. Ingen automatisk flytting eller import.</p>
+<h2 id="part4-ordinær-utgave-v20270102">Ordinær utgave <a href="https://github.com/stboee/ha-brewday/releases/tag/v2027.01.02">v2027.01.02</a></h2>
+<p><strong>Fra v2026.12.31</strong> beholder du mappene for templater og sesjoner. Nye revisjoner lagres i <code>template-versions/</code>. Eldre <code>template-backups/</code> blir liggende urørt. Se <a href="#part2">versjonsarkiv og avvik</a>.</p>
+<p><strong>Fra utgave 1</strong> gjelder fortsatt overgangen til et nytt arkiv. Behold <a href="https://github.com/stboee/ha-brewday/blob/v2026.12.29/docs/D11.md">utgave 1 med tilhørende data</a> for å åpne gamle sesjoner. Ingen automatisk flytting eller import.</p>
 <h3 id="part4-før-oppgradering">Før oppgradering</h3>
 <ol type="1">
-<li>Fullfør eventuelle brygg i gammel versjon. Velg <strong>Klargjør ny bryggedag</strong>. Lagre kladder og eksporter hver template du vil ta med som JSON.</li>
+<li>Fullfør eventuelle brygg i gammel versjon. Velg <strong>Klargjør ny bryggedag</strong>. Lagre kladder. Eksporter komplette ZIP-filer hvis mulig. Ved filavvik eller mislykket eksport må du bevare hele templatemappen med alle vedlegg. Fra utgave 1 kan du eksportere eldre JSON-templater enkeltvis.</li>
 <li>Behold gammel programversjon. Ta en gjenopprettbar sikkerhetskopi av hele HA-konfigurasjonen, inkludert skjult <code>.storage</code>. Prøv gjerne på en isolert kopi først.</li>
 </ol>
 <h3 id="part4-installasjon-med-hacs-eller-marketplace">Installasjon med HACS eller Marketplace</h3>
 <ol type="1">
 <li>Bruk Home Assistant 2026.12.2 eller nyere. Ved første installasjon legger du til <code>https://github.com/stboee/ha-brewday</code> som egendefinert integrasjonsrepository. Ved oppgradering beholder du den eksisterende oppføringen.</li>
-<li>Velg <strong>Brew Day Assistant 2026.12.31</strong> og last ned. Integrasjonsfilen heter <code>bryggedagsassistent.zip</code>. Prosjektarkivet inneholder kildekode, prøver og dokumentasjon.</li>
+<li>Velg <strong>Brew Day Assistant 2027.01.02</strong> og last ned. Integrasjonsfilen heter <code>bryggedagsassistent.zip</code>. Prosjektarkivet inneholder kildekode, prøver og dokumentasjon.</li>
 <li>Start Home Assistant på nytt. Ved første installasjon legger du til <strong>Brew Day Assistant</strong> under <strong>Enheter og tjenester</strong>. Last nettlesersiden på nytt og åpne <strong>Bryggedag</strong> eller <strong>Brew Day</strong> som administrator.</li>
 <li>Kontroller <strong>Teknisk → Systemkontroll</strong>. Nye mapper opprettes i <code>.storage/brewday/</code>. Gamle filer under <code>lovelace/</code> blir liggende urørt. Se <a href="#part2">filstrukturen</a>.</li>
-<li>Åpne <strong>Templateeditor → Importer</strong> for hver eldre JSON 1.0-fil. Kontroller beregnet varighet og lagre en egen kopi. Bruk ZIP ved overføring av en template med vedlegg. Lagre før du lukker fanen. Ulagrede vedlegg kan måtte velges på nytt etter et forbindelsesbrudd.</li>
+<li>Åpne <strong>Templateeditor → Templatebibliotek</strong>. Bruk <strong>Se avvik</strong> på berørte mapper og gå gjennom tiltak før du godkjenner. Bruk <strong>Importer</strong> for hver eldre JSON 1.0-fil du vil hente inn. Kontroller beregnet varighet og lagre en egen kopi. Bruk ZIP ved overføring av en template med vedlegg. Lagre før du lukker fanen. Ulagrede vedlegg kan måtte velges på nytt etter et forbindelsesbrudd.</li>
 </ol>
 <h3 id="part4-første-prøverunde">Første prøverunde</h3>
 <p>Åpne IPL i <strong>Templateeditor</strong>. Forhåndsvisningen blir 9 t 45 min. Den eksisterende filen på 9 t 20 min forblir uendret hvis du velger <strong>Lagre som</strong>. Endringene ved første lagring er Innmesk 15 → 20, Mash-out 10 → 15, Kjøling 30 → 40 og Gjæringsstart 10 → 15 minutter. Kontroller at du velger den lagrede kopien før start.</p>
 <p>Legg til et trinn og et bilde. Åpne prosedyren under brygging, lagre en kommentar og avslutt prøvebrygget. Klargjør en ny bryggedag og kontroller at du kan generere en historisk rapport.</p>
 <h3 id="part4-sikkerhetskopiering-og-retur">Sikkerhetskopiering og retur</h3>
-<p>Ved endring eller sletting av en lagret template legges en ZIP av forgjengeren i <code>template-backups/</code>. Kopier hele mapper for templater og sesjoner ved manuell sikkerhetskopiering mellom brygg. En template alene inneholder ingen bryggehistorikk.</p>
+<p>Når du endrer, retter, gir nytt navn til eller sletter en lagret template, havner hele forgjengeren i <code>template-versions/</code>. Bruk <strong>Eksporter ZIP</strong> for en separat sikkerhetskopi. Kopier hele mapper for templater og sesjoner ved manuell sikkerhetskopiering mellom brygg. En template alene inneholder ingen bryggehistorikk.</p>
 <p>Ved retur stans HA, bevar nye filer separat og gjenopprett gammel kode og hele konfigurasjonen fra samme sikkerhetskopi. Hold arkivene adskilt. Kontroller templatevalg, rapporter og historikk før bruk.</p>
 </section>
 <section id="part5"><h1 id="part5-hvilke-deler-av-kravene-prøves">Hvilke deler av kravene prøves?</h1>
@@ -1020,8 +1019,8 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li>Oppgi hva som er besluttet, foreslått, målt og uavklart. Oppgi kilder du ikke har kunnet kontrollere. Vent på oppdrag før installasjon eller publisering.</li>
 </ol>
 <h2 id="part7-status-og-neste-prioritet">Status og neste prioritet</h2>
-<p>På <code>main</code> er utviklingsversjon <strong>2027.01.02a1</strong> knyttet til godkjent bibliotekprototype 3. Se <a href="#part0">B22–B25</a>, <a href="#part2">versjonsarkiv og avvik</a> og <a href="../custom_components/bryggedagsassistent/library.js">bibliotek</a>. Ingen ny utgivelse er bestilt. Verifiser Actions på aktuell commit og prøv kopiering, omdøping, lagring, avviksretting og ZIP på testdata før ordinær utgivelse. Eldre <code>template-backups/</code> beholdes urørt. Ingen migrering. Sammenlign versjoner og grafisk slektstre er forslag til senere. Historikk og <code>derived_from</code> er med nå.</p>
-<p><a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31">v2026.12.31</a> er utgave 2. Eieren har godkjent ordinær utgivelse. Kontroller tagg, siste utgave og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">Actions</a> før videre arbeid. Installasjon i eierens HA er en egen oppgave.</p>
+<p>Eieren har godkjent <a href="https://github.com/stboee/ha-brewday/releases/tag/v2027.01.02">v2027.01.02</a> som ordinær utgivelse for HACS. Kontroller tagg, siste utgave og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">Actions</a> før videre arbeid. Installasjon i eierens HA er en egen oppgave.</p>
+<p>Utgaven bygger på bibliotekprototype 3. Se <a href="#part0">B22–B25</a>, <a href="#part2">versjonsarkiv og avvik</a> og <a href="../custom_components/bryggedagsassistent/library.js">bibliotek</a>. Versjonsarkivet bruker <code>template-versions/</code>. Eldre <code>template-backups/</code> beholdes urørt. Historikk og <code>derived_from</code> er med. Sammenlign versjoner og grafisk slektstre er forslag til senere.</p>
 <p><strong>Oppgrader bare mellom brygg.</strong> Ingen migrering av gammelt arkiv. Behold <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> med tilhørende data for å åpne utgave 1-sesjoner. Eldre JSON-templater kan importeres enkeltvis. Se <a href="#part4">installasjon og retur</a>.</p>
 <p>Utgangspunktet er godkjent prototype 6. <a href="../custom_components/bryggedagsassistent/workspace.js">Bryggedag og Teknisk</a>, <a href="../custom_components/bryggedagsassistent/template-editor.js">editor</a> og <a href="#part2">filarkiv</a> er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold én tom plass etter Lagre fasepunktkommentar og én ved Avslutt. De to siste plassene i Fasepunkter er nå sesjonsvedlegg. <code>tests/reference.yaml</code> er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. <a href="#part6">Kildene</a> og endringsloggen for krav skal følge videre arbeid.</p>
 <p>Prioriter praktisk kontroll av <a href="#part5">åpne punkter</a> med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.</p>

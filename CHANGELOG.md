@@ -2,13 +2,31 @@
 
 ## Ikke utgitt
 
-**Utviklingsversjon 2027.01.02a1.** Fullfør og klargjør bryggedagen før bytte. Behold egen kopi av hele konfigurasjonen. Tidligere `template-backups/` blir liggende urørt og importeres ikke automatisk.
+## v2027.01.02 – Templatebibliotek, versjonsarkiv og prosedyrebilder
 
-- Templateeditor starter i Templatebibliotek uten automatisk valg. Lagre oppdaterer samme template. Kopier, Lagre som og Gjenopprett oppretter egne templater. Endre navn beholder historikken.
-- Versjonsarkiv med historikk og opphav, søk, filtrering, ZIP-eksport, gjenoppretting og bekreftet opprydding. Ingen automatisk sletting. Eldre JSON 1.0 kan importeres.
-- Forklaring og godkjenning ved uregistrerte, endrede eller manglende vedlegg. Valgte filer følger templaten ved lagring. Første bilde vises i prosedyren. Rekkefølgen kan endres.
-- Faser og timere starter lukket. Prosedyremarkering på fase og punkt. Nytt vedlegg og Vis vedlegg ligger øverst i Fasepunkter. Teknisk kan eksportere systeminformasjon.
-- [Bruk og filavvik](docs/D18.md) · [Akseptanse og åpne prøver](docs/provematrise.md)
+### Før installasjon
+
+Fullfør brygget, velg **Klargjør ny bryggedag** og lagre kladder. Ta en sikkerhetskopi av hele HA-konfigurasjonen med skjult `.storage`. Hvis ZIP-eksport tidligere har feilet, bevar hele templatemappen med alle vedlegg. Velg **Brew Day Assistant 2027.01.02** i HACS eller Marketplace, start Home Assistant på nytt og last nettlesersiden på nytt. [Installasjon og retur](https://github.com/stboee/ha-brewday/blob/v2027.01.02/docs/D11.md)
+
+### Nytt
+
+- **Templatebibliotek** har søk, filtrering, kopiering, navneendring og sletting. **Historikk** viser revisjoner og hvilken template en kopi bygger på.
+- **Versjonsarkiv** lar deg gjenopprette som ny kopi, eksportere én eller flere ZIP-filer og rydde manuelt. Ingen versjoner slettes automatisk.
+- **Templateeditor** viser faser og timere sammenfoldet ved åpning. Du ser hvilke faser og punkter som har prosedyrer, og kan endre rekkefølgen på vedlegg. Første bilde vises sammen med prosedyren både i editoren og under brygging.
+- **Nytt vedlegg** og **Vis vedlegg** ligger øverst i Fasepunkter. Fra **Teknisk** kan du eksportere systeminformasjon for feilsøking. Kontroller filnavn før deling.
+
+### Rettet
+
+- Editor åpner biblioteket uten å velge en template automatisk. **Lagre** oppdaterer eksisterende template. **Lagre som** lager en selvstendig kopi. Endringer er sperret under brygging frem til klargjøring.
+- Valgte vedlegg kopieres til templatemappen ved lagring. Ved uregistrerte, endrede eller manglende filer viser **Se avvik** hva som må avklares. Du godkjenner rettingen før mappen endres. Etter retting kan du eksportere en komplett ZIP.
+
+### Data og oppgradering
+
+Versjoner lagres i `.storage/brewday/template-versions/`. Eldre `template-backups/` blir liggende urørt og importeres ikke automatisk. Eksporter ZIP for en separat sikkerhetskopi. Import av eldre JSON 1.0 støttes fortsatt. Ved oppgradering fra utgave 1 må gammel kode og tilhørende arkiv beholdes for tilgang til eldre sesjoner. [Filstruktur og håndtering av avvik](https://github.com/stboee/ha-brewday/blob/v2027.01.02/docs/D18.md)
+
+### Verifikasjon og begrensninger
+
+Utgivelsen krever bestått HACS-kontroll, automatiserte prøver, pakkekontroll, isolert tilbakeføring, Chromium og Home Assistant Container 2026.12.2. Prøvene bruker midlertidige data. Kontroller egne templater og medieformater før første brygg. [Prøvematrise](https://github.com/stboee/ha-brewday/blob/v2027.01.02/docs/provematrise.md)
 
 ## v2026.12.31 – Utgave 2 med ny bryggevisning, prosedyrer og filarkiv
 
