@@ -38,7 +38,7 @@ def check_editor(browser, auth, width, stage):
             frame.locator('[data-a^="libOpen:"]').first.click()
             frame.locator('[data-a="fold:02"]').click()
             frame.get_by_text("9 t 45 min", exact=True).first.wait_for()
-            frame.locator('[data-a="time:02_09"]').click()
+            frame.locator('.when[data-a="time:02_09"]').click()
             frame.locator('[data-a="increment:02_09"]:visible').click()
             frame.get_by_text("9 t 46 min", exact=True).first.wait_for()
             frame.locator('[data-a="undo"]').click()
