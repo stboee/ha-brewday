@@ -2,6 +2,14 @@
 
 ## Ikke utgitt
 
+**Utviklingsversjon 2027.01.02a1.** Fullfør og klargjør bryggedagen før bytte. Behold egen kopi av hele konfigurasjonen. Tidligere `template-backups/` blir liggende urørt og importeres ikke automatisk.
+
+- Templateeditor starter i Templatebibliotek uten automatisk valg. Lagre oppdaterer samme template. Kopier, Lagre som og Gjenopprett oppretter egne templater. Endre navn beholder historikken.
+- Versjonsarkiv med historikk og opphav, søk, filtrering, ZIP-eksport, gjenoppretting og bekreftet opprydding. Ingen automatisk sletting. Eldre JSON 1.0 kan importeres.
+- Forklaring og godkjenning ved uregistrerte, endrede eller manglende vedlegg. Valgte filer følger templaten ved lagring. Første bilde vises i prosedyren. Rekkefølgen kan endres.
+- Faser og timere starter lukket. Prosedyremarkering på fase og punkt. Nytt vedlegg og Vis vedlegg ligger øverst i Fasepunkter. Teknisk kan eksportere systeminformasjon.
+- [Bruk og filavvik](docs/D18.md) · [Akseptanse og åpne prøver](docs/provematrise.md)
+
 ## v2026.12.31 – Utgave 2 med ny bryggevisning, prosedyrer og filarkiv
 
 ### Før installasjon

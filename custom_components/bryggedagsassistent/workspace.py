@@ -4,8 +4,11 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
-from .bundles import (MAX_BUNDLE, MAX_FILE, SID, atomic, directory, ensure, media, media_name,
+from .bundles import (MAX_BUNDLE, MAX_FILE, atomic, directory, ensure, media, media_name,
                       pack, read_file, sha, sync, unpack)
+from zipfile import ZipFile, BadZipFile
+from .versions import (inventory, checked_versions, inspect_folder, archived_media,
+                       archived, diagnostics, version_path as backup_path)
 from .journal import ERRORS
 from .template_library import execute
 
@@ -40,7 +43,7 @@ def view_data(b, now, full=True):
     if v.active:
         snapshot.update(phase=v.phase["id"], done=list(v.done), paused=v.paused,
                         attempt=sum(row["phase"] == v.phase for row in v.attempts),
-                        manual=(v.manual or {}).get("id"), next=(v.upcoming or {}).get("id"),
+                        previous=(v.previous or {}).get("id"), manual=(v.manual or {}).get("id"), next=(v.upcoming or {}).get("id"),
                         note=v.note, notePhase=v.by_id[v.note["phase"]]["title"] if v.note else "")
         if full:
             snapshot.update(phases=[{**p, "items":[i for i in p["items"] if i["enabled"]]} for p in v.phases],
@@ -78,23 +81,33 @@ def observation(b, now, payload, data):
     b.receipt("Vedlegg lagret", now)
 
 
-def backup_path(a, name):
-    ensure(isinstance(name, str) and name.endswith(".zip") and SID.fullmatch(name[:-4]), "Ugyldig kopi")
-    return directory(a.backups) / name
-
-
 def asset(b, payload):
     a = b.archive
     source, name = payload["source"], payload["name"]
+    if source == "versionFile":
+        path, = checked_versions(a,[payload])
+        return archived_media(path,name)
+    if source == "deviation":
+        row, _ = inspect_folder(a,payload["file"])
+        ensure(row["token"]==payload["token"],"Mappen er endret")
+        media_name(name)
+        raw = read_file(a.folder(payload["file"])/name)
+        media(name,raw)
+        return raw
     if source == "report":
         path = next((p for p in a.report_files() if p.name == name), None)
         ensure(path, "Rapporten finnes ikke")
         return read_file(path)
     if source == "backup":
+        if "token" in payload:
+            checked_versions(a,[payload])
         return read_file(backup_path(a, name), MAX_BUNDLE+1048576)
     if source == "export":
         a.verify(name, payload["rev"])
-        return pack(a.folder(name))
+        raw = pack(a.folder(name))
+        unpack(raw,a.contracts)
+        a.verify(name,payload["rev"])
+        return raw
     media_name(name)
     if source == "template":
         plan, _, digest, _ = a.read_template(payload["template"])
@@ -148,7 +161,7 @@ class Transfers:
             if staged.is_file() and sha(raw:=read_file(staged)) == digest:
                 result[name] = raw
             else:
-                source = p.get("origin")
+                source = p.get("origin") or p
                 ensure(source and source.get("file"), "Mangler vedlegg " + name)
                 folder = directory(a.folder(source["file"]))
                 raw = read_file(folder / name)
@@ -158,6 +171,30 @@ class Transfers:
 
     def run(self, b, now, op, p, drafts=False):
         a = b.archive
+        if op == "inventory":
+            return inventory(b)
+        if op == "deviations":
+            row, doc = inspect_folder(a,p["file"])
+            nodes = [n for phase in doc["phases"] for n in [phase,*phase["items"]]]
+            row["targets"] = [n["id"]+" · "+(n.get("title") or n.get("name") or "")+
+                              (" · "+n["procedure"]["title"] if n.get("procedure") else "")
+                              if n.get("title") or n.get("name") else "" for n in nodes]
+            row["uses"] = {f:[n["procedure"]["title"] for n in nodes
+                              if f in n.get("procedure",{}).get("attachments",[])] for f in row["expected"]}
+            row["recover"] = {}
+            for path in sorted(a.backups.glob("*.zip"),reverse=True):
+                try:
+                    v = archived(a,path)
+                    if v["template_id"]!=row["template_id"]:
+                        continue
+                    for x in row["problems"]:
+                        n=x["name"]
+                        if n in row["expected"] and n in v["sizes"] and n not in row["recover"]:
+                            if sha(archived_media(path,n))==row["expected"][n]:
+                                row["recover"][n]=dict(aid=v["aid"],token=v["token"],revision=v["revision"])
+                except (*ERRORS, BadZipFile):
+                    continue
+            return row
         if op == "state":
             state = view_data(b, now, p.get("full", True))
             state["dirty"] = drafts or bool(b.editor and b.editor.dirty)
@@ -171,7 +208,15 @@ class Transfers:
             out = self.root / ".out"
             offset = p["offset"]
             ensure(type(offset) is int and offset >= 0, "Feil posisjon")
-            if offset == 0:
+            if offset==0 and p["source"]=="diagnostics":
+                out.write_bytes(diagnostics(b, now))
+            elif offset==0 and p["source"]=="versions":
+                paths = checked_versions(a,p["items"])
+                ensure(sum(f.stat().st_size for f in paths)<=MAX_BUNDLE,"Velg færre versjoner per ZIP (maks 256 MiB)")
+                with ZipFile(out,"w") as z:
+                    for f in paths:
+                        z.write(f,f.name)
+            elif offset == 0:
                 raw = (read_file(self.root / p["name"]) if p["source"] == "draft" and media_name(p["name"])
                        else asset(b, p))
                 out.write_bytes(raw)
@@ -205,9 +250,13 @@ class Transfers:
                     continue
             return dict(entries=entries, backups=[p.name for p in sorted(a.backups.glob("*.zip"), reverse=True)])
         if op in ("create","save"):
-            return execute(b, now, op, p, self.attach(p["plan"], a, p))
-        if op in ("delete","open","list","sample"):
-            return execute(b, now, op, p)
+            ensure(not b.session and not b.error and not a.current.exists(), "Editoren er låst")
+            reply = execute(b, now, op, p, self.attach(p["plan"], a, p))
+            for n in p["plan"].get("files", {}):
+                (self.root / n).unlink(missing_ok=True)
+            return reply
+        if op in ("delete","open","list","sample","copy","rename","restore","resolve","purge"):
+            return execute(b, now, op, p, scratch=self.root)
         if op == "scan":
             if b.error:
                 a.inspect()
@@ -230,10 +279,6 @@ class Transfers:
             previous.rename(dest)
             sync(a.templates)
             b.scan(now)
-        elif op == "deleteBackup":
-            ensure(not b.session and p.get("confirmed") is True, "Bekreft sletting mellom brygg")
-            backup_path(a, p["name"]).unlink()
-            sync(a.backups)
         elif op in ("act", "observe"):
             current = view_data(b, now, False)
             ensure(p.get("key")==current["key"], "Status er endret. Kontroller fase og forsøk.")

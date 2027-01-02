@@ -14,7 +14,7 @@ COMMAND = f"{DOMAIN}/editor"
 
 async def register(hass, state):
     if not state.get("editor_registered"):
-        files = ("workspace.html", "workspace.js", "media.js", "editor-card.js", "template-editor.html", "template-editor.js")
+        files = ("library.js", "library.css", "workspace.html", "workspace.js", "media.js", "editor-card.js", "template-editor.html", "template-editor.js")
         await hass.http.async_register_static_paths([
             StaticPathConfig(f"{ROUTE}/{name}", str(ROOT / name), False) for name in files
         ])
@@ -85,7 +85,7 @@ async def handle(hass, connection, msg):
                 def work():
                     stamp = now()
                     reply = transfers.run(controller.brew, stamp, op, data, bool(controller.drafts))
-                    snapshot = controller.brew.project(stamp) if op in ("create", "save", "delete","observe","repair","act","scan","undoSwap") else None
+                    snapshot = controller.brew.project(stamp) if op in ("create", "save", "delete","resolve","rename","copy","restore","purge","observe","repair","act","scan","undoSwap") else None
                     return reply, snapshot
 
                 result, snapshot = await hass.async_add_executor_job(work)

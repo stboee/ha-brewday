@@ -353,10 +353,11 @@ function rpc(op,payload={}){
 }
 function gate(){
   const lock=context.locked;
-  $('#gate').hidden=ready&&!lock;
-  $('#gateText').textContent=lock?'Editoren er låst. Klargjør ny bryggedag før du redigerer. En eventuell kladd i denne fanen beholdes.':'Henter templater fra Home Assistant …';
-  $('#retry').hidden=lock||busy;
-  for(const el of $$('header,main')){el.hidden=!ready||lock;el.inert=busy||lock}
+  const editing=catalogUI.editing;
+  $('#gate').hidden=ready;
+  $('#gateText').textContent='Henter templater fra Home Assistant …';
+  $('#retry').hidden=busy;
+  for(const el of $$('header,main')){el.hidden=!ready||lock||!editing;el.inert=busy||lock}
   if(lock){
     if(modal.open)dismiss();
     if(mobile.open)mobile.close();
@@ -375,29 +376,27 @@ function remember(){
   if(!port||!ready||context.locked)return;
   const state=dirty?serial({doc,base,docInput,name}):'';
   if(state!==lastDraft){
-    lastDraft=state;port.postMessage({kind:'cache',draft:state?JSON.parse(state):null});
+    initialDraft=state?JSON.parse(state):null;lastDraft=state;port.postMessage({kind:'cache',draft:state?JSON.parse(state):null});
   }
 }
-const entryFrom=r=>({name:stem(r.file),key:r.file,doc:checkDoc(r.plan),rev:r.rev,ts:r.saved});
+const entryFrom=r=>({name:stem(r.file),key:r.file,doc:checkDoc(r.plan),rev:r.rev,ts:r.saved,identity:r.identity});
 async function openFile(file){
   const r=await rpc('open',{file});
   load(entryFrom(r));
 }
 async function boot(cached){
-  if(booting||ready||context.locked)return;
+  if(booting)return;
   booting=true;
-  try{await task(async()=>{
-    const catalog=await rpc('list');files=catalog.names;
-    if(cached){
+  try{
+    if(cached&&!context.locked){
+      await catalogUI.refresh();
       checkDoc(cached.doc,true);checkDoc(cached.base.doc,true);checkDoc(cached.docInput,true);
       load(cached.base);
       doc=copy(cached.doc);docInput=cached.docInput;name=cached.name;
-      toast('Ulagret kladd hentet fra denne fanen.');
-    }else if(files.length)await openFile(files.includes(catalog.selected)?catalog.selected:files[0]);
-    else load({name:'Ny template',key:'draft',doc:freshPlan()});
-    ready=true;render();
-    if(catalog.legacy_dirty)toast('En eldre HA-kladd må lagres eller forkastes før du kan skrive til biblioteket.');
-  })}finally{booting=false}
+      ready=true;render();toast('Ulagret kladd hentet fra denne fanen.');
+    }else await catalogUI.visit(3);
+  }catch(e){ready=false;toast(e.message)}
+  finally{booting=false;gate()}
 }
 let initialDraft=null;
 function onPort({data}){
@@ -410,12 +409,13 @@ function onPort({data}){
   if(data.warning){toast(data.warning);return}
   if(data.init){initialised=true;initialDraft=data.draft}
   if(data.context){
+    const changed=context.locked!==data.context.locked;
     context=data.context;
-    if(context.dark!==lastTheme){lastTheme=dark=context.dark;navbar()}
+    if(context.dark!==lastTheme){lastTheme=dark=context.dark;navbar();catalogUI.navigation()}
     gate();
-    if(initialised&&!context.locked){
-      if(!ready)boot(initialDraft);
-      else stats();
+    if(initialised){
+      if(!ready||changed)boot(context.locked?null:initialDraft);
+      else if(catalogUI.editing)stats();
     }
   }
 }
@@ -425,19 +425,12 @@ function connect(e){
   port.postMessage({kind:'ready'});
 }
 window.addEventListener('message',connect);
-function library(){
-  task(async()=>{
-    const result=await rpc('list');files=result.names;
-    dialog('Templatebibliotek',`<div class="libtools">${btn('new','add','Ny template','outline')}${btn('import','upload','Importer JSON eller ZIP','outline')}</div>
-    <h3>Lagret i Home Assistant</h3>
-    ${files.length?files.map((file,n)=>`<div class="libraryitem"><button class="librow" data-a="load:${n}">${icon('note',21)}<span><b>${esc(stem(file))}</b>
-    <small>${[file===base.key?'Åpen i editoren':'',file===result.selected?'Valgt på Bryggedag':''].filter(Boolean).join(' · ')||esc(file)}</small></span>${icon('right')}</button>
-    ${btn('remove:'+n,'trash','','danger','Slett fra biblioteket')}</div>`).join(''):'<p>Biblioteket er tomt.</p>'}
-    ${result.invalid.map(x=>'<div class="alertbox">'+esc(x)+'</div>').join('')}
-    <p>Velg template på Bryggedag før start. En separat sikkerhetskopi lagres før overskriving eller sletting.</p>
-    <h3>Innebygd original</h3><button class="librow" data-a="sample">${icon('layers',21)}<span><b>IPL</b><small>Åpne en ny kopi av referansen fra 26.09.2026</small></span>${icon('right')}</button>`);
-  });
+function leaveEditor(next){
+  if(!dirty){dismiss();next();return}
+  dialog('Ulagrede endringer','<p>Vil du lagre «'+esc(name)+'» før du går videre?</p>'+btn('leaveSave','save','Lagre og fortsett','primary'),'Forkast og fortsett',(_,check)=>{if(!check)next()},true);
+  modal.querySelector('[data-a="leaveSave"]').onclick=()=>{dismiss();save(false,next)};
 }
+function library(){leaveEditor(()=>catalogUI.visit(3).catch(e=>toast(e.message)))}
 function discard(){
   if(base.key==='draft')return unsafeSwitch(()=>{ready=false;lastDraft='';initialDraft=null;port.postMessage({kind:'cache',draft:null});boot(null)});
   unsafeSwitch(()=>task(()=>openFile(base.key)));
@@ -449,21 +442,6 @@ function sampleCopy(){
     showCalculation();
   }));
 }
-function removeEntry(n){
-  const file=files[n];
-  if(file===base.key&&dirty)return dialog('Ulagrede endringer','<p>Lagre eller forkast kladden først.</p>');
-  task(async()=>{
-    const {rev}=file===base.key?base:await rpc('open',{file});
-    confirmIt('Slette «'+stem(file)+'»?','<p>Filen fjernes fra Home Assistant. En sikkerhetskopi beholdes på serveren.</p>','Slett',()=>task(async()=>{
-      const r=await rpc('delete',{file,rev});files=r.names;
-      if(file===base.key){
-        if(files.length)await openFile(files[0]);
-        else load({key:'draft',name:'Ny template',doc:freshPlan()});
-      }
-      toast('Templaten er slettet.');
-    }),true);
-  });
-}
 function askName(title,initial,label,fn,allow=''){
   dialog(title,'<label class="field">Templatenavn<input id="libname" maxlength="155" value="'+esc(initial)+'" autocomplete="off"></label><p>Fil i Home Assistant</p><p id="fileName"></p>',label,(v,check)=>{
     const s=v.libname.trim(),file=asFile(s);
@@ -474,25 +452,25 @@ function askName(title,initial,label,fn,allow=''){
   input.oninput=()=>$('#fileName').textContent=asFile(input.value);
   input.oninput();
 }
-function save(asNew){
+function save(asNew,after=null){
   if(!validProcedures())return;
   if(problems.some(w=>!w.warn))return problemsView();
-  const updating=base.key!=='draft'&&!asNew&&name===base.name;
+  const updating=base.key!=='draft'&&!asNew;
   function commit(s){
     task(async()=>{
       const file=updating?base.key:asFile(s);
-      const r=await rpc(updating?'save':'create',{file,rev:updating?base.rev:null,plan:wirePlan(),origin:{file:base.key,rev:base.rev}});
+      const r=await rpc(updating?'save':'create',{file,rev:updating?base.rev:null,plan:wirePlan(),origin:base.key==='draft'?null:{file:base.key,rev:base.rev,identity:base.identity},importName:base.importName});
       files=r.names;
       base=entryFrom(r);name=base.name;doc=copy(base.doc);docInput=copy(doc);
       editKey='';render();
-      toast('Lagret i Home Assistant · '+file);
+      toast('Lagret i Home Assistant · '+file);if(after)setTimeout(after,0);
     });
   }
   if(!updating)return askName(asNew?'Lagre som':'Ny fil i Home Assistant',uniqueName(asNew?name.slice(0,110)+'-kopi':name),'Lagre',commit);
   if(!dirty&&!diffTimes().length)return toast('Alle endringene er lagret.');
   if(diffTimes().length){
     const list=diffTimes().map(p=>'<li>'+esc(label(p))+' · '+find(docInput,p.id).duration_min+' → '+p.duration_min+' min</li>').join('');
-    return confirmIt('Lagre med nye fasetider?', '<p>Disse tidene er beregnet fra aktive fasepunkter. En sikkerhetskopi beholdes.</p><ul>'+list+'</ul>','Lagre',()=>commit(name));
+    return confirmIt('Lagre med nye fasetider?', '<p>Disse tidene er beregnet fra aktive fasepunkter. Forrige versjon arkiveres.</p><ul>'+list+'</ul>','Lagre',()=>commit(name));
   }
   commit(name);
 }
@@ -512,7 +490,7 @@ function toast(msg){
 }
 function navbar(){
   document.documentElement.dataset.theme=dark?'dark':'light';
-  $('#nav').innerHTML=btn('library','box','Bibliotek','nav')+btn('backups','restore','Sikkerhetskopier','nav')+btn('import','upload','Importer','nav','Importer JSON eller ZIP')+btn('export','download','Eksporter','nav','Eksporter template')+'<i></i>'+btn('theme',dark?'sun':'moon','','',dark?'Bruk lys visning':'Bruk mørk visning');
+  $('#nav').innerHTML=btn('help','note','Hjelp','nav');
 }
 function stats(){
   const s=summary(doc),locked=problems.some(w=>!w.warn);
@@ -522,7 +500,7 @@ function stats(){
   const note=base.key!==context.selected&&context.selected&&context.selected!=='Ingen valgt'?'Valgt på Bryggedag · '+context.selected:'';
   const info=changed?'Nye fasetider gjelder fra neste lagring.':'';
   $('#notice').innerHTML=note||info?'<div class="hintbox">'+esc([note,info].filter(Boolean).join(' · '))+'</div>':'';
-  $('#summary').innerHTML=`<div class="titleblock"><div class="titleline"><button class="title" data-a="rename" title="Endre templatenavn"><h1>${esc(name)}</h1>${icon('edit',16)}</button><span class="state ${dirty?'dirty':''}" title="${esc(base.key==='draft'?'Ikke lagret':base.key)}">${dirty?'':icon(base.key?'checkcircle':'box',14)}${desc}</span></div>
+  $('#summary').innerHTML=`<div class="titleblock"><div class="titleline"><button class="title" data-a="rename" title="${base.key==='draft'?'Endre navn':'Endre navn i Templatebibliotek'}" ><h1>${esc(name)}</h1>${icon('edit',16)}</button><span class="state ${dirty?'dirty':''}" title="${esc(base.key==='draft'?'Ikke lagret':base.key)}">${dirty?'':icon(base.key?'checkcircle':'box',14)}${desc}</span></div>
   <div class="stats"><span>${icon('clock')}${timeStr(s.total)}</span><span>${icon('layers')}${plural(s.phases.length,'fase','faser')}</span><span>${icon('list')}${plural(s.points,'fasepunkt','fasepunkter')}</span><span>${icon('timer')}${plural(s.timers,'timer','timere')}</span></div></div>
   <div class="tools">${btn('undo','undo','','','Angre (Ctrl+Z)',undoStack.length?'':'disabled')}${btn('redo','redo','','','Gjør om (Ctrl+Y)',redoStack.length?'':'disabled')}<i></i>
   ${btn('saveAs','copy','Lagre som','outline','Lagre som ny template')}${btn('save','save','Lagre','primary',locked?'Vis feil før lagring':'Lagre i Home Assistant (Ctrl+S)')}
@@ -541,10 +519,11 @@ function phaseRow(p){
   <span class="handle" draggable="true" title="Dra for å flytte fase" data-drag="${p.id}">${icon('grip',16)}</span>
   <button data-a="fold:${p.id}" class="phaseName" aria-expanded="${expanded}" title="${esc(label(p))}">${icon(expanded?'down':'right',16)}<span class="number" title="Fast ID ${p.id}">${numberOf(p)}</span><strong class="ellipsis">${esc(label(p))}</strong></button>
   ${!p.enabled?'<span class="inactive">Inaktiv</span>':''}${linked.length?btn('links:'+p.id,'link','','dim','Vis tilknyttede timere'):''}${badge(p.id,true)}
+  ${p.procedure?procedureMark(p):''}
   <span class="pointcount">${all.filter(enabled).length} <span>${all.filter(enabled).length===1?'punkt':'punkter'}</span></span>
   ${durationButton(p)}${btn('select:'+p.id,'edit','','dim editphase','Rediger fase '+p.id)}${btn('menu:'+p.id,'more','','dim','Valg for fase '+p.id)}</div>
   ${panel&&pick===p.id?inspector():""}${expanded?`<div class="items">
-  <div class="itemrow legend"><span>Fasepunkt</span><span>Type</span><span>Forventet</span><span>Tidspunkt</span><span>Bekreft</span><span></span></div>
+  <div class="itemrow legend"><span>Fasepunkt</span><span>Type</span><span>Forventet</span><span>Tidspunkt</span><span>Prosedyre</span><span>Bekreft</span><span></span></div>
   ${visible.map(i=>pointRow(i,p)+(panel&&pick===i.id?inspector():"")).join('')}
   <div class="enditems">${btn('addPoint:'+p.id,'add','Nytt fasepunkt','textonly','Legg til fasepunkt i '+label(p))}${all.length>visible.length?btn('inactive','',plural(all.length-visible.length,'inaktivt skjult','inaktive skjult'),'hint','Vis inaktive fasepunkter'):''}</div></div>`:''}
   </article>`;
@@ -558,6 +537,7 @@ function pointRow(i,p){
     <div><span class="type ${i.type}">${TYPES[i.type]}</span></div>
     <span class="expect ellipsis" title="${esc(i.expected_value)}">${esc(i.expected_value||'–')}</span>
     <button class="when ${flag?'noted':''}" data-a="time:${i.id}" title="Rediger tidspunkt · ${hhmm(due(p,i))} fra fasestart">${flag?icon('alert',14):''}${offset(opts.offset_min)} min <span>fra ${when}</span></button>
+    ${procedureMark(i)}
     <label class="confirm" title="Krever bekreftelse"><input type="checkbox" aria-label="Krever bekreftelse · ${esc(label(i))}" ${fieldKey(i,'requires_confirmation')} ${i.requires_confirmation?'checked':''}></label>
     ${btn('menu:'+i.id,'more','','dim','Valg for fasepunkt '+i.id)}</div>`;
 }
@@ -895,16 +875,15 @@ function goProblem(n){
 const help=()=>dialog('Om templateeditoren',`<p>Editoren skriver til templatebiblioteket i Home Assistant. Den er låst fra bryggestart til en ny bryggedag er klargjort.</p>
 <h3>Faser og punkter</h3><p>Åpne en fase ved å trykke på navnet. Velg en rad for å redigere et punkt. Du kan dra en fase med håndtaket eller bruke menyen for å flytte den. Fasenumrene følger de aktive fasene i vist rekkefølge. Faste ID-er bevares i filen, også ved flytting.</p><h3>Automatisk varighet</h3><p>Trykk på varigheten for å se hva som bestemmer den. Bruk «Legg inn sluttpunkt» for å forlenge en fase med en aktivitet regnet fra fasestart. Bruk klokkeknappen over fasene for å sammenligne med den sist åpnede eller lagrede filen.</p>
 <p>Et positivt tall gir minutter etter valgt referanse. Et negativt tall gir minutter før referansen. Punktene sorteres etter planlagt tid når du forlater feltet. Ved lik tid brukes prioriteten i filen.</p>
-<h3>Filer og lagring</h3><p>Lagre skriver hele templaten til HA. Lagre som oppretter en separat fil. Et endret navn oppretter også en ny fil. Velg riktig fil på Bryggedag før start. Kladden beholdes i denne fanen ved navigering. Lagre eller eksporter før du lukker fanen. En annen bruker kan ikke overskrive en nyere fil med en eldre versjon.</p>
+<h3>Filer og lagring</h3><p>Lagre skriver hele templaten til HA. Lagre som oppretter en separat fil. Endre navn i Templatebibliotek. Historikken følger templaten. Velg riktig fil på Bryggedag før start. Kladden beholdes i denne fanen ved navigering. Lagre før du lukker fanen. En annen bruker kan ikke overskrive en nyere fil med en eldre versjon.</p>
 <p>Skjema 1.0 har 15 faseplasser, maks 15 punkter i hver fase og 15 timere. Inaktive rader beholdes. En ubrukt plass må være tom før den kan fylles automatisk.</p>
 <h3>Hurtigtaster</h3><p>Ctrl+S lagrer. Ctrl+Z angrer. Ctrl+Y eller Ctrl+Shift+Z gjør om. Du kan også bruke ⌘. Esc lukker menyer og detaljvisning.</p>`);
 function load(entry){
+  catalogUI.show(1);ready=true;gate();
   if(mobile.open)mobile.close();
   docInput=copy(entry.doc);timerDraft.clear();
   base={...entry,doc:applyDurations(copy(entry.doc))};doc=copy(base.doc);name=entry.name;tab='phases';showInactive=false;undoStack=[];redoStack=[];editKey='';
-  const p=doc.phases.find(p=>p.id==='02'&&p.enabled&&p.title==='Innmesk')||ordered(doc.phases).find(enabled)||doc.phases[0];
-  if(!p.enabled)showInactive=true;
-  openSet=new Set([p.id]);pick=byTime(p).find(enabled)?.id||p.id;panel=true;
+  openSet=new Set();pick='doc';panel=false;
   render();window.scrollTo(0,0);
 }
 function importFile(){
@@ -916,7 +895,7 @@ $('#file').addEventListener('change',async e=>{
     if(/\.zip$/i.test(f.name)){
       await mediaIO.send(f,'bundle.zip');
       const data=await rpc('imports');
-      const draft={key:'draft',name:uniqueName(stem(data.file)),doc:checkDoc(data.plan)};
+      const draft={key:'draft',importName:data.file,name:uniqueName(stem(data.file)),doc:checkDoc(data.plan)};
       unsafeSwitch(()=>load(draft));return;
     }
     if(f.size>5242880)throw Error('Velg en fil på maks 5 MiB.');
@@ -927,13 +906,6 @@ $('#file').addEventListener('change',async e=>{
     unsafeSwitch(()=>{load(draft);if(diffTimes().length)showCalculation();else toast('Importert som kladd. Ingen lagrede templater er erstattet.')});
   }catch(ex){dialog('Kunne ikke importere','<p>'+esc(ex.message)+'</p><p>Den åpne templaten er uendret.</p>')}
 });
-function exportFile(){
-  if(problems.some(w=>!w.warn))return problemsView();
-  const url=URL.createObjectURL(new Blob([serial(wirePlan(),null,2)+'\n'],{type:'application/json'}));
-  const a=document.createElement('a');a.download=(name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').trim()||'Brewday')+'.json';
-  a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-  toast('JSON-fil opprettet. Biblioteket er uendret.');
-}
 // Row operations use stable IDs. A move changes only a point's phase prefix and any links to it.
 function fillPhase(source){
   const slot=nextPhase(doc);
@@ -1006,7 +978,7 @@ function removeRow(id){
     if(k==='point'){
       const p=find(doc,head(id));p.items=p.items.filter(x=>x!==r);pick=p.id;
     }else if(k==='phase'){
-      Object.assign(r,freshPhase(id,r.order_id));doc.phases=reorder(doc.phases,id,14);openSet.delete(id);pick='doc';panel=false;
+      delete r.procedure;Object.assign(r,freshPhase(id,r.order_id));doc.phases=reorder(doc.phases,id,14);openSet.delete(id);pick='doc';panel=false;
     }else{doc.timers=updateOrder(ordered(doc.timers).filter(x=>x!==r));pick='doc';panel=false}
     if(mobile.open)mobile.close();render();toast('Raden er slettet.');
   },true);
@@ -1044,7 +1016,7 @@ function hideMenu(){menu.hidden=true}
 function showMenu(id,el){
   const k=kind(id),r=find(doc,id);
   const menuItem=(a,g,s,cls='',disabled=false)=>btn(a+':'+id,g,s,cls,s,disabled?'disabled':'');
-  if(k==='doc')menu.innerHTML=menuItem('rename','edit','Nytt navn på kopi')+menuItem('reset','restore','Forkast endringer','danger',!dirty)+menuItem('sample','layers','Åpne original IPL')+menuItem('help','info','Hjelp');
+  if(k==='doc')menu.innerHTML=menuItem('rename','edit','Endre navn')+menuItem('reset','restore','Forkast endringer','danger',!dirty)+menuItem('sample','layers','Åpne original IPL')+menuItem('help','info','Hjelp');
   else menu.innerHTML=menuItem('select','edit','Rediger')+menuItem('copy','copy','Kopier')+
     (k==='point'?menuItem('move','switch','Flytt til annen fase'):menuItem('up','arrowup','Flytt opp','',!canStep(id,-1))+menuItem('down','arrowdown','Flytt ned','',!canStep(id,1)))+
     menuItem('toggle','settings',r.enabled?'Deaktiver':'Aktiver')+menuItem('delete','trash','Slett','danger');
@@ -1063,11 +1035,13 @@ function closePanel(){
 function action(a,id,el){
   if(busy||context.locked)return;
   hideMenu();
-  if(/^p[A-Z]/.test(a)||a==="backups"||a==="recover"){
+  if(/^p[A-Z]/.test(a)){
     procedureAction(a,id).catch(e=>dialog("Kunne ikke fullføre",'<p>'+esc(e.message)+'</p>'));return;
   }
   const r=id?find(doc,id):null;
   switch(a){
+    case 'procedure':
+      select(id);$('#row-'+id+' + .inspector .pcard')?.scrollIntoView({block:'nearest'});break;
     case 'menu':showMenu(id,el);break;
     case 'lastPoint':fillItem(r,true);break;
     case 'increment':case 'decrement':nudge(el,a==='increment'?1:-1);break;
@@ -1088,9 +1062,7 @@ function action(a,id,el){
     case 'tab':
       if(tab===id)return;
       tab=id;
-      if(tab==='note'){panel=false;pick='doc'}
-      else if(tab==='timers'){pick=ordered(doc.timers).find(enabled)?.id||'doc';panel=pick!=='doc'}
-      else{const p=ordered(doc.phases).find(p=>p.enabled&&openSet.has(p.id))||ordered(doc.phases).find(enabled);pick=(p&&openSet.has(p.id)&&byTime(p).find(enabled)?.id)||p?.id||'doc';panel=pick!=='doc'}
+      panel=false;pick='doc';
       render();break;
     case 'fold':
       if(openSet.has(id)){openSet.delete(id);if(head(pick)===id){pick=id;panel=false}}
@@ -1124,13 +1096,11 @@ function action(a,id,el){
     case 'reset':discard();break;
     case 'new':unsafeSwitch(()=>askName('Ny template',uniqueName('Ny template'),'Opprett',s=>load({key:'draft',rev:0,ts:0,name:s,doc:freshPlan()})));break;
     case 'sample':sampleCopy();break;
-    case 'load':unsafeSwitch(()=>task(()=>openFile(files[+id])));break;
-    case 'remove':removeEntry(+id);break;
-    case 'rename':askName('Nytt navn på kopi',name,'Bruk navn',s=>{if(s!==name){checkpoint();name=s;render()}},base.key);break;
+    case 'rename':if(base.key!=='draft')return dialog('Endre navn','<p>Velg «Endre navn» i Templatebibliotek. Hele mappen får nytt navn og historikken følger med.</p>'+btn('library','box','Templatebibliotek','primary'));
+      askName('Nytt navn',name,'Bruk navn',s=>{if(s!==name){checkpoint();name=s;render()}},base.key);break;
     case 'save':case 'saveAs':save(a==='saveAs');break;
     case 'import':importFile();break;
     case 'export':exportChoice();break;
-    case 'json':dismiss();exportFile();break;
     case 'zip':dismiss();task(async()=>mediaIO.save(await mediaIO.get({source:'export',name:base.key,rev:base.rev}),stem(base.key)+'.zip'));break;
   }
 }
@@ -1141,7 +1111,7 @@ document.addEventListener('click',e=>{
   if(row&&!e.target.closest('button,input,select,label,textarea'))select(row.dataset.select);
 });
 document.addEventListener('keydown',e=>{
-  if(busy||context.locked||!ready)return;
+  if(busy||context.locked||!ready||(!catalogUI.editing&&!modal.open))return;
   if(modal.open){
     if(e.key==='Enter'&&e.target.tagName==='INPUT'&&onSubmit){e.preventDefault();accept()}
     return;
@@ -1159,22 +1129,25 @@ document.addEventListener('keydown',e=>{
 });
 $('#retry').onclick=()=>boot(initialDraft);
 
+function procedureMark(row){
+ return btn('procedure:'+row.id,row.procedure?'note':'add','','procMark dim'+(row.procedure?' present':''),(row.procedure?'Vis prosedyre':'Legg til prosedyre')+' · '+label(row));
+}
 function procedureForm(r){
  const p=r.procedure;
  const bar=`<div class="pbar"><h3>${icon('list')} Prosedyre og vedlegg</h3>${p?btn('pPreview','note','Forhåndsvis','outline'):btn('pAdd','add','Legg til prosedyre','outline')}</div>`;
  if(!p)return `<div class="pcard">${bar}</div>`;
- const files=p.attachments.map((n,i)=>`<div class="pfile">${btn("pFile:"+i,"note",n,"plain")}${btn("pRemove:"+i,"close","","dim","Koble fra fil")}</div>`).join("");
+ const files=p.attachments.map((n,i)=>`<div class="pfile">${btn("pFile:"+i,"note",n,"plain")}${n===mediaIO.cover(p)?'<small>Prosedyrebilde</small>':''}${btn("pEarlier:"+i,"arrowup","","dim","Flytt vedlegg opp",!i?"disabled":"")}${btn("pLater:"+i,"arrowdown","","dim","Flytt vedlegg ned",i===p.attachments.length-1?"disabled":"")}${btn("pRemove:"+i,"close","","dim","Koble fra fil")}</div>`).join("");
  return `<div class="pcard">${bar}
  <label class="field">Overskrift<input data-p="title" value="${esc(p.title)}"></label>
  <div class="pbar"><b>Fremgangsmåte</b>${btn('pStep','add','Nytt trinn','textonly')}</div>
  ${p.steps.map((s,i)=>`<div class="pstep"><b>${i+1}</b><textarea rows="1" aria-label="Trinn ${i+1}" data-p="${i}" placeholder="Beskriv handlingen">${esc(s)}</textarea>${btn('pUp:'+i,'arrowup','','dim','Flytt opp',!i?'disabled':'')}${btn('pDown:'+i,'arrowdown','','dim','Flytt ned',i===p.steps.length-1?'disabled':'')}${btn('pDelete:'+i,'trash','','dim','Fjern trinn')}</div>`).join('')}
  <div class="pbar"><b>Vedlegg · ${p.attachments.length}</b><div>${btn('pChoose','box','Hent fra template eller sesjon','textonly')}${btn('pUpload','upload','Velg filer','outline')}</div></div>
- <div class="pfiles">${files||'<small>Bilde, PDF eller video</small>'}</div>
+ <small>Valgte filer kopieres til templatemappen når du lagrer. Første bilde vises i prosedyren.</small><div class="pfiles">${files||'<small>Bilde, PDF eller video</small>'}</div>
  <div class="pbar">${btn('pClear','trash','Fjern prosedyre','danger textonly')}</div></div>`;
 }
 
 // Procedure editing. Browser drafts keep file references and server-verified checksums.
-let libraryItems=[],restoreList=[];
+let libraryItems=[];
 const docFiles=plan=>[...new Set(plan.phases.flatMap(p=>[p,...p.items]).flatMap(r=>r.procedure?.attachments||[]))];
 function wirePlan(){
  const out=copy(doc);
@@ -1187,6 +1160,7 @@ function checkDoc(d, draft=false){
  const stripped=copy(d), files=stripped.files||{},used=new Set();
  if(!draft && (d.schema_version!=="2.0"||!d.files||Array.isArray(d.files)))throw Error("Ukjent format");
  delete stripped.files;
+ for(const k of ['template_id','revision','created_at','updated_at','derived_from'])delete stripped[k];
  stripped.schema_version="1.0";
  for(const ph of stripped.phases)for(const row of [ph,...ph.items]){
   if(!Object.hasOwn(row,"procedure"))continue;
@@ -1225,26 +1199,26 @@ async function attach(file,r){
  r.procedure.attachments.push(n);
  redrawForm();
 }
-async function openAttachment(n){
+function attachment(n){
  const source=base.doc.files?.[n]===doc.files[n]&&base.rev?"template":"draft";
- return mediaIO.show(await mediaIO.get({source,template:base.key,rev:base.rev,name:n}));
+ return mediaIO.get({source,template:base.key,rev:base.rev,name:n});
+}
+function explainRemoval(names){
+ const remaining=doc.phases.flatMap(p=>[p,...p.items]).filter(r=>r.id!==pick);
+ const lost=names.filter(n=>!remaining.some(r=>r.procedure?.attachments.includes(n)));
+ return lost.length?'<p>Ved lagring fjernes disse filene fra mappen fordi siste kobling forsvinner. Tidligere lagrede filer bevares i Versjonsarkiv.</p><p>'+esc(lost.join(', '))+'</p>':'<p>Filer som brukes i andre prosedyrer beholdes.</p>';
 }
 async function procedureAction(a,id){
  const r=find(doc,pick),p=r?.procedure,i=Number(id);
- if(a==="backups"){
-  restoreList=(await rpc("library")).backups;
-  return dialog("Sikkerhetskopier",restoreList.map((n,j)=>`<div class="pbar"><span>${esc(n)}</span>${btn("recover:"+j,"restore","Åpne kopi","outline")}</div>`).join("")||"<p>Ingen kopier ennå.</p>");
- }
- if(a==="recover")return unsafeSwitch(()=>task(async()=>{
-   const data=await rpc("imports",{backup:restoreList[i]});
-   load({key:"draft",name:uniqueName(stem(data.file)),doc:checkDoc(data.plan)});
-   toast("Åpnet som egen kladd. Lagre når du er klar.");
- }));
  if(a==="pAdd"){checkpoint();r.procedure={title:r.title||r.name||"Prosedyre",steps:[],attachments:[]};doc.schema_version="2.0";doc.files??={};redrawForm();return}
  if(!p)return;
- if(a==="pPreview")return dialog(p.title,"<ol>"+p.steps.map(t=>"<li>"+esc(t)+"</li>").join("")+"</ol>"+p.attachments.map((n,j)=>btn("pFile:"+j,"note",n,"outline")).join(""));
- if(a==="pFile")return openAttachment(p.attachments[i]);
- if(a==="pClear")return confirmIt("Fjern prosedyren?","<p>Andre prosedyrer beholdes.</p>","Fjern",()=>{checkpoint();delete r.procedure;redrawForm()},true);
+ if(a==="pPreview"){
+  dialog(p.title,mediaIO.procedure(p,(n,j)=>btn("pFile:"+j,"note",n,"outline")));
+  return mediaIO.picture(modal,p,attachment);
+ }
+ if(a==="pFile")return mediaIO.show(await attachment(p.attachments[i]));
+ if(a==="pRemove")return confirmIt("Koble fra fil?",explainRemoval([p.attachments[i]]),"Koble fra",()=>{checkpoint();p.attachments.splice(i,1);redrawForm()},true);
+ if(a==="pClear")return confirmIt("Fjern prosedyren?",explainRemoval(p.attachments),"Fjern",()=>{checkpoint();delete r.procedure;redrawForm()},true);
  if(a==="pUpload"){const el=$("#pInput");el.value="";el.click();return}
  if(a==="pChoose"){
   const saved=await rpc("library");
@@ -1264,7 +1238,10 @@ async function procedureAction(a,id){
    [p.steps[i],p.steps[j]]=[p.steps[j],p.steps[i]];
   }
   if(a==="pDelete")p.steps.splice(i,1);
-  if(a==="pRemove")p.attachments.splice(i,1);
+  if(a==="pEarlier"||a==="pLater"){
+    const j=i+(a==="pEarlier"?-1:1);
+    [p.attachments[i],p.attachments[j]]=[p.attachments[j],p.attachments[i]];
+  }
  }
  redrawForm();
  if(a==="pStep")$$("[data-p]").at(-1).focus();
@@ -1284,5 +1261,5 @@ $("#pInput").onchange=e=>{
 function exportChoice(){
  if(!validProcedures())return;
  const saved=base.rev&&!dirty;
- dialog("Eksporter template",`<p>ZIP inneholder den lagrede templaten med alle vedlegg. JSON inneholder bare henvisninger til filene.</p>${saved?btn("zip","download","Last ned komplett ZIP","primary"):"<p>Lagre først for å hente komplett ZIP.</p>"}${btn("json","download","Last ned JSON","outline")}`);
+ dialog("Eksporter ZIP",`<p>ZIP inneholder den lagrede templaten og alle vedlegg.</p>${saved?btn("zip","download","Last ned komplett ZIP","primary"):"<p>Lagre først for å hente komplett ZIP.</p>"}`);
 }

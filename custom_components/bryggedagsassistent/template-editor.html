@@ -2,7 +2,7 @@
 <html lang="nb"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; font-src data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Templateeditor · Brew Day Assistant</title>
 <!--
 Reference template and logo from stboee/ha-brewday, revision ba002b0ee78165379185d9b4f6aa7427e732d11c
@@ -263,7 +263,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .problem{background:var(--warn);width:26px!important;min-height:26px;padding:0}
 .problem.error{background:var(--alert)}
 .items{border-top:1px solid var(--edge)}
-.itemrow{display:grid;align-items:center;grid-template-columns:minmax(150px,1.58fr) minmax(96px,.75fr) minmax(78px,1fr) minmax(124px,.97fr) 56px 31px;column-gap:12px;padding:0 13px 0 31px}
+.itemrow{display:grid;align-items:center;grid-template-columns:minmax(150px,1.58fr) minmax(96px,.75fr) minmax(78px,1fr) minmax(124px,.97fr) 82px 56px 31px;column-gap:12px;padding:0 13px 0 31px}
 .legend{background:var(--row);color:var(--muted);min-height:35px;font-size:11px;font-weight:700}
 .legend>span:first-child{padding-left:27px}
 .legend>span:nth-last-child(2){text-align:center}
@@ -353,7 +353,7 @@ dialog::backdrop{background:#12232d66}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1260px){
  .wrap{width:95%}#workspace.split{grid-template-columns:minmax(0,1fr) 316px;gap:14px}
- .itemrow{column-gap:8px;grid-template-columns:minmax(140px,1.6fr) 88px minmax(70px,1fr) 123px 47px 29px;padding-left:21px}
+ .itemrow{column-gap:8px;grid-template-columns:minmax(140px,1.6fr) 88px minmax(70px,1fr) 123px 73px 47px 29px;padding-left:21px}
  .phaseName{gap:8px}.phasebar{gap:3px;padding:0 10px}.pointcount{margin-right:8px;min-width:55px}
  .sheetbar,.inspectorhead{padding:11px 15px;min-height:58px}
  .inner{padding:15px}.actionrow{gap:6px}.field select{padding-right:8px}
@@ -396,7 +396,7 @@ dialog::backdrop{background:#12232d66}
  #bar{margin-bottom:12px;gap:3px;align-items:stretch}.checks i{display:none}
  .tabs{gap:10px}.tab{gap:5px}
  .sheetbar>div{gap:4px}.sheetbar h2{font-size:15px}
- .count{display:none}.itemrow{grid-template-columns:minmax(110px,1.5fr) 88px 128px 50px 30px;gap:6px;padding:0 8px 0 15px}
+ .count{display:none}.itemrow{grid-template-columns:minmax(110px,1.5fr) 88px 128px 63px 50px 30px;gap:6px;padding:0 8px 0 15px}
  .itemrow>:nth-child(3){display:none}.handle{display:none}.phasebar{min-height:53px;padding:3px 7px}
  .phaseName{font-size:13px;gap:6px}.pointcount{margin:0 5px}.num{margin:0 3px;width:76px}
  .segment{height:29px}.segments{height:29px}.segment span{font-size:10px}
@@ -425,15 +425,15 @@ dialog::backdrop{background:#12232d66}
  .phasebar .problem{width:19px!important;background:none}.phasebar .problem .ico{width:15px}
  .pointcount{display:none}.num{width:65px;padding:0 5px 0 0;gap:3px;font-size:11px}.num input{font-size:12px}
  .editphase{display:none}.phasebar>.square{width:27px}
- .itemrow{grid-template-columns:minmax(0,1fr) 48px 27px;grid-template-rows:auto auto;gap:3px 5px;padding:9px 7px 9px 15px}
+ .itemrow{grid-template-columns:minmax(0,1fr) 32px 48px 27px;grid-template-rows:auto auto;gap:3px 5px;padding:9px 7px 9px 15px}
  .itemrow.legend{display:none}
  .pointname{grid-area:1/1/2/2}
  .pointname .node{display:none}.cell{min-height:22px;padding:0;font-size:13px}
  .itemrow>:nth-child(2){grid-area:2/1/3/2;align-self:center;width:max-content}
  .itemrow .type{font-size:10px;line-height:14px;padding:3px 6px}
  .itemrow .when{grid-area:2/1/3/2;justify-self:start;margin-left:78px;min-height:26px;gap:3px;font-size:11px}
- .confirm{grid-area:1/2/3/3;min-height:45px}
- .confirm input{width:19px;height:19px}.itemrow>button:last-child{grid-area:1/3/3/4}
+ .procMark{grid-area:1/2/3/3}.confirm{grid-area:1/3/3/4;min-height:45px}
+ .confirm input{width:19px;height:19px}.itemrow>button:last-child{grid-area:1/4/3/5}
  .enditems{padding:5px 8px;gap:2px}.enditems button{padding:5px;font-size:11px}
  .timerbar>button:first-child{gap:7px;font-size:13px}.timerbar .type{font-size:10px;padding:4px 5px}
  .timerbar>.square{width:24px}.timerbar .type .ico{display:none}
@@ -453,7 +453,7 @@ dialog::backdrop{background:#12232d66}
  .topline nav i,.tools>.outline .ico,.tools>.primary .ico{display:none}
  .stats{font-size:11px;gap:3px}.stats span+span:before{display:none}
  .itemrow .when{margin-left:72px}.when.noted span{display:none}
- .itemrow{grid-template-columns:minmax(0,1fr) 33px 27px;padding-left:10px}
+ .itemrow{grid-template-columns:minmax(0,1fr) 30px 33px 27px;padding-left:10px}
  .tabs{gap:6px}.tabs .tab{font-size:12px;padding-left:1px;padding-right:1px}
  .sheetbar h2{font-size:13px}.nav{width:27px}
  .phasebar .num{width:57px}.enditems button{font-size:10px}
@@ -590,8 +590,18 @@ header{position:static!important}header .wrap{display:flex;justify-content:flex-
 #workspace{display:block!important}.phasebar,.itemrow{scroll-margin-top:15px}
 @media(min-width:950px){.inspector .inner .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(152px,1fr)}.inspector .calctime{align-self:end}}
 @media(max-width:740px){#list .inspector{padding:4px 6px}#list .inspectorhead{padding:2px 4px}#list .inner{display:flex;flex-direction:column;padding:10px}.pcard{padding:10px}.pstep{grid-template-columns:20px minmax(0,1fr) repeat(3,28px);gap:3px}.pstep textarea{grid-column:2/-1;min-height:56px}.pstep button:nth-of-type(1){grid-column:3}.pbar button{max-width:100%}header .wrap{padding:5px 0}#nav{justify-content:center;gap:3px}.pfiles{gap:5px}.pfile>button:first-child{flex:1}.pfile{flex-wrap:nowrap;width:100%}}
+.procMark{justify-self:center}.procMark.present{background:var(--on);color:var(--green)}.pfile small{color:var(--green);padding-inline:4px}
+
+dialog:has(.procedureView){width:min(96vw,1450px)!important;max-width:96vw;max-height:94dvh}
+.procedureView{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;overflow-wrap:anywhere}
+.procedureView ol{padding-left:26px;line-height:1.6;font-size:16px;white-space:pre-wrap}
+.procedureView li{padding:4px 0 8px 6px}.procedureView li::marker{font-weight:700;color:var(--green)}
+.procedureView .picture button{display:block;width:100%;padding:0;border:0;cursor:zoom-in}
+.procedureView img{width:100%;max-height:65vh;object-fit:contain;border-radius:12px;display:block}
+.mediaLinks{display:flex;flex-wrap:wrap;gap:8px}.mediaLinks button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media(min-width:760px){.procedureView.withImage{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
 </style></head>
-<body>
+<body><div id="catalog"></div>
 <section id="gate" class="card"><h2>Templateeditor</h2>
 <p id="gateText">Kobler til Home Assistant …</p><button class="outline" id="retry" hidden>Prøv igjen</button></section>
 <header hidden><div class="wrap topline">
@@ -625,5 +635,5 @@ header{position:static!important}header .wrap{display:flex;justify-content:flex-
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="file" type="file" accept=".json,.zip,application/json,application/zip" hidden>
 <noscript>Åpne filen i en nettleser med JavaScript aktivert for å bruke editoren.</noscript>
-<input id="pInput" type="file" accept=".jpg,.jpeg,.webp,.png,.pdf,.mp4,.webm" multiple hidden><script src="media.js"></script><script src="template-editor.js"></script>
+<input id="pInput" type="file" accept=".jpg,.jpeg,.webp,.png,.pdf,.mp4,.webm" multiple hidden><script src="media.js"></script><script src="template-editor.js"></script><script src="library.js"></script>
 </body></html>

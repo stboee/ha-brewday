@@ -13,7 +13,7 @@ from sources import generate, sources
 DOMAIN = COMPONENT.name
 ASSET = DOMAIN + ".zip"
 NAMES = {"__init__.py", "config_flow.py", "contracts.py",
-         "archive.py", "journal.py", "bundles.py", "workspace.py", "media.js", "workspace.js", "workspace.html", "brew.py", "button.py", "dashboard.py", "editor.py", "editor_api.py", "template_library.py",
+         "archive.py", "journal.py", "bundles.py", "workspace.py", "versions.py", "library.js", "library.css", "media.js", "workspace.js", "workspace.html", "brew.py", "button.py", "dashboard.py", "editor.py", "editor_api.py", "template_library.py",
          "editor-card.js", "template-editor.js", "template-editor.html", "entity.py", "number.py",
          "report.py", "select.py", "sensor.py", "text.py", "timeline.py", "entities.json",
          "dashboard.yaml", "referansetemplate-2026-09-26-IPL-schema-1.0.json",

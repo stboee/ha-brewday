@@ -1,10 +1,10 @@
 /* Lovelace owns the authenticated connection. Only the dedicated editor protocol
  * crosses the sandbox boundary. No access token is passed into the frame. */
-const VERSION = "2026.12.31";
+const VERSION = "2027.01.02a1";
 if (import.meta.url.split("/").at(-2) !== VERSION) throw new Error("Last inn Templateeditor på nytt.");
 const TYPE = "bryggedagsassistent/editor";
 const fallback = new Map();
-const editorActions = new Set(["list", "open", "sample", "create", "save", "delete","state","digest","put","get","act","observe","library","imports","scan","repair","deleteBackup","undoSwap"]);
+const editorActions = new Set(["list", "open", "sample", "create", "save", "delete","state","digest","put","get","act","observe","library","imports","scan","repair","inventory","resolve","rename","copy","restore","purge","deviations","undoSwap"]);
 
 class BrewdayTemplateEditor extends HTMLElement {
   constructor() {
@@ -99,7 +99,7 @@ class BrewdayTemplateEditor extends HTMLElement {
       if (data) sessionStorage.setItem(this.key, JSON.stringify(data));
       else sessionStorage.removeItem(this.key);
     } catch {
-      this.port?.postMessage({warning:"Kladden finnes bare på denne siden. Eksporter JSON før du laster på nytt."});
+      this.port?.postMessage({warning:"Kladden finnes bare på denne siden. Lagre før du laster på nytt."});
     }
     this.markDraft();
   }
@@ -167,7 +167,7 @@ class BrewdayTemplateEditor extends HTMLElement {
     // Keep the source link in Lovelace, outside the sandbox and available during a brew.
     const source = document.createElement("a");
     const repo = "https://github.com/stboee/ha-brewday";
-    source.href = /a\d+$/.test(VERSION) ? repo + "/tree/utgave-2-filarkiv" : repo + "/tree/v" + VERSION;
+    source.href = /a\d+$/.test(VERSION) ? repo + "/tree/main" : repo + "/tree/v" + VERSION;
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     source.textContent = "Brew Day Assistant " + VERSION + " · Kildekode og lisens (AGPLv3)";

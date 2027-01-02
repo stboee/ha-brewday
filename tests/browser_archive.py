@@ -27,7 +27,10 @@ def run(folder, pw):
             draft = data["payload"]["dirty"]
             return {}
         now += 3000 if data["op"] != "state" else 0
-        return transfers.run(brew,now,data["op"],data["payload"],draft)
+        response = transfers.run(brew,now,data["op"],data["payload"],draft)
+        if data["op"] in ("save","create","delete","rename","restore","resolve","copy"):
+            brew.project(now)
+        return response
 
     def serve(route):
         path = urlsplit(route.request.url).path
@@ -63,7 +66,13 @@ def run(folder, pw):
 
     try:
         f=go("editor")
-        ready(".pcard")
+        ready(".libItem")
+        assert not f.locator(".phase:visible").count()
+        if os.getenv("LIB_SCREEN"): page.screenshot(path=os.environ["LIB_SCREEN"])
+        f.locator('[data-a^="libOpen:"]').first.click()
+        ready(".phase")
+        assert not f.locator(".expanded").count()
+        click("fold:02")
         click("time:02_09")
         click("increment:02_09")
         f.get_by_text("9 t 46 min",exact=True).first.wait_for()
@@ -130,7 +139,8 @@ def run(folder, pw):
         ready('[data-a="docs:02_01"]')
         click("docs:02_01")
         ready("#modal li")
-        click("file:0")
+        ready(".picture img")
+        f.locator(".picture img").click()
         ready("dialog img")
         page.keyboard.press("Escape")
         click("file:1")
@@ -159,7 +169,9 @@ def run(folder, pw):
             page.locator("iframe").first.screenshot(path=os.environ["BREWDAY_SCREENSHOT"], animations="disabled")
         click("pause")
         ready('[data-state="paused"]')
+        f.locator("#target").select_option(value="02_02")
         click("observe")
+        assert f.locator("#scope").input_value()=="02_02"
         f.locator("#upload").set_input_files(ROOT/"brand/icon.png")
         click("addObs")
         f.get_by_text("Vis vedlegg · 1").first.wait_for()
@@ -167,7 +179,7 @@ def run(folder, pw):
             page.set_viewport_size({"width":w,"height":1000})
             page.wait_for_timeout(60)
             assert f.locator("html").evaluate("el=>el.scrollWidth<=el.clientWidth+1"),w
-            assert f.locator(".workHead .slotBlank:visible").count()==(3 if w>=951 else 0)
+            assert f.locator(".workHead .slotBlank:visible").count()==(1 if w>=951 else 0)
             assert f.locator(".reportRow .slotBlank:visible").count()==1
             if w>=951:
                 l,r=[f.locator(v).bounding_box() for v in ("#timeSide","#pointsSide")]
@@ -195,13 +207,19 @@ def run(folder, pw):
         ready(".reportLink")
         f=go("system")
         ready(".checkline")
+        with page.expect_download() as diagnostic:
+            click("diagnostics")
+        info=diagnostic.value.path().read_text()
+        assert "Prove.json" in info and "Prøvenotat" not in info and "Kontroller nivået" not in info
         click("expandall")
         ready(".explanation")
         print("Reports and expandable system checks OK")
         f=go("editor")
-        ready(".pcard")
+        ready(".libItem")
         f.locator("#file").set_input_files(dict(name="Prove.zip", mimeType="application/zip",buffer=z.read_bytes()))
         f.get_by_role("heading",name="Prove-2",exact=True).first.wait_for()
+        click("fold:02")
+        click("time:02_01")
         click("pChoose")
         click("pLink:3")
         ready('[data-a="pFile:3"]')
@@ -210,9 +228,88 @@ def run(folder, pw):
         click("ok")
         f.get_by_text("Lagret i Home Assistant",exact=False).first.wait_for()
         assert len(brew.archive.read_template("Kopi.json")[0]["files"])==4
+        click("page:3")
+        ready(".libItem")
+        def row(label):
+            return f.locator(".libItem").filter(has_text=label).first
+        def named(action,label,new):
+            row(label).locator('[data-a^="'+action+':"]').click()
+            f.locator("#libname").fill(new)
+            click("ok")
+            row(new).wait_for()
+        named("libCopy","Prove","Gyllen")
+        named("libRename","Gyllen","Pils")
+        row("Pils").locator('[data-a^="versHistory:"]').click()
+        ready(".revOrigin")
+        assert f.locator(".revLine").count()==2
+        click("close")
+        manual=brew.archive.folder("Pils.json")/"manual.png"
+        manual.write_bytes((ROOT/"brand/icon.png").read_bytes())
+        click("refresh")
+        ready('[data-a^="libDetail:"].fix')
+        row("Pils").locator('.fix').click()
+        f.locator('[data-a^="fix:"]').click()
+        f.locator("#how0").select_option("link")
+        click("review")
+        assert manual.exists()
+        click("confirmFix")
+        f.locator('[data-a^="libDetail:"].fix').wait_for(state="hidden")
+        assert "manual.png" in brew.archive.read_template("Pils.json")[0]["files"]
+        row("Pils").locator('[data-a^="libOpen:"]').click()
+        click("fold:02")
+        click("time:02_01")
+        f.locator("#pInput").set_input_files(dict(name="cover.png",mimeType="image/png",
+                                                  buffer=(ROOT/"brand/icon@2x.png").read_bytes()))
+        ready('[data-a="pFile:3"]')
+        for i in range(3,0,-1):
+            click("pEarlier:"+str(i))
+        click("pPreview")
+        ready('.picture img[alt="cover.png"]')
+        assert f.locator("#modal .mediaLinks").get_by_text("icon.png").count()==1
+        click("dismiss")
+        f.locator('[data-p="0"]').fill("Lagring uten kopi")
+        click("save")
+        f.get_by_text("Lagret i Home Assistant",exact=False).first.wait_for()
+        assert brew.archive.read_template("Pils.json")[0]["phases"][1]["items"][0]["procedure"]["attachments"][0]=="cover.png"
+        click("page:4")
+        ready(".arcRow")
+        assert f.locator(".arcRow").count()==3
+        click("arcQuick")
+        click("arcPick:1")
+        assert f.locator("[data-arc]:checked").count()==2
+        with page.expect_download() as bundle:
+            click("versBatch")
+        with ZipFile(bundle.value.path()) as zips:
+            assert len(zips.namelist())==2
+        click("arcDelete")
+        ready("#arcAcknowledge")
+        assert f.locator('[data-a="arcCommit"]').is_disabled()
+        click("close")
+        click("arcClear")
+        f.locator('.arcRow').first.locator('[data-a^="arcRestore:"]').click()
+        f.locator("#libname").fill("Restored")
+        click("ok")
+        f.get_by_text("Gjenopprett som kopi · Restored",exact=True).first.wait_for()
+        for w in (320,390,768,1440):
+            page.set_viewport_size({"width":w,"height":940})
+            assert f.locator("html").evaluate("el=>el.scrollWidth<=el.clientWidth+1"),("archive",w)
+        click("page:3")
+        row("Restored").wait_for()
+        for w in (320,390,768,1440):
+            page.set_viewport_size({"width":w,"height":940})
+            assert f.locator("html").evaluate("el=>el.scrollWidth<=el.clientWidth+1"),("catalog",w)
+        f.locator("#file").set_input_files(ROOT / "referansetemplate-2026-09-26-IPL-schema-1.0.json")
+        ready(".phase")
+        click("dismiss")
+        click("page:3")
+        click("ok")
+        ready(".libItem")
+        assert not draft
+        print("Library, copy, rename, history, repair, save, version selection, ZIP and restore OK")
         assert not errors,errors
         print("PDF dialog, WebM decoding, ZIP import and session attachment reuse OK")
     except Exception:
+        print(errors)
         print(f.locator("body").inner_text(timeout=800)[-500:])
         page.screenshot(path="evidence/failed.png")
         raise

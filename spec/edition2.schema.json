@@ -50,8 +50,20 @@
       "description": "Utvidelsen av 1.0. Vanlige bryggefelt og referanser må i tillegg valideres av editoren.",
       "type": "object",
       "additionalProperties": false,
+      "if":{"anyOf":[{"required":["revision"]},{"required":["template_id"]},{"required":["created_at"]},{"required":["updated_at"]},{"required":["derived_from"]}]},
+      "then":{"required":["template_id","revision","created_at","updated_at","derived_from"]},
       "required": ["schema_version", "note", "phases", "timers", "files"],
       "properties": {
+        "template_id": {"type":"string","format":"uuid"},
+        "revision": {"type":"integer","minimum":1},
+        "created_at": {"type":"string","format":"date-time"},
+        "updated_at": {"type":"string","format":"date-time"},
+        "derived_from": {"oneOf":[{"type":"null"}, {
+          "type":"object","additionalProperties":false,
+          "required":["template_id","revision","name"],
+          "properties":{"template_id":{"type":"string","format":"uuid"},
+                        "revision":{"type":"integer","minimum":1},"name":{"type":"string","minLength":1}}
+        }]},
         "schema_version": {"const": "2.0"},
         "note": {"type": "string"},
         "phases": {

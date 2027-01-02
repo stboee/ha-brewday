@@ -381,6 +381,21 @@ main>.stack,main>.systab{margin-bottom:16px}
 select,input{max-width:100%;min-width:0}main>.stack select{width:100%;margin:5px 0}
 #modal li{margin:7px 0;white-space:pre-line}
 #modal .row button{overflow-wrap:anywhere;white-space:normal}
+
+dialog:has(.procedureView){width:min(96vw,1450px)!important;max-width:96vw;max-height:94dvh}
+.procedureView{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;overflow-wrap:anywhere}
+.procedureView ol{padding-left:26px;line-height:1.6;font-size:16px;white-space:pre-wrap}
+.procedureView li{padding:4px 0 8px 6px}.procedureView li::marker{font-weight:700;color:var(--green)}
+.procedureView .picture button{display:block;width:100%;padding:0;border:0;cursor:zoom-in}
+.procedureView img{width:100%;max-height:65vh;object-fit:contain;border-radius:12px;display:block}
+.mediaLinks{display:flex;flex-wrap:wrap;gap:8px}.mediaLinks button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media(min-width:760px){.procedureView.withImage{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+
+@media(max-width:950px){
+ .duo #pointsSide .workHead{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .duo #pointsSide .workHead>*{grid-column:span 2}
+ .duo #pointsSide .workHead button[data-a=observe]{grid-column:2/span 2}
+}
 </style></head><body><div id="message" role="alert"></div>
 <main class="wrap">Henter bryggedagen …</main>
 <dialog id="modal"></dialog><dialog id="viewer"></dialog><div id="toast" role="status"></div>

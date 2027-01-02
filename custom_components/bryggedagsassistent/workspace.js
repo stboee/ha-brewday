@@ -248,7 +248,7 @@ function brew(top){
  <section class="card pad bodyText"><h2>Siste kommando</h2><b>Kommando:</b> ${esc(cmd.name)}<br><b>Resultat:</b> ${esc(cmd.result)+(cmd.reason?' · '+esc(cmd.reason):'')}<br><b>Tid:</b> ${esc(cmd.at)}</section>
  <section class="card pad bodyText"><h2>Siste rapport</h2>${latestReport()}</section>
  <div class="buttons reportRow">${btn('generate','paper','Generer rapport')}${btn('stopBrew','stop','Avslutt')}<span class="card slotBlank" aria-hidden="true" inert></span></div>
- <section class="card pad stack"><h3>Sesjonsdokumentasjon</h3><div class="row">${btn('observe','camera','Nytt vedlegg','mini soft')}${btn('observations','box','Vis vedlegg · '+obs.length,'mini')}</div></section>
+
  </div></section>
  <section id="pointsSide" aria-labelledby="pointsHeading" class="stack brewSide">
  <div class="columnHeader"><h2 id="pointsHeading" tabindex="-1">Fasepunkter</h2><button class="jumpSide plain mini" data-a="column:time">Tidsstyring ${icon('up',15)}</button></div>
@@ -256,7 +256,8 @@ function brew(top){
  ${btn('confirm','mark','Bekreft fasepunkt')}
  <div class="card nextCard" id="upcoming" role="group" aria-label="Neste fasepunkt"></div>
  <button data-a="note" aria-label="Lagre fasepunktkommentar" title="Lagre fasepunktkommentar">${icon('save')}<span class="regularLabel">Lagre fasepunkt&shy;kommentar</span><span class="briefLabel">Lagre kommentar</span></button>
- <span class="card slotBlank" aria-hidden="true" inert></span><span class="card slotBlank" aria-hidden="true" inert></span><span class="card slotBlank" aria-hidden="true" inert></span>
+ <span class="card slotBlank" aria-hidden="true" inert></span>
+ ${btn('observe','camera','Nytt vedlegg')}${btn('observations','box','Vis vedlegg · '+obs.length)}
  </div>
  <div class="sideBody">
  <section class="card pad form" aria-label="Fasepunktkommentar">
@@ -280,6 +281,7 @@ function docs(k){
  const r=targetName(k),items=[phase(),...pt(phase())].filter(x=>x.procedure);
  popup('Dokumentasjon',`<div class="split">${badge(phase().title+' · forsøk '+attempts[index])}<span id="docClock" class="pill blue"></span></div><div class="row">${items.map(x=>btn('docs:'+x.id,'',nameOf(x.id),x.id===k?'mini soft':'mini')).join('')}</div>
  <div class="cut stack"><span class="cap">${k.includes('_')?'Fasepunkt':'Fase'} · ${esc(nameOf(k))}</span>${preview(r.procedure)}</div><div class="split cut">${btn('observe:'+k,'camera','Legg til vedlegg')}${btn('close','back','Til bryggedagen','primary')}</div>`,'wide');tick();
+ const source=links;mediaIO.picture(modal,r.procedure,n=>mediaIO.get(source.find(f=>f.name===n)));
 }
 const yes=(title,info,act,label)=>popup(title,'<p>'+esc(info)+'</p><div class="split cut">'+btn('close','','Avbryt')+btn(act,'check',label,'primary')+'</div>');
 
@@ -363,9 +365,12 @@ function system(){
  <details><summary>Vis rapporter</summary>${state.reports.map(reportLink).join("")}</details>
  ${state.reports.length>100?btn("clean","trash","Behold siste 100 rapporter"):""}</section>
  ${!state.key[0]&&!blocked?historyPanel():""}
- <section class="card stack pad"><h2>Sikkerhetskopier av templater</h2>
- <p>Åpne en kopi i Templateeditor for å gjenopprette den.</p>
- ${state.backups.map((r,i)=>`<div class="split">${btn("backup:"+i,"download",r.name,"plain reportLink")}<small>${Math.ceil(r.size/1024)} KiB</small>${btn("remove:"+i,"trash","Slett","mini")}</div>`).join("")||"Ingen sikkerhetskopier ennå"}</section>
+ <section class="card stack pad"><h2>Teknisk systeminformasjon</h2>
+ <p>Eksporten inneholder versjoner, filnavn, kontrollsummer, diskplass og kontrollstatus. Innholdet i templater, medier, kommentarer og journaler er utelatt. Se gjennom filen før du deler den.</p>
+ <div>${btn("diagnostics","download","Eksporter teknisk systeminformasjon","primary")}</div>
+ <small>${state.backups.length} arkiverte versjoner. Administrer dem i Templateeditor → Versjonsarkiv.</small></section>
+
+
  <section class="card stack pad"><details><summary>Teknisk entitetsoversikt · ${Object.keys(state.entities).length}</summary><table id="trace">${Object.entries(state.entities).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table></details></section>`;
 }
 function filterChecks(){
@@ -449,11 +454,12 @@ document.addEventListener("visibilitychange",()=>refresh(true));
 
 function preview(p){
  links=p.attachments.map(name=>({sid:state.key[0],source:"copy",name}));
- return `<h2>${esc(p.title)}</h2><ol>${p.steps.map(s=>"<li>"+esc(s)+"</li>").join("")}</ol>${fileLinks()}`;
+ return `<h2>${esc(p.title)}</h2>${mediaIO.procedure(p,(n,i)=>btn("file:"+i,"paper",n,"soft reportLink"))}`;
 }
-const fileLinks=()=>links.map((f,i)=>btn("file:"+i,"paper",f.name,"soft reportLink")).join("");
+
 function observe(key){
- const selected=key||state.next||state.phase;
+ const point=target==="prev"?state.previous:target!=="next"?target:null;
+ const selected=key||point||state.next||state.phase;
  const rows=[["s","Hele bryggedagen"],[phase().id,phase().title],...pt(phase()).map(i=>[i.id,i.name])];
  popup("Nytt vedlegg",`<label>Knytt til<select id="scope">${rows.map(([id,n])=>`<option value="${id}" ${id===selected?"selected":""}>${esc(n)}</option>`).join("")}</select></label>
  <p>${esc(phase().title)} · forsøk ${state.attempt}</p>
@@ -496,13 +502,13 @@ async function act(action,key="",value){
   return yes(emergency?"Ingen trygg reparasjon":"Gjenopprett normal drift",state.problem,emergency?"warnEnd":"repair",emergency?"Vurder nødavslutning":"Bekreft");
  }
  if(action==="warnEnd")return yes("Bekreft nødavslutning","Brygget merkes ufullført. Originaljournalen beholdes. Fortsette?","repair","Nødavslutt");
- if(action==="remove"){proposal=state.backups[i].name;return yes("Slett sikkerhetskopi?",proposal,"deleteBackup","Slett")}
+
  if(action==="undoSwap"){proposal=state.interrupted[i];return yes("Gjenopprett mappe?",proposal,"swap","Gjenopprett")}
  busy=true;
  try{
   if(action==="file")return await mediaIO.show(await mediaIO.get(links[i]));
   if(action==="report")return await mediaIO.show(await mediaIO.get({name:state.reports[i],source:"report"}));
-  if(action==="backup")return mediaIO.save(await mediaIO.get({name:state.backups[i].name,source:"backup"}));
+  if(action==="diagnostics")return mediaIO.save(await mediaIO.get({name:"brewday-systeminfo.json",source:"diagnostics"}));
   const args={key:state.key,manual:state.manual,value};
   let data;
   if(action==="addObs"){
@@ -515,7 +521,7 @@ async function act(action,key="",value){
    }
   }else if(action==="repair")data=await rpc("repair",{proposal,confirmed:true});
   else if(action==="scan")data=await rpc("scan");
-  else if(action==="deleteBackup"||action==="swap")data=await rpc(action==="swap"?"undoSwap":action,{name:proposal,confirmed:true});
+  else if(action==="swap")data=await rpc("undoSwap",{name:proposal,confirmed:true});
   else{
    const command=action==="pause"?(paused?"fortsett":"pause"):commands[action]||action;
    if(action==="note"){

@@ -32,6 +32,9 @@ class Library(unittest.TestCase):
         expected = deepcopy(original)
         for i, minute in [(1, 20), (3, 15), (8, 40), (10, 15)]:
             expected["phases"][i]["duration_min"] = minute
+        expected.update(schema_version="2.0",files={},template_id=self.original["identity"]["template_id"],
+                        revision=2,created_at=self.original["identity"]["created_at"],
+                        updated_at=self.brew.archive.local(self.clock),derived_from=None)
         self.assertEqual(stored, expected)
         self.assertEqual(sum(p["duration_min"] for p in stored["phases"] if p["enabled"]), 585)
         self.assertEqual(self.brew.editor.plan, stored)

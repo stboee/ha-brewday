@@ -10,6 +10,8 @@ Plan a brew, follow each step and keep a record in Home Assistant. Brew Day Assi
 
 *Bryggedag in Chromium with synthetic data. At mash-in, the next step is to fill the mash tun with water. The timeline shows when each phase is expected to start and finish.*
 
+**Development on main · 2027.01.02a1** — Templateeditor now opens the library without selecting a template. Use **Lagre** to update it or **Lagre som** to create a separate copy. **Versjonsarkiv** keeps previous revisions in `template-versions/`. Export a complete ZIP for an independent backup. Previous `template-backups/` folders are left untouched. See [file recovery and version history](docs/D18.md). The installation steps below refer to the published release.
+
 ## Install or update with HACS / Marketplace
 
 **Update between brews.** Finish the previous session and choose **Klargjør ny bryggedag**. Export the templates you want to keep as JSON. Back up the complete Home Assistant configuration including hidden `.storage` and keep the previous integration version.

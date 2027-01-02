@@ -72,5 +72,28 @@ const mediaIO=(()=>{
     dialog.onclose=()=>{dialog.remove();URL.revokeObjectURL(url)};
     dialog.showModal();
   }
-  return {send,get,save,show};
+  const cover=p=>p.attachments.find(n=>/\.(png|webp|jpe?g)$/i.test(n));
+  function procedure(p,link){
+    const first=cover(p);
+    return `<div class="procedureView ${first?'withImage':''}"><div><ol>${p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>
+      <div class="mediaLinks">${p.attachments.map((n,i)=>n===first?'':link(n,i)).join('')}</div></div>
+      ${first?'<div class="picture">Henter prosedyrebilde …</div>':''}</div>`;
+  }
+  async function picture(dialog,p,read){
+    const name=cover(p),slot=dialog.querySelector('.picture');
+    if(!name||!slot)return;
+    try{
+      const file=await read(name);
+      if(!slot.isConnected||!dialog.open)return;
+      const img=new Image(), url=URL.createObjectURL(file);
+      const free=()=>URL.revokeObjectURL(url);
+      dialog.addEventListener('close',free,{once:true});
+      img.alt=name;img.src=url;
+      const button=document.createElement('button');
+      button.type='button';button.title='Forstørr '+name;button.onclick=()=>show(file);
+      button.append(img);slot.replaceChildren(button);
+      img.onerror=()=>{button.textContent='Kunne ikke vise '+name+'. Åpne vedlegget';free()};
+    }catch(e){slot.textContent=name+' · '+e.message}
+  }
+  return {send,get,save,show,cover,procedure,picture};
 })();

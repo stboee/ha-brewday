@@ -121,3 +121,23 @@
   test: [test_lovelace.Original.test_innmesk_json_restore, test_lovelace.Original.test_journal_failure_and_corruption, test_edition_archive.Files.test_clock, test_edition_archive.Files.test_paused, test_edition_archive.Files.test_damage, test_edition_archive.Files.test_pointer]
   modell: [test_operator.Screen.test_deadline_during_restart, test_edition2.EditionTwo.test_pointer, test_edition2.EditionTwo.test_torn_operation, test_edition2.EditionTwo.test_invalid_complete_line]
   rest: Prøv strømbrudd og full HA-omstart med fysisk lagring på isolert kopi. Kontroller sikkerhetskopi ved filtap.
+- id: B22
+  navn: Bibliotek, opphav og aktiv sesjon
+  kilder: [HA-TPL-002, NR-SAVE-005]
+  test: [test_versions.Versions.test_identity_and_selection, test_versions.Versions.test_export_lock_purge, test_template_library.Library.test_template_conflict_and_delete]
+  rest: Prøv kladd, sletting og samtidige endringer i to reelle HA-nettlesere.
+- id: B23
+  navn: Versjonsarkiv og historikk
+  kilder: [NR-SAVE-002]
+  test: [test_versions.Versions.test_export_lock_purge, test_versions.Versions.test_identity_and_selection, test_versions.Versions.test_deviations]
+  rest: Kontroller datofilter over døgnskifte og plassbehov ved store videofiler.
+- id: B24
+  navn: Filavvik, retting og teknisk eksport
+  kilder: [HA-TEK-001, HA-FEIL-004]
+  test: [test_versions.Versions.test_deviations, test_versions.Versions.test_missing_changed, test_versions.Versions.test_technical_export, test_edition_archive.Files.test_zip]
+  rest: Prøv på kopi av berørte mapper og kontroller diagnostikk før deling.
+- id: B25
+  navn: Prosedyrebilde og vedlegg på fasepunktet
+  kilder: []
+  test: [test_versions.Versions.test_attachment_order, test_versions.Versions.test_deviations]
+  rest: Kontroller rekkefølge, bilder, medieavspilling og berøring på bryggerens utstyr.

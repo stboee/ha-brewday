@@ -1,6 +1,6 @@
 # Brew Day Assistant · overlevering
 
-31.12.2026 · [Repository](https://github.com/stboee/ha-brewday) · Arbeidsspråk norsk
+02.01.2027 · [Repository](https://github.com/stboee/ha-brewday) · Arbeidsspråk norsk
 
 ## Leserekkefølge
 
@@ -11,11 +11,13 @@
 
 ## Status og neste prioritet
 
+På `main` er utviklingsversjon **2027.01.02a1** knyttet til godkjent bibliotekprototype 3. Se [B22–B25](docs/D02.md), [versjonsarkiv og avvik](docs/D18.md) og [bibliotek](custom_components/bryggedagsassistent/library.js). Ingen ny utgivelse er bestilt. Verifiser Actions på aktuell commit og prøv kopiering, omdøping, lagring, avviksretting og ZIP på testdata før ordinær utgivelse. Eldre `template-backups/` beholdes urørt. Ingen migrering. Sammenlign versjoner og grafisk slektstre er forslag til senere. Historikk og `derived_from` er med nå.
+
 [v2026.12.31](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31) er utgave 2. Eieren har godkjent ordinær utgivelse. Kontroller tagg, siste utgave og [Actions](https://github.com/stboee/ha-brewday/actions/workflows/verify.yml) før videre arbeid. Installasjon i eierens HA er en egen oppgave.
 
 **Oppgrader bare mellom brygg.** Ingen migrering av gammelt arkiv. Behold [v2026.12.29](https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29) med tilhørende data for å åpne utgave 1-sesjoner. Eldre JSON-templater kan importeres enkeltvis. Se [installasjon og retur](docs/D11.md).
 
-Utgangspunktet er godkjent prototype 6. [Bryggedag og Teknisk](custom_components/bryggedagsassistent/workspace.js), [editor](custom_components/bryggedagsassistent/template-editor.js) og [filarkiv](docs/D18.md) er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold de tomme plassene. `tests/reference.yaml` er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. [Kildene](docs/kilder/README.md) og endringsloggen for krav skal følge videre arbeid.
+Utgangspunktet er godkjent prototype 6. [Bryggedag og Teknisk](custom_components/bryggedagsassistent/workspace.js), [editor](custom_components/bryggedagsassistent/template-editor.js) og [filarkiv](docs/D18.md) er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold én tom plass etter Lagre fasepunktkommentar og én ved Avslutt. De to siste plassene i Fasepunkter er nå sesjonsvedlegg. `tests/reference.yaml` er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. [Kildene](docs/kilder/README.md) og endringsloggen for krav skal følge videre arbeid.
 
 Prioriter praktisk kontroll av [åpne punkter](docs/provematrise.md) med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.
 

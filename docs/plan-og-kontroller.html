@@ -42,7 +42,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <tbody>
 <tr class="odd">
 <td>B01 · HA-BRUK, HA-STR</td>
-<td>Norsk betjening. Behold Bryggedag, Templateeditor og Teknisk. Tidslinje i full bredde. Fra 951 px får Tidsstyring venstre tredel og Fasepunkter høyre to tredeler. Ni like brede plasser øverst, tre tomme etter lagreknappen. Fra 761 til 950 px vises to like kolonner uten de tre tomme plassene. Ellers vis Tidsstyring først og snarveier begge veier. På mobil skal innholdet være lesbart i én kolonne.</td>
+<td>Norsk betjening. Behold Bryggedag, Templateeditor og Teknisk. Tidslinje i full bredde. Fra 951 px får Tidsstyring venstre tredel og Fasepunkter høyre to tredeler. Ni like brede plasser øverst, én tom etter lagreknappen, deretter Nytt vedlegg og Vis vedlegg med antall. Fra 761 til 950 px vises to like kolonner. Under 951 px står de to vedleggsvalgene på neste rad. Ellers vis Tidsstyring først og snarveier begge veier. På mobil skal innholdet være lesbart i én kolonne.</td>
 <td>Åpne på mobil og PC. Alle handlinger skal kunne nås uten å bla sidelengs i prosesskortene.</td>
 </tr>
 <tr class="even">
@@ -217,11 +217,43 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
+<h2 id="part0-templatebibliotek-versjoner-og-vedlegg">Templatebibliotek, versjoner og vedlegg</h2>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>ID og utgangspunkt</th>
+<th>Synlig krav</th>
+<th>Prøv med en konkret handling</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B22 · bibliotekprototype 3</td>
+<td>Åpne biblioteket uten automatisk valg. Behold kladd ved navigering. Vis begge bibliotekvalg og Historikk. Lagre endrer samme template, uendret lagring gir ingen revisjon. Kopi og Lagre som gir egen ID og opphav. Nytt navn beholder ID. Ved aktiv sesjon tillates innsyn og eksport, mens endringer sperres til klargjøring.</td>
+<td>Kopier IPL, endre, lagre to ganger, gi nytt navn og åpne Historikk. Kontroller revisjoner og opphav. Bryggedag har uendret valg.</td>
+</tr>
+<tr class="even">
+<td>B23 · bibliotekprototype 3</td>
+<td>Arkiver hele forgjengeren ved endring, nytt navn, sletting og retting. Vis versjoner også etter sletting. Søk, sorter, filtrer, merk flere og behold siste én eller tre per ID. Vis størrelse og årsak. Eksporter ZIP, gjenopprett som kopi, bekreft permanent sletting og varsle særskilt ved avvik.</td>
+<td>Endre navn, filtrer og kontroller hurtigvalg. Hent én ZIP og en samling. Avbryt sletting. Gjenopprett uten å endre original eller sesjon.</td>
+</tr>
+<tr class="odd">
+<td>B24 · operatørens filavvik</td>
+<td>Vis avvik per fil og krev godkjenning av tiltak. Bevar hele mappen før retting. Blokker bruk av berørt template til den er kontrollert. Importer eldre JSON og komplett ZIP. Eksporter kun ZIP. Vis teknisk diagnostikk som nedlastbar fil uten bryggeinnhold.</td>
+<td>Kopier inn en fil manuelt. Undersøk den, knytt den til en prosedyre og eksporter komplett ZIP. Gjenta med endret eller manglende fil. Se <a href="#part2">D18</a>.</td>
+</tr>
+<tr class="even">
+<td>B25 · editor og bryggedag</td>
+<td>Faser og timere starter lukket. Marker prosedyre på fase og mellom Tidspunkt og Bekreft. Vis første bilde stort ved siden av fremgangsmåten og andre vedlegg som lenker. Tillat endret rekkefølge. Kopier valgte filer ved lagring.</td>
+<td>Legg til PDF og to bilder, flytt det andre bildet opp, lagre og start. Kontroller bilde og øvrige lenker. Last opp til valgt fasepunkt og sjekk at filen ligger i sesjonen.</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="part0-avgrensning">Avgrensning</h2>
-<p>Prototype 6 er valgt for utgave 2. Prøv B01–B21 i HA uten simulerte kommandoer. Tidligere faner for enkeltredigering er erstattet av samlet editor. Kravene til informasjon og betjening følger med. Ved endringer skal krav-ID, begrunnelse og konkret kontroll følge samme revisjon.</p>
+<p>Prototype 6 er valgt for utgave 2. Prøv B01–B25 i HA uten simulerte kommandoer. Tidligere faner for enkeltredigering er erstattet av samlet editor. Kravene til informasjon og betjening følger med. Ved endringer skal krav-ID, begrunnelse og konkret kontroll følge samme revisjon.</p>
 </section>
 <section id="part1"><h1 id="part1-d01--beslutninger-og-avvik">D01 · Beslutninger og avvik</h1>
-<p>31.12.2026 · <a href="#part0">Brukerkrav</a> · <a href="README.md">Dokumentkart</a></p>
+<p>02.01.2027 · <a href="#part0">Brukerkrav</a> · <a href="README.md">Dokumentkart</a></p>
 <h2 id="part1-besluttet">Besluttet</h2>
 <ul>
 <li>Flytt den opprinnelige brukeropplevelsen til én lokal HA-integrasjon. Norsk grensesnitt, Brew Day Assistant, valgt grønt humlesymbol, HACS, ordinære datobaserte utgaver og endringslogg. Lisensen er AGPL-3.0-only fra v2026.12.29.</li>
@@ -231,8 +263,11 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li>Prosedyrer og vedlegg på faser og punkter, samt visning under brygging, prioriteres før Excel. Tilbakeføring og forståelige feil skal være mulig. Ingen felles mediekatalog.</li>
 </ul>
 <h2 id="part1-valgt-utforming-31122026">Valgt utforming 31.12.2026</h2>
-<p>Eieren har valgt prototype 6. Tidslinjen erstatter den doble faselisten. Tidsstyring får venstre tredel, fasepunkter får mer leseplass. De fire ledige plassene har ingen funksjon. Se B01, B08–B15 for alle flyttede opplysninger. Behold form, farge og betydning på tidssignaler, tastaturbetjening og funksjonene fra Teknisk. Rediger på raden og bruk utvidbare kontroller med tiltak. Dette erstatter de tidligere kravene til tre samtidige kolonner og separat statuskort.</p>
+<p>Eieren har valgt prototype 6. Tidslinjen erstatter den doble faselisten. Tidsstyring får venstre tredel, fasepunkter får mer leseplass. Opprinnelig sto fire plasser tomme. Vedleggsvalget nedenfor bruker nå to av dem. Se B01, B08–B15 for alle flyttede opplysninger. Behold form, farge og betydning på tidssignaler, tastaturbetjening og funksjonene fra Teknisk. Rediger på raden og bruk utvidbare kontroller med tiltak. Dette erstatter de tidligere kravene til tre samtidige kolonner og separat statuskort.</p>
 <p>Utgave 2 bruker JSON 2.0 med vanlige 1.0-felt, valgfri prosedyre og kontrollsummer i <code>files</code>. Bevar streng 1.0-lesing for enkeltimport. Bruk ZIP for hele mappen. Eieren har godkjent ordinær utgivelse som v2026.12.31. Se <a href="#part3">prøver og begrensninger</a>.</p>
+<h2 id="part1-valgt-utforming-02012027">Valgt utforming 02.01.2027</h2>
+<p>Bibliotekprototype 3 styrer neste revisjon. Templatebibliotek og Versjonsarkiv er egne valg i Templateeditor. Historikk er knyttet til hver template. Lagring skal ikke medføre flere templater. En kopi får egen identitet og opphav. Bruk eksportert ZIP som separat sikkerhetskopi. Lokal historikk kan ryddes manuelt. Ingen flytting av eldre testdata.</p>
+<p>Nytt vedlegg og Vis vedlegg hører til i de siste to plassene øverst i Fasepunkter. Første bilde følger prosedyreteksten i editor og bryggevisning. Teknisk får egen diagnostikkeksport. <a href="#part0">B22–B25</a> presiserer kontrollene. Detaljert rapport «Sammenlign versjoner» og en trevisning av opphav er mulige senere utvidelser.</p>
 <h2 id="part1-hvordan-bruke-eldre-krav">Hvordan bruke eldre krav</h2>
 <p><a href="revisjon.md">RC3.3.2 og RC1</a> viser hvorfor informasjonen er der. Ved motstrid går senere eierbeslutninger foran. Deretter kontrolleres den <a href="https://github.com/stboee/bryggeassistent/tree/6897c11cb46aab1ed59eacf024d7e4b4bf00764e">låste leveransen</a>. En demo, en gruppert kravtekst eller en bestått test erstatter aldri dette grunnlaget.</p>
 <div class="grid"><table>
@@ -273,7 +308,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p><a href="https://github.com/stboee/ha-brewday/tree/f88768346b3ec4f7c686504d4a7ea47d39836830/docs">Forrige dokumenttre, prøver og design</a> er bevart med full revisjonshistorikk. <a href="../spec/requirements.yaml">Tidligere forslag og prøveideer</a> er bakgrunn. Tekniske forsøk i den gamle P1-linjen er frakoblet gjeldende godkjenning.</p>
 </section>
 <section id="part2"><h1 id="part2-d18--utgave-2--lagring-omstart-og-dokumentasjon">D18 · Utgave 2 – lagring, omstart og dokumentasjon</h1>
-<p>31.12.2026 · <a href="#part1">Eierbeslutninger</a> · <a href="../spec/edition2.schema.json">Filformater</a> · <a href="../tools/test_edition2.py">Eksempelprøver</a> · <a href="#part3">Prøvestatus</a></p>
+<p>02.01.2027 · <a href="#part1">Eierbeslutninger</a> · <a href="../spec/edition2.schema.json">Filformater</a> · <a href="../tools/test_edition2.py">Eksempelprøver</a> · <a href="#part3">Prøvestatus</a></p>
 <p><a href="../custom_components/bryggedagsassistent/archive.py">Utgave 2</a> følger denne strukturen. <a href="https://github.com/stboee/ha-brewday/tree/v2026.12.29">Utgave 1</a> har fortsatt det <a href="https://github.com/stboee/ha-brewday/blob/v2026.12.29/custom_components/bryggedagsassistent/archive.py">eldre arkivet</a>. Les <a href="#part4">D11</a> før oppgradering.</p>
 <h2 id="part2-avtalt-retning">Avtalt retning</h2>
 <ul>
@@ -300,7 +335,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td><code>2026-09-25-Gyllen-pils.json</code> sammen med f.eks. <code>innmesk.jpg</code>, <code>prosedyre.pdf</code> og <code>omrøring.mp4</code>.</td>
 </tr>
 <tr class="odd">
-<td><code>template-backups/</code></td>
+<td><code>template-versions/</code></td>
 <td>Én komplett ZIP av forrige mappe ved hver endring eller sletting, f.eks. <code>2026-09-25.11-24-10-2026-09-25-Gyllen-pils.zip</code>.</td>
 </tr>
 <tr class="even">
@@ -363,7 +398,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <ol type="1">
 <li>Bruk <code>schema_version</code> lik <code>2.0</code> og <code>files</code> med lokale filnavn og SHA-256 av filinnhold. Fase og fasepunkt kan hver ha sin egen <code>procedure</code> med tittel, ordnede instruksjoner og filnavn. Tillat tekst alene, vedlegg alene eller begge. Vis enkle tekstlinjer uten kjørbar HTML. Eksempel på en prosedyre følger under.</li>
 <li>Kontroller navn, filtype og innhold ved import. Vis manglende vedlegg konkret. Sperr start for den berørte templaten. Ingen absolutte stier, undermapper i vedleggsnavn, eksterne URL-er, lenker eller tvetydige navn. Behandle ZIP i en egen arbeidsmappe med kontroll av utpakket størrelse, stier og duplikater. Bruk HA-tilgangskontroll for visning og endring.</li>
-<li>Ved lagring, bygg ny mappe separat. Sjekk ledig plass til både ny mappe og backup. Lag og verifiser komplett ZIP av forrige tilstand før utskifting, også ved endring av navn eller gjenoppretting over en eksisterende template. Ved feil, behold originalen. Avbrutt mappebytte må kunne gjenkjennes og reverseres. Ingen automatisk utrenskning. Vis størrelse, dato og manuell sletting med bekreftelse. Første lagring har ingen forgjenger.</li>
+<li>Ved lagring, bygg ny mappe separat. Sjekk ledig plass til både ny mappe og arkivert versjon. Lag og verifiser komplett ZIP av forrige tilstand før utskifting, også ved endring av navn eller retting av filavvik. Ved feil, behold originalen. Avbrutt mappebytte må kunne gjenkjennes og reverseres. Ingen automatisk utrenskning. Vis størrelse, dato og manuell sletting med bekreftelse. Første lagring har ingen forgjenger.</li>
 <li>«Lagre som» lager en uavhengig kopi. Mappe og JSON får samme nye navn. Full ZIP er den flyttbare enheten. Ren JSON inneholder kun referansene til vedlegg. Filer hentet fra en tidligere sesjon kopieres eksplisitt inn i ny template.</li>
 <li>Lås endringer og sjekk kladd, plass og valgt template ved start. Kopier hele mappen og verifiser kopien før klokken starter. Opprett startpost og publiser komplett sesjonsmappe før pekeren skrives. Publiser med synkronisering av filer og berørte kataloger. Avbrudd her kan etterlate en åpen sesjon uten peker.</li>
 <li>Vis prosedyrer fra sesjonskopien uten å påvirke tid eller bekreftelser. Bilder (JPEG, PNG, WebP), PDF og video (MP4, WebM) åpnes på forespørsel. Gi nedlasting hvis enheten ikke kan vise formatet. Last opp nye filer i <code>uploads/</code> før journalføring. Knytt <code>upload</code> til sesjon, fase med forsøk eller fasepunkt med både fase og forsøk. Registrer filnavn, kontrollsum og bildetekst. En fil uten journalpost etter avbrudd skal kunne inspiseres.</li>
@@ -422,6 +457,44 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </tr>
 </tbody>
 </table></div>
+<h2 id="part2-templatebibliotek-og-versjonsarkiv">Templatebibliotek og Versjonsarkiv</h2>
+<p>Biblioteket har egne knapper for å kopiere, endre navn, eksportere og slette. Velg <strong>Åpne</strong> for å redigere. Du kan gå tilbake og avbryte, forkaste eller lagre en kladd. <strong>Lagre</strong> oppdaterer samme mappe. <strong>Lagre som</strong> lager en ny. Når lagringen er bekreftet, finnes valgte medier i mappen. Forhåndsvisning før lagring kan vise en midlertidig fil. Ved frakobling kan det bli nødvendig å velge den på nytt. Velg template separat på Bryggedag.</p>
+<p>Nye templater får tilfeldig UUIDv4 i <code>template_id</code>. <code>revision</code> starter på 1. <code>created_at</code> og <code>updated_at</code> er ISO-tid med sone. <code>derived_from</code> er null for en ny template eller en referanse med <code>template_id</code>, <code>revision</code> og <code>name</code> ved kopiering. Navn kan endres uten å endre ID. Lesing av eldre filer skriver ingenting. En eldre fil uten ID får en beregnet UUIDv5 fra navn, innhold og filtid for å knytte første arkivpost til etterfølgeren. Nye felt inngår i JSON 2.0. <code>rev</code> i overføringsprotokollen er SHA-256 for å hindre overskriving fra en utdatert editor.</p>
+<p><strong>Historikk</strong> viser lagret tidspunkt, opprinnelse, navn og omfang. Velg en revisjon for å se vedlegg og årsak til arkivering. <strong>Gjenopprett</strong> oppretter en kopi med ny ID. ZIP-kommentaren i arkivet inneholder metadata om forgjengeren. Templatens JSON og filer bevares som de var.</p>
+<p><strong>Eksporter ZIP</strong> henter én hel mappe. <strong>Eksporter valgte</strong> samler arkivets enkeltfiler i én ZIP på opptil 256 MiB før innpakking. Pakk ut samlingen før enkeltimport. En versjon arkivert med avvik kan inneholde uregistrerte filer eller mangle vedlegg. Bruk Gjenopprett i arkivet og rett avvikene i kopien før vanlig eksport. Filtrer på navn, dato eller status. Hurtigvalg markerer bare synlige rader og regner de nyeste per ID i hele arkivet. Kontroller utvalget før permanent sletting. Gamle <code>template-backups/</code> fra v2026.12.31 flyttes eller slettes ikke.</p>
+<h3 id="part2-slik-håndteres-avvik">Slik håndteres avvik</h3>
+<p>Ved <strong>Se avvik</strong> vises filnavn, status og innhold. Velg <strong>Avklar filavvik</strong>, velg tiltak per fil, gjennomgå listen og godkjenn. Avbryt lar mappen stå urørt. Templaten er sperret for ordinær redigering, eksport og start til avvikene er rettet. Rettelsen kontrollerer mappen på nytt, arkiverer hele forgjengeren og bygger én ny revisjon. Gamle bryggesesjoner påvirkes ikke.</p>
+<div class="grid"><table>
+<thead>
+<tr class="header">
+<th>Funn</th>
+<th>Mulig tiltak</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Uregistrert bilde, PDF eller video</td>
+<td>Knytt til fase eller punkt, eventuelt behold bare i arkivert versjon.</td>
+</tr>
+<tr class="even">
+<td>Vedlegg med endret SHA-256</td>
+<td>Inspiser og godta ny kontrollsum, hent identisk fil fra arkivet, velg erstatning eller fjern alle koblinger.</td>
+</tr>
+<tr class="odd">
+<td>Manglende eller ugyldig vedlegg</td>
+<td>Hent identisk innhold fra samme template når tilgjengelig. Ellers last opp erstatning med riktig filtype eller fjern koblingene. Tom prosedyre uten trinn eller vedlegg fjernes.</td>
+</tr>
+<tr class="even">
+<td>Ugyldig JSON, undermappe, symbolsk lenke eller uleselig innhold</td>
+<td>Stopp automatisk retting. Bevar originalen, kontroller filene manuelt eller hent en kjent versjon som ny kopi.</td>
+</tr>
+<tr class="odd">
+<td>Samtidig endring, plassmangel eller avbrutt skriving</td>
+<td>Avbryt, kontroller bibliotek og Systemkontroll, behold kladden og åpne på nytt ved behov. Ingen automatisk sletting av versjoner.</td>
+</tr>
+</tbody>
+</table></div>
+<p>I <strong>Teknisk</strong> gir <strong>Eksporter teknisk systeminformasjon</strong> en lokal JSON-fil med versjoner, relativt filnavn, størrelse, SHA-256 for tilgjengelige templatevedlegg, avvik, ledig plass, pekerstatus, journalnummer og kontrollstatus. Templatetekst, kommentarer, medieinnhold og journalinnhold utelates. Se gjennom filnavnene før deling. Ingen automatisk innsending.</p>
 <h2 id="part2-drift-og-begrensninger">Drift og begrensninger</h2>
 <ul>
 <li><a href="../custom_components/bryggedagsassistent/bundles.py">Templatehåndtering</a> beholder støtte for validerte 1.0-filer. Ved lagring fra den samlede editoren brukes 2.0. Bruk lokale navn med filendelse. Velg ZIP for en komplett kopi. Hver fil kan være opptil 128 MiB og utpakket template opptil 256 MiB. Det er plass til 256 navngitte vedlegg per template. Filtype kontrolleres med navn og signatur. Nettleserens støtte for kodek og PDF-visning avgjør om innholdet kan vises direkte.</li>
@@ -467,6 +540,11 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Reelle filer med fremprovoserte feil og kontrollert klokke. Strømbrudd, fysisk full disk og store mediefiler gjenstår.</td>
 </tr>
 <tr class="even">
+<td>B22–B25</td>
+<td><a href="../tests/test_versions.py">Identitet, ZIP, filavvik og diagnostikk</a> og <a href="../tests/browser_archive.py">bibliotek i Chromium</a></td>
+<td>Bruker midlertidige mapper og lokal transport. Bekreft biblioteket i målmiljøet før produksjon.</td>
+</tr>
+<tr class="odd">
 <td>Installasjon</td>
 <td><a href="../tools/trial.py">Pakkekontroll</a> og <a href="../tests/return_trial.py">isolert tilbakeføring</a></td>
 <td>Bytter kode og data mellom v2026.12.29 og v2026.12.31 i en midlertidig mappe. Full gjenoppretting av en HA-installasjon må prøves separat.</td>
@@ -544,6 +622,8 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <p>Ved endring av integrasjonskode brukes <code>python -B tools/trial.py --write</code> etter gjennomgang av det endrede filavtrykket. Kontroller deretter det nye arkivet. Hold brukerdata og produksjonsinstallasjonen utenfor prøvene.</p>
 </section>
 <section id="part4"><h1 id="part4-d11--installasjon-og-retur-for-brew-day-assistant">D11 – Installasjon og retur for Brew Day Assistant</h1>
+<h2 id="part4-før-neste-oppgradering-fra-utgave-2">Før neste oppgradering fra utgave 2</h2>
+<p>Utviklingskoden på main bruker <code>template-versions/</code>. Gamle lokale kopier i <code>template-backups/</code> flyttes ikke. Last ned komplette ZIP-filer før bytte og behold hele konfigurasjonen. Vent med installasjon fra HACS til en ordinær utgave er publisert. Se <a href="#part2">versjonsarkiv og avvik</a>.</p>
 <h2 id="part4-ordinær-utgave-v20261231--utgave-2">Ordinær utgave <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31">v2026.12.31</a> · Utgave 2</h2>
 <p><strong>Brytende endring.</strong> Utgave 2 bruker et nytt arkiv. Trenger du å åpne eldre sesjoner i integrasjonen, må du beholde <a href="https://github.com/stboee/ha-brewday/blob/v2026.12.29/docs/D11.md">utgave 1 med tilhørende data</a>. Ingen automatisk flytting eller import.</p>
 <h3 id="part4-før-oppgradering">Før oppgradering</h3>
@@ -705,6 +785,30 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>Produkt · <a href="../tests/test_lovelace.py">test_innmesk_json_restore</a> · Produkt · <a href="../tests/test_lovelace.py">test_journal_failure_and_corruption</a> · Produkt · <a href="../tests/test_edition_archive.py">test_clock</a> · Produkt · <a href="../tests/test_edition_archive.py">test_paused</a> · Produkt · <a href="../tests/test_edition_archive.py">test_damage</a> · Produkt · <a href="../tests/test_edition_archive.py">test_pointer</a> · Modell · <a href="../tests/test_operator.py">test_deadline_during_restart</a> · Modell · <a href="../tools/test_edition2.py">test_pointer</a> · Modell · <a href="../tools/test_edition2.py">test_torn_operation</a> · Modell · <a href="../tools/test_edition2.py">test_invalid_complete_line</a></td>
 <td>Prøv strømbrudd og full HA-omstart med fysisk lagring på isolert kopi. Kontroller sikkerhetskopi ved filtap.</td>
 </tr>
+<tr class="even">
+<td>B22</td>
+<td>Bibliotek, opphav og aktiv sesjon</td>
+<td>Produkt · <a href="../tests/test_versions.py">test_identity_and_selection</a> · Produkt · <a href="../tests/test_versions.py">test_export_lock_purge</a> · Produkt · <a href="../tests/test_template_library.py">test_template_conflict_and_delete</a></td>
+<td>Prøv kladd, sletting og samtidige endringer i to reelle HA-nettlesere.</td>
+</tr>
+<tr class="odd">
+<td>B23</td>
+<td>Versjonsarkiv og historikk</td>
+<td>Produkt · <a href="../tests/test_versions.py">test_export_lock_purge</a> · Produkt · <a href="../tests/test_versions.py">test_identity_and_selection</a> · Produkt · <a href="../tests/test_versions.py">test_deviations</a></td>
+<td>Kontroller datofilter over døgnskifte og plassbehov ved store videofiler.</td>
+</tr>
+<tr class="even">
+<td>B24</td>
+<td>Filavvik, retting og teknisk eksport</td>
+<td>Produkt · <a href="../tests/test_versions.py">test_deviations</a> · Produkt · <a href="../tests/test_versions.py">test_missing_changed</a> · Produkt · <a href="../tests/test_versions.py">test_technical_export</a> · Produkt · <a href="../tests/test_edition_archive.py">test_zip</a></td>
+<td>Prøv på kopi av berørte mapper og kontroller diagnostikk før deling.</td>
+</tr>
+<tr class="odd">
+<td>B25</td>
+<td>Prosedyrebilde og vedlegg på fasepunktet</td>
+<td>Produkt · <a href="../tests/test_versions.py">test_attachment_order</a> · Produkt · <a href="../tests/test_versions.py">test_deviations</a></td>
+<td>Kontroller rekkefølge, bilder, medieavspilling og berøring på bryggerens utstyr.</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="part5-bakgrunn-for-hvert-krav">Bakgrunn for hvert krav</h2>
@@ -801,6 +905,22 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <td>B21</td>
 <td>NR-RES-006, NR-RES-007, NR-RES-008, NR-PKT-003, NR-LOG-006</td>
 </tr>
+<tr class="even">
+<td>B22</td>
+<td>HA-TPL-002, NR-SAVE-005</td>
+</tr>
+<tr class="odd">
+<td>B23</td>
+<td>NR-SAVE-002</td>
+</tr>
+<tr class="even">
+<td>B24</td>
+<td>HA-TEK-001, HA-FEIL-004</td>
+</tr>
+<tr class="odd">
+<td>B25</td>
+<td>Ny funksjon i utgave 2</td>
+</tr>
 </tbody>
 </table></div>
 </section>
@@ -891,7 +1011,7 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 </table></div>
 </section>
 <section id="part7"><h1 id="part7-brew-day-assistant--overlevering">Brew Day Assistant · overlevering</h1>
-<p>31.12.2026 · <a href="https://github.com/stboee/ha-brewday">Repository</a> · Arbeidsspråk norsk</p>
+<p>02.01.2027 · <a href="https://github.com/stboee/ha-brewday">Repository</a> · Arbeidsspråk norsk</p>
 <h2 id="part7-leserekkefølge">Leserekkefølge</h2>
 <ol type="1">
 <li>Kontroller gren, commit, <a href="https://github.com/stboee/ha-brewday/releases/latest">siste ordinære utgave</a> og <a href="../README.md">README</a>. Skill mellom publisert pakke, utviklingskode, prototype og installasjonen eieren faktisk bruker.</li>
@@ -900,9 +1020,10 @@ tr{break-inside:avoid}h1,h2{break-after:avoid}th{color:black;background:#ddd}}
 <li>Oppgi hva som er besluttet, foreslått, målt og uavklart. Oppgi kilder du ikke har kunnet kontrollere. Vent på oppdrag før installasjon eller publisering.</li>
 </ol>
 <h2 id="part7-status-og-neste-prioritet">Status og neste prioritet</h2>
+<p>På <code>main</code> er utviklingsversjon <strong>2027.01.02a1</strong> knyttet til godkjent bibliotekprototype 3. Se <a href="#part0">B22–B25</a>, <a href="#part2">versjonsarkiv og avvik</a> og <a href="../custom_components/bryggedagsassistent/library.js">bibliotek</a>. Ingen ny utgivelse er bestilt. Verifiser Actions på aktuell commit og prøv kopiering, omdøping, lagring, avviksretting og ZIP på testdata før ordinær utgivelse. Eldre <code>template-backups/</code> beholdes urørt. Ingen migrering. Sammenlign versjoner og grafisk slektstre er forslag til senere. Historikk og <code>derived_from</code> er med nå.</p>
 <p><a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.31">v2026.12.31</a> er utgave 2. Eieren har godkjent ordinær utgivelse. Kontroller tagg, siste utgave og <a href="https://github.com/stboee/ha-brewday/actions/workflows/verify.yml">Actions</a> før videre arbeid. Installasjon i eierens HA er en egen oppgave.</p>
 <p><strong>Oppgrader bare mellom brygg.</strong> Ingen migrering av gammelt arkiv. Behold <a href="https://github.com/stboee/ha-brewday/releases/tag/v2026.12.29">v2026.12.29</a> med tilhørende data for å åpne utgave 1-sesjoner. Eldre JSON-templater kan importeres enkeltvis. Se <a href="#part4">installasjon og retur</a>.</p>
-<p>Utgangspunktet er godkjent prototype 6. <a href="../custom_components/bryggedagsassistent/workspace.js">Bryggedag og Teknisk</a>, <a href="../custom_components/bryggedagsassistent/template-editor.js">editor</a> og <a href="#part2">filarkiv</a> er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold de tomme plassene. <code>tests/reference.yaml</code> er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. <a href="#part6">Kildene</a> og endringsloggen for krav skal følge videre arbeid.</p>
+<p>Utgangspunktet er godkjent prototype 6. <a href="../custom_components/bryggedagsassistent/workspace.js">Bryggedag og Teknisk</a>, <a href="../custom_components/bryggedagsassistent/template-editor.js">editor</a> og <a href="#part2">filarkiv</a> er koblet sammen. Fra 951 px ligger Tidsstyring til venstre og Fasepunkter til høyre i forholdet 1 til 2. Behold én tom plass etter Lagre fasepunktkommentar og én ved Avslutt. De to siste plassene i Fasepunkter er nå sesjonsvedlegg. <code>tests/reference.yaml</code> er den frosne referansen fra utgave 1. Nye kort prøves med nettleser. <a href="#part6">Kildene</a> og endringsloggen for krav skal følge videre arbeid.</p>
 <p>Prioriter praktisk kontroll av <a href="#part5">åpne punkter</a> med kopi av egen template i isolert HA. Test lang bryggedag, tapt forbindelse, PDF/video på målutstyr og gjenoppretting fra sikkerhetskopi. Excel venter. Ikke flytt eller slå sammen gamle og nye lagre.</p>
 <p><strong>Omstartsprøven</strong> har 7:43 igjen til Fyll meskevann, samme faseforsøk og en lagret kommentar. 126 sekunder nedetid gir 463 − 126 = 337 sekunder, altså 5:37 igjen. Ved pause er det 7:43. Manuelle punkter som forfaller under nedetid skal fortsatt vente på operatøren.</p>
 <p><a href="https://github.com/stboee/ha-brewday/blob/f88768346b3ec4f7c686504d4a7ea47d39836830/OVERLEVERING.md">Historisk overlevering med tidligere planer og kilder</a></p>

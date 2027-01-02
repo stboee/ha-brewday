@@ -38,7 +38,7 @@ class Archive(Bundles, Journal):
         self.state = root / "state"
         self.current = self.state / "current_state.json"
         self.sessions = root / "sessions"
-        self.templates, self.backups = root / "templates", root / "template-backups"
+        self.templates, self.backups = root / "templates", root / "template-versions"
         self.dirs = (root, self.state, self.sessions, self.templates, self.backups)
         new = not self.templates.exists()
         root.parent.mkdir(parents=True, exist_ok=True)

@@ -26,14 +26,17 @@ def check_editor(browser, auth, width, stage):
         source = page.get_by_role("link", name="Kildekode og lisens")
         source.wait_for()
         build = json.loads(Path("dist/build.json").read_bytes())
-        ref = "utgave-2-filarkiv" if "a" in build["version"] else "v" + build["version"]
+        ref = "main" if "a" in build["version"] else "v" + build["version"]
         assert source.get_attribute("href") == f"https://github.com/stboee/ha-brewday/tree/{ref}"
         frame = page.frame_locator("iframe[title*='Templateeditor']")
         if stage == "active":
-            frame.get_by_text("Editoren er låst", exact=False).wait_for()
+            frame.get_by_text("Biblioteket er skrivebeskyttet", exact=False).wait_for()
             page.set_viewport_size({"width": 390 if width == 1440 else 1440, "height": 960})
-            frame.locator("main").wait_for(state="hidden")
+            frame.locator(".libItem").first.wait_for()
+            assert frame.locator('[data-a="libNew"]').first.is_disabled()
         else:
+            frame.locator('[data-a^="libOpen:"]').first.click()
+            frame.locator('[data-a="fold:02"]').click()
             frame.get_by_text("9 t 45 min", exact=True).first.wait_for()
             frame.locator('[data-a="time:02_09"]').click()
             frame.locator('[data-a="increment:02_09"]:visible').click()
@@ -72,7 +75,7 @@ def capture(browser, auth, route, view, marker, width, stage):
             frame.get_by_text("Aktive timere", exact=False).first.wait_for()
             assert frame.locator("#timeline .mins i").count() == 15
             wide = frame.locator("html").evaluate("el=>el.clientWidth>=951")
-            assert frame.locator(".workHead .slotBlank:visible").count() == (3 if wide else 0)
+            assert frame.locator(".workHead .slotBlank:visible").count() == (1 if wide else 0)
             assert frame.locator(".reportRow .slotBlank:visible").count() == 1
         else:
             frame.locator('[data-a="start"]:enabled').wait_for()

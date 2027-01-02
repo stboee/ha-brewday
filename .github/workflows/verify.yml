@@ -73,6 +73,8 @@ jobs:
         run: |
           python -m playwright install --with-deps chromium
           mkdir -p evidence
+      - name: Template library, file repair and version archive in Chromium
+        run: python -B tests/browser_archive.py
       - name: Home Assistant Container with disposable configuration
         run: |
           cp tests/ha_trial.py tests/ipl-1.0.json dist/

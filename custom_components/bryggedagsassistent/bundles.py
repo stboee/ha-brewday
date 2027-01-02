@@ -102,6 +102,8 @@ def base_plan(plan):
     """Validate v2 additions and return a detached v1 document for the existing brewing rules."""
     copy = decode(encode(plan))
     ensure(type(copy) is dict and copy.get("schema_version") == "2.0", "Ukjent templateversjon")
+    from .versions import validate_identity
+    validate_identity(copy)
     files = copy.pop("files", None)
     ensure(type(files) is dict and len(files) <= 256, "Ugyldig filliste")
     used = set()
@@ -159,10 +161,11 @@ def checked(folder, name, contracts):
     return plan, warnings, sha(raw), path.stat().st_mtime_ns // 1000000
 
 
-def pack(folder):
+def pack(folder, comment=b""):
     directory(folder)
     output = BytesIO()
     with ZipFile(output, "w", ZIP_STORED) as z:
+        z.comment = comment
         for p in sorted(folder.iterdir()):
             z.writestr(p.name, read_file(p))
     return output.getvalue()
@@ -212,15 +215,23 @@ class Bundles:
         ensure(self.read_template(name)[2] == digest, "Valgt templatefil er endret på disk")
         return self.folder(name) / name
 
-    def install(self, name, digest, plan, now, attachments=None):
+    def install(self, name, digest, plan, now, attachments=None, *, source=None, why="Lagring", repair=False):
         """Transaction under controller lock. An interrupted swap leaves a recognizable predecessor."""
-        folder = self.folder(name)
+        from .versions import inspect_folder
+        source = source or name
+        folder, target = self.folder(source), self.folder(name)
+        if digest is None or source != name:
+            ensure(not any(p.name.casefold()==target.name.casefold() for p in self.templates.iterdir()),
+                   "Navnet er i bruk")
         old = folder.with_name(".previous-" + folder.name)
         ensure(not old.exists() and not old.is_symlink(), "Fullfør avbrutt mappebytte først")
-        if digest is None:
-            ensure(not folder.exists() and not folder.is_symlink(), "Navnet er i bruk")
-        else:
-            self.verify(name, digest)
+        def verify():
+            if repair:
+                ensure(inspect_folder(self,source)[0]["token"]==digest, "Mappen er endret. Last inn på nytt.")
+            else:
+                self.verify(source, digest)
+        if digest is not None:
+            verify()
         stage = Path(mkdtemp(prefix=".new-", dir=self.templates))
         try:
             if plan is not None:
@@ -235,22 +246,33 @@ class Bundles:
                     atomic(stage / file, data)
                 checked(stage, name, self.contracts)
             if digest is not None:
-                original = pack(folder)
+                row, _ = inspect_folder(self,source)
+                row.update(why=why, archived=now)
+                for key in ("actual","expected","sizes","token"):
+                    del row[key]
+                comment = encode(row)
+                ensure(len(comment)<=65535,"For mange avvik i mappen")
+                original = pack(folder,comment)
                 space(self.backups, len(original))
                 backup = directory(self.backups) / f"{self.stamp(now)}-{folder.name}.zip"
-                ensure(not backup.exists(), "Sikkerhetskopi finnes for dette sekundet. Prøv igjen.")
+                ensure(not backup.exists(), "En versjon er arkivert dette sekundet. Prøv igjen.")
                 atomic(backup, original, replace=False)
                 saved = read_file(backup, MAX_BUNDLE + 1048576)
-                ensure(saved == original, "Kontroll av sikkerhetskopi feilet")
-                unpack(saved, self.contracts)
-                self.verify(name, digest)
+                ensure(saved == original, "Kontroll av arkivert versjon feilet")
+                if repair:
+                    with ZipFile(BytesIO(saved)) as z:
+                        ensure(z.testzip() is None and z.comment==comment, "Feil i arkivert versjon")
+                else:
+                    unpack(saved, self.contracts)
+                verify()
                 folder.rename(old)
                 sync(self.templates)
             try:
                 if plan is not None:
-                    stage.rename(folder)
+                    ensure(not target.exists() and not target.is_symlink(),"Målet finnes")
+                    stage.rename(target)
                     sync(self.templates)
-            except OSError:
+            except (OSError, ValueError):
                 if old.exists() and not folder.exists():
                     old.rename(folder)
                     sync(self.templates)
@@ -263,5 +285,9 @@ class Bundles:
                 shutil.rmtree(stage)
 
     def save(self, name, digest, plan, now):
-        self.install(name, digest, plan, now)
+        from .versions import versioned, meta
+        old, _, _, saved = self.read_template(name)
+        self.verify(name,digest)
+        if plan != old:
+            self.install(name, digest, versioned(self,plan,now,meta(self,name,old,saved)), now)
         return self.read_template(name)[2:]

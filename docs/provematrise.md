@@ -27,6 +27,10 @@ Generert fra [prøvekoblingene](../spec/akseptanse.yaml). Les [kravteksten](D02.
 | B19 | Sesjonskopi og egne vedlegg | Produkt · [test_frozen](../tests/test_edition_archive.py) · Produkt · [test_zip](../tests/test_edition_archive.py) · Modell · [test_scope](../tools/test_edition2.py) | Prøv reell kopiering, korrekt forsøksnummer og gjenbruk fra en avsluttet sesjon. |
 | B20 | Systemkontroll, meldinger og arkiv | Produkt · [test_storage_and_finish](../tests/test_lovelace.py) · Produkt · [test_views](../tests/test_edition_archive.py) · Produkt · [test_maintenance](../tests/test_edition_archive.py) · Produkt · [test_pointer](../tests/test_edition_archive.py) · Modell · [test_original_dashboard](../tests/test_lovelace.py) | Kontroller utvidbare rader, feildetaljer, filtrering og sikker opprydding i den nye visningen. |
 | B21 | Omstart, nedetid og skadet journal | Produkt · [test_innmesk_json_restore](../tests/test_lovelace.py) · Produkt · [test_journal_failure_and_corruption](../tests/test_lovelace.py) · Produkt · [test_clock](../tests/test_edition_archive.py) · Produkt · [test_paused](../tests/test_edition_archive.py) · Produkt · [test_damage](../tests/test_edition_archive.py) · Produkt · [test_pointer](../tests/test_edition_archive.py) · Modell · [test_deadline_during_restart](../tests/test_operator.py) · Modell · [test_pointer](../tools/test_edition2.py) · Modell · [test_torn_operation](../tools/test_edition2.py) · Modell · [test_invalid_complete_line](../tools/test_edition2.py) | Prøv strømbrudd og full HA-omstart med fysisk lagring på isolert kopi. Kontroller sikkerhetskopi ved filtap. |
+| B22 | Bibliotek, opphav og aktiv sesjon | Produkt · [test_identity_and_selection](../tests/test_versions.py) · Produkt · [test_export_lock_purge](../tests/test_versions.py) · Produkt · [test_template_conflict_and_delete](../tests/test_template_library.py) | Prøv kladd, sletting og samtidige endringer i to reelle HA-nettlesere. |
+| B23 | Versjonsarkiv og historikk | Produkt · [test_export_lock_purge](../tests/test_versions.py) · Produkt · [test_identity_and_selection](../tests/test_versions.py) · Produkt · [test_deviations](../tests/test_versions.py) | Kontroller datofilter over døgnskifte og plassbehov ved store videofiler. |
+| B24 | Filavvik, retting og teknisk eksport | Produkt · [test_deviations](../tests/test_versions.py) · Produkt · [test_missing_changed](../tests/test_versions.py) · Produkt · [test_technical_export](../tests/test_versions.py) · Produkt · [test_zip](../tests/test_edition_archive.py) | Prøv på kopi av berørte mapper og kontroller diagnostikk før deling. |
+| B25 | Prosedyrebilde og vedlegg på fasepunktet | Produkt · [test_attachment_order](../tests/test_versions.py) · Produkt · [test_deviations](../tests/test_versions.py) | Kontroller rekkefølge, bilder, medieavspilling og berøring på bryggerens utstyr. |
 
 ## Bakgrunn for hvert krav
 
@@ -55,3 +59,7 @@ Dette er utvalgte forbindelser til [kilderegisteret](revisjon.md). Eldre ordlyd 
 | B19 | Ny funksjon i utgave 2 |
 | B20 | HA-SYS-001, HA-SYS-002, HA-SYS-003, HA-SYS-004, HA-SYS-005, HA-SYS-006, HA-SYS-007, HA-SYS-008, HA-SYS-009, HA-TEK-001, HA-FEIL-004 |
 | B21 | NR-RES-006, NR-RES-007, NR-RES-008, NR-PKT-003, NR-LOG-006 |
+| B22 | HA-TPL-002, NR-SAVE-005 |
+| B23 | NR-SAVE-002 |
+| B24 | HA-TEK-001, HA-FEIL-004 |
+| B25 | Ny funksjon i utgave 2 |
